@@ -31,15 +31,13 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // public: reading announcements, sightings, photos and posters, logging in, the API docs
                         .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/announcements", "/announcements/*", "/announcements/*/poster").permitAll()
                         .requestMatchers(HttpMethod.GET, "/announcements/*/sightings").permitAll()
                         .requestMatchers(HttpMethod.GET, "/photos/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/announcements", "/announcements/*/photos").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/announcements/*").authenticated()
-                        .requestMatchers(HttpMethod.PATCH, "/announcements/*/status").authenticated()
+                        // everything else needs a logged-in user
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exceptions -> exceptions

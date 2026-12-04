@@ -262,6 +262,19 @@ class AnnouncementServiceTest {
     }
 
     @Test
+    void findByIdShowsTimesWithoutFractionsOfASecond() {
+        Announcement announcement = storedAnnouncement(1L, Species.CAT, "Mitzi");
+        announcement.setEventDate(EVENT_DATE.withNano(123_456_789));
+        ReflectionTestUtils.setField(announcement, "createdAt", CREATED_AT.withNano(987_654_321));
+        when(announcementRepository.findById(1L)).thenReturn(Optional.of(announcement));
+
+        AnnouncementResponse response = announcementService.findById(1L);
+
+        assertThat(response.eventDate()).isEqualTo(EVENT_DATE);
+        assertThat(response.createdAt()).isEqualTo(CREATED_AT);
+    }
+
+    @Test
     void findByIdThrowsWhenTheAnnouncementDoesNotExist() {
         when(announcementRepository.findById(999L)).thenReturn(Optional.empty());
 

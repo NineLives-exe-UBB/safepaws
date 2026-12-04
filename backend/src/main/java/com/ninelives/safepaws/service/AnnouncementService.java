@@ -180,7 +180,7 @@ public class AnnouncementService {
                 announcement.getBreed(),
                 announcement.getColor(),
                 announcement.getDistinctiveMarks(),
-                announcement.getEventDate(),
+                ApiTime.toSeconds(announcement.getEventDate()),
                 announcement.getLatitude(),
                 announcement.getLongitude(),
                 announcement.getArea(),
@@ -218,7 +218,7 @@ public class AnnouncementService {
                 announcement.getLatitude(),
                 announcement.getLongitude(),
                 distanceKm,
-                announcement.getEventDate(),
+                ApiTime.toSeconds(announcement.getEventDate()),
                 announcement.getStatus(),
                 photos.stream()
                         .map(photo -> new AnnouncementSummaryResponse.PhotoSummary(
