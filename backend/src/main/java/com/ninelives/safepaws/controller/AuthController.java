@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Register, log in and the logged-in user (ADR 014). Register and login are public.
+ */
 @RestController
 @RequestMapping("/auth")
 public class AuthController {

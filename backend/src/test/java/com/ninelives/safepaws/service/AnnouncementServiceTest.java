@@ -55,19 +55,17 @@ class AnnouncementServiceTest {
     @Mock
     private AnnouncementRepository announcementRepository;
 
+    @Mock
+    private PhotoRepository photoRepository;
 
-     @Mock
-     private PhotoRepository photoRepository;
+    @Mock
+    private CurrentUserService currentUserService;
 
-     @Mock
-     private CurrentUserService currentUserService;
+    @Mock
+    private NotificationService notificationService;
 
-     @Mock
-     private NotificationService notificationService;
-
-     @InjectMocks
-     private AnnouncementService announcementService;
-
+    @InjectMocks
+    private AnnouncementService announcementService;
 
     /**
      * An announcement as it comes back from the database: id and createdAt are set by JPA.
@@ -92,13 +90,11 @@ class AnnouncementServiceTest {
         return announcement;
     }
 
-
-     private static User testUser() {
-                User user = new User("owner@example.com", "hashed-password", "Test Owner");
-                ReflectionTestUtils.setField(user, "id", 5L);
-                return user;
-     }
-
+    private static User testUser() {
+        User user = new User("owner@example.com", "hashed-password", "Test Owner");
+        ReflectionTestUtils.setField(user, "id", 5L);
+        return user;
+    }
 
     @Test
     void createCopiesEveryRequestFieldIntoTheSavedEntity() {
@@ -507,7 +503,6 @@ class AnnouncementServiceTest {
         verify(announcementRepository, never()).save(any(Announcement.class));
     }
 
-
     @Test
     void updateStatusRejectsNonOwnerWithoutSaving() {
         Announcement announcement = storedAnnouncement(13L, Species.DOG, "Oscar");
@@ -532,7 +527,6 @@ class AnnouncementServiceTest {
         verify(announcementRepository, never()).save(any(Announcement.class));
     }
 
-
     @Test
     void updateRejectsNonOwnerWithoutSaving() {
         Announcement announcement = storedAnnouncement(13L, Species.DOG, "Oscar");
@@ -554,7 +548,5 @@ class AnnouncementServiceTest {
 
         verify(currentUserService).requireOwner(announcement);
         verify(announcementRepository, never()).save(any(Announcement.class));
-        }
-
-
+    }
 }

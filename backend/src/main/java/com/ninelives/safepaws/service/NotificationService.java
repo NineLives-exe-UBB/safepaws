@@ -17,12 +17,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Notification area management and in-app notifications for new announcements (ADR 015).
- *
- * <p>When a new announcement is posted, the caller (AnnouncementService) calls
- * {@link #notifyUsersInArea(Announcement)} so every user whose area contains the announcement's
- * location gets a notification row. The author never gets one for their own announcement, and an
- * announcement without coordinates sends none.
+ * The notification area of a user, and the in-app notifications for new announcements inside it
+ * (ADR 015). {@link #notifyUsersInArea(Announcement)} is called when an announcement is posted.
  */
 @Service
 public class NotificationService {
@@ -35,14 +31,16 @@ public class NotificationService {
     private final CurrentUserService currentUserService;
 
     public NotificationService(NotificationRepository notificationRepository,
-                                UserRepository userRepository,
-                                CurrentUserService currentUserService) {
+                               UserRepository userRepository,
+                               CurrentUserService currentUserService) {
         this.notificationRepository = notificationRepository;
         this.userRepository = userRepository;
         this.currentUserService = currentUserService;
     }
 
-    /** Returns the current user's notification area, or 404 if none is set. */
+    /**
+     * Returns the current user's notification area, or 404 if none is set.
+     */
     @Transactional(readOnly = true)
     public NotificationAreaResponse getArea() {
         User user = currentUserService.currentUser();
@@ -52,7 +50,9 @@ public class NotificationService {
         return toAreaResponse(user);
     }
 
-    /** Saves (or replaces) the current user's notification area. */
+    /**
+     * Saves (or replaces) the current user's notification area.
+     */
     @Transactional
     public NotificationAreaResponse saveArea(NotificationAreaRequest request) {
         User user = currentUserService.currentUser();
@@ -63,7 +63,9 @@ public class NotificationService {
         return toAreaResponse(user);
     }
 
-    /** Removes the current user's notification area; old notifications stay. */
+    /**
+     * Removes the current user's notification area; old notifications stay.
+     */
     @Transactional
     public void deleteArea() {
         User user = currentUserService.currentUser();
@@ -71,14 +73,9 @@ public class NotificationService {
         userRepository.save(user);
     }
 
-    private static NotificationAreaResponse toAreaResponse(User user) {
-        return new NotificationAreaResponse(
-                user.getNotifyLatitude(),
-                user.getNotifyLongitude(),
-                user.getNotifyRadiusKm());
-    }
-
-    /** My last 50 notifications, newest first. */
+    /**
+     * My last 50 notifications, newest first.
+     */
     @Transactional(readOnly = true)
     public List<NotificationResponse> listNotifications() {
         Long userId = currentUserService.currentUserId();
@@ -87,7 +84,9 @@ public class NotificationService {
                 .toList();
     }
 
-    /** How many of my notifications I have not read. */
+    /**
+     * How many of my notifications I have not read.
+     */
     @Transactional(readOnly = true)
     public long unreadCount() {
         return notificationRepository.countByUser_IdAndReadAtIsNull(currentUserService.currentUserId());
@@ -109,7 +108,9 @@ public class NotificationService {
         }
     }
 
-    /** Marks all of the current user's unread notifications as read. */
+    /**
+     * Marks all of the current user's unread notifications as read.
+     */
     @Transactional
     public void markAllAsRead() {
         Long userId = currentUserService.currentUserId();
@@ -132,24 +133,27 @@ public class NotificationService {
         double announcementLat = announcement.getLatitude();
         double announcementLng = announcement.getLongitude();
 
-        // Load only users who have an area set. This is typically a small set, so loading all
-        // is acceptable (same reasoning as the text filter table scan in AnnouncementService).
-        List<User> candidates = userRepository.findAllWithNotifyArea();
-        for (User candidate : candidates) {
+        // only the users with an area set; few enough to check each one here
+        for (User candidate : userRepository.findAllWithNotifyArea()) {
             if (candidate.getId().equals(authorId)) {
-                continue; // the author does not get a notification for their own announcement
+                continue; // no notification for your own announcement
             }
             double distanceKm = GeoDistance.km(
                     candidate.getNotifyLatitude(), candidate.getNotifyLongitude(),
                     announcementLat, announcementLng);
-            if (distanceKm <= candidate.getNotifyRadiusKm()) {
-                // The unique constraint uq_notification_user_announcement prevents duplicates
-                // if this is called more than once; we guard with existsBy to avoid a DB error.
-                if (!notificationRepository.existsByUser_IdAndAnnouncement_Id(
-                        candidate.getId(), announcement.getId())) {
-                    notificationRepository.save(new Notification(candidate, announcement));
-                }
+            // existsBy avoids breaking uq_notification_user_announcement if this runs twice
+            if (distanceKm <= candidate.getNotifyRadiusKm()
+                    && !notificationRepository.existsByUser_IdAndAnnouncement_Id(
+                    candidate.getId(), announcement.getId())) {
+                notificationRepository.save(new Notification(candidate, announcement));
             }
         }
+    }
+
+    private static NotificationAreaResponse toAreaResponse(User user) {
+        return new NotificationAreaResponse(
+                user.getNotifyLatitude(),
+                user.getNotifyLongitude(),
+                user.getNotifyRadiusKm());
     }
 }

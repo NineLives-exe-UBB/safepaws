@@ -32,6 +32,7 @@ public record AnnouncementFilter(
 
     public enum Sort {
         NEWEST, OLDEST, CLOSEST;
+
         /**
          * The value used in the API, e.g. {@code newest}.
          */

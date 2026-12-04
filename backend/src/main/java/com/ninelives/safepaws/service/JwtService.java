@@ -17,14 +17,22 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Optional;
 
+/**
+ * Creates and checks the login tokens: HS256, signed with JWT_SECRET, valid for 24 hours (ADR 014).
+ */
 @Service
 public class JwtService {
 
     private static final Duration TOKEN_VALIDITY = Duration.ofHours(24);
     private static final int MIN_SECRET_BYTES = 32;
-    private final SecretKey signingKey;
+
+    /**
+     * A new token and when it expires, in the server's local time.
+     */
     public record GeneratedToken(String token, LocalDateTime expiresAt) {
     }
+
+    private final SecretKey signingKey;
 
     public JwtService(@Value("${app.jwt.secret}") String secret) {
         // HS256 needs a key of at least 256 bits (32 bytes); a shorter secret is easy to guess

@@ -27,7 +27,9 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             """)
     List<Notification> findTop50ByUserIdNewestFirst(@Param("userId") Long userId);
 
-    /** How many of my notifications I have not read (uses idx_notification_unread). */
+    /**
+     * How many of my notifications I have not read (uses idx_notification_unread).
+     */
     long countByUser_IdAndReadAtIsNull(Long userId);
 
     /**
@@ -38,7 +40,9 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Query("select n from Notification n where n.id = :id and n.user.id = :userId")
     Optional<Notification> findByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 
-    /** Marks all unread notifications of a user as read in one query. */
+    /**
+     * Marks all unread notifications of a user as read in one query.
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             update Notification n set n.readAt = :now
@@ -46,6 +50,8 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             """)
     int markAllAsRead(@Param("userId") Long userId, @Param("now") LocalDateTime now);
 
-    /** Whether the user already has a notification for this announcement (uq_notification_user_announcement). */
+    /**
+     * Whether the user already has a notification for this announcement (uq_notification_user_announcement).
+     */
     boolean existsByUser_IdAndAnnouncement_Id(Long userId, Long announcementId);
 }

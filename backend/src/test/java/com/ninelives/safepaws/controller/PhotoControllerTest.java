@@ -2,6 +2,7 @@ package com.ninelives.safepaws.controller;
 
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.Photo;
 import com.ninelives.safepaws.service.PhotoService;
 import org.junit.jupiter.api.Test;
@@ -166,7 +167,7 @@ class PhotoControllerTest {
         };
 
         Photo photo = new Photo(
-                new com.ninelives.safepaws.model.Announcement(),
+                new Announcement(),
                 image, "image/jpeg", "cat.jpg", true
         );
 
@@ -196,7 +197,6 @@ class PhotoControllerTest {
         verify(photoService).getPhoto(999L);
     }
 
-
     @Test
     void unauthenticatedUserCannotUploadPhoto() throws Exception {
         mockMvc.perform(multipart("/announcements/13/photos")
@@ -206,10 +206,10 @@ class PhotoControllerTest {
                 .andExpect(jsonPath("$.status").value(401));
 
         verifyNoInteractions(photoService);
-        }
+    }
 
-     @Test
-     void nonOwnerCannotUploadPhoto() throws Exception {
+    @Test
+    void nonOwnerCannotUploadPhoto() throws Exception {
         when(photoService.upload(eq(13L), any(MultipartFile[].class)))
                 .thenThrow(new ResponseStatusException(
                         HttpStatus.FORBIDDEN,
@@ -223,6 +223,5 @@ class PhotoControllerTest {
                 .andExpect(jsonPath("$.error").value("Forbidden"))
                 .andExpect(jsonPath("$.message")
                         .value("You can only change your own announcements"));
-        }
-
+    }
 }

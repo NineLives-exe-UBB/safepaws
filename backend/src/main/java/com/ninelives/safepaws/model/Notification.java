@@ -37,7 +37,9 @@ public class Notification {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    /** Empty until the user marks it as read. The API's "read" is read_at != null. */
+    /**
+     * Empty until the user marks it as read. The API's "read" is read_at != null.
+     */
     @Column(name = "read_at")
     private LocalDateTime readAt;
 

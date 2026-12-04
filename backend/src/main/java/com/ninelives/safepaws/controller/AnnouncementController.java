@@ -33,6 +33,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
+/**
+ * Announcements: the list with filters, the details, posting, editing, the status and the poster.
+ * Reading and the poster are public; the rest needs a token.
+ */
 @RestController
 @RequestMapping("/announcements")
 public class AnnouncementController {

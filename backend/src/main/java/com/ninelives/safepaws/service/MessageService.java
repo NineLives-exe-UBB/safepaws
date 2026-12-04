@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -111,7 +110,9 @@ public class MessageService {
                 .toList();
     }
 
-    /** All my conversations, the one with the newest message first. */
+    /**
+     * All my conversations, the one with the newest message first.
+     */
     @Transactional(readOnly = true)
     public List<ConversationResponse> conversations() {
         Long me = currentUserService.currentUserId();
@@ -129,9 +130,9 @@ public class MessageService {
             }
         }
 
-        List<ConversationResponse> result = new ArrayList<>();
-        byConversation.values().forEach(builder -> result.add(builder.build()));
-        return result;
+        return byConversation.values().stream()
+                .map(ConversationBuilder::build)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -140,7 +141,8 @@ public class MessageService {
     }
 
     private Announcement findAnnouncement(Long id) {
-        return announcementRepository.findById(id).orElseThrow(() -> new AnnouncementNotFoundException(id));
+        return announcementRepository.findById(id)
+                .orElseThrow(() -> new AnnouncementNotFoundException(id));
     }
 
     private record ConversationKey(Long announcementId, Long otherUserId) {

@@ -42,7 +42,9 @@ import java.util.Locale;
 @Service
 public class PosterService {
 
-    /** The same format as the web app, e.g. "30 Oct 2026, 18:00". */
+    /**
+     * The same format as the web app, e.g. "30 Oct 2026, 18:00".
+     */
     private static final DateTimeFormatter DATE_FORMATTER =
             DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", Locale.ENGLISH);
     private static final String BOLD_FONT_PATH = "/fonts/DejaVuSans-Bold.ttf";
@@ -96,7 +98,9 @@ public class PosterService {
         this.qrCodeService = qrCodeService;
     }
 
-    /** One label and its value in the details section. */
+    /**
+     * One label and its value in the details section.
+     */
     private record Detail(String label, String value) {
     }
 
@@ -143,7 +147,9 @@ public class PosterService {
                 .orElse(null);
     }
 
-    /** Loads a DejaVu font (it has the Romanian letters), or a standard PDF font if it is missing. */
+    /**
+     * Loads a DejaVu font (it has the Romanian letters), or a standard PDF font if it is missing.
+     */
     private BaseFont loadFont(String resourcePath, String fallbackFont) {
         try (InputStream is = getClass().getResourceAsStream(resourcePath)) {
             if (is != null) {
@@ -160,7 +166,9 @@ public class PosterService {
         }
     }
 
-    /** Draws one poster from top to bottom. */
+    /**
+     * Draws one poster from top to bottom.
+     */
     private final class Poster {
 
         private final PdfContentByte canvas;
@@ -236,12 +244,16 @@ public class PosterService {
             return baseline;
         }
 
-        /** From the top of the capital letters of the first line to the baseline of the last one. */
+        /**
+         * From the top of the capital letters of the first line to the baseline of the last one.
+         */
         private float linesHeight(List<String> lines, BaseFont baseFont, float size) {
             return capHeight(baseFont, size) + (lines.size() - 1) * size * LINE_SPACING;
         }
 
-        /** Splits a text into lines that fit the given width, breaking between words. */
+        /**
+         * Splits a text into lines that fit the given width, breaking between words.
+         */
         private List<String> wrap(String text, BaseFont baseFont, float size, float maxWidth) {
             List<String> lines = new ArrayList<>();
             StringBuilder line = new StringBuilder();
@@ -262,12 +274,16 @@ public class PosterService {
             return baseFont.getFontDescriptor(BaseFont.CAPHEIGHT, size);
         }
 
-        /** How far letters like "g" or "p" go below the baseline. */
+        /**
+         * How far letters like "g" or "p" go below the baseline.
+         */
         private float descent(BaseFont baseFont, float size) {
             return -baseFont.getFontDescriptor(BaseFont.DESCENT, size);
         }
 
-        /** "LOST" or "FOUND" in the color of the type, and "RESOLVED" in grey next to it. */
+        /**
+         * "LOST" or "FOUND" in the color of the type, and "RESOLVED" in grey next to it.
+         */
         private void drawBadges(boolean isLost, boolean isResolved, float top) {
             List<String> labels = new ArrayList<>(List.of(isLost ? "LOST" : "FOUND"));
             List<Color> colors = new ArrayList<>(List.of(isLost ? LOST : FOUND));
@@ -326,7 +342,9 @@ public class PosterService {
                     centerX, y + boxHeight / 2 - 6f, 0);
         }
 
-        /** A resolved announcement gets a grey photo, like its card in the app. */
+        /**
+         * A resolved announcement gets a grey photo, like its card in the app.
+         */
         private Image loadPhoto(byte[] photoBytes, boolean grey) {
             if (photoBytes == null || photoBytes.length == 0) {
                 return null;
@@ -389,7 +407,9 @@ public class PosterService {
             return height + drawText(detail.value(), valueFont, 18f, Element.ALIGN_LEFT, x1, x2, top - height);
         }
 
-        /** The light card at the bottom: who to call on the left, the QR code on the right. */
+        /**
+         * The light card at the bottom: who to call on the left, the QR code on the right.
+         */
         private void drawContactCard(
                 Announcement announcement, boolean isLost, String petName, float bottom, byte[] qrCodeBytes) {
             fillRoundRect(left, bottom, width, CARD_HEIGHT, CARD_RADIUS, PRIMARY_LIGHT);
@@ -451,7 +471,9 @@ public class PosterService {
                     x + QR_SIZE / 2, y + QR_SIZE / 2, 0);
         }
 
-        /** Draws text that wraps inside [x1, x2] starting at {@code top} and returns its height. */
+        /**
+         * Draws text that wraps inside [x1, x2] starting at {@code top} and returns its height.
+         */
         private float drawText(String text, Font font, float leading, int alignment, float x1, float x2, float top) {
             ColumnText column = new ColumnText(canvas);
             column.setSimpleColumn(new Phrase(text, font), x1, 0, x2, top, leading, alignment);
@@ -459,7 +481,9 @@ public class PosterService {
             return top - column.getYLine();
         }
 
-        /** The height {@link #drawText} would use, without drawing anything. */
+        /**
+         * The height {@link #drawText} would use, without drawing anything.
+         */
         private float measure(String text, Font font, float leading, float columnWidth) {
             ColumnText column = new ColumnText(canvas);
             float top = 10_000f;
@@ -512,7 +536,9 @@ public class PosterService {
         }
     }
 
-    /** "cat" or "dog"; for other animals "pet" when lost and "animal" when found, as in the app. */
+    /**
+     * "cat" or "dog"; for other animals "pet" when lost and "animal" when found, as in the app.
+     */
     private static String speciesWord(Species species, boolean isLost) {
         if (species == Species.CAT) {
             return "cat";

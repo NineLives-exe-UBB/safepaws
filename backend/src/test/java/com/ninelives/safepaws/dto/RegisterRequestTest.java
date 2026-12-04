@@ -37,7 +37,9 @@ class RegisterRequestTest {
         factory.close();
     }
 
-    /** "field: message" for every broken rule, sorted. */
+    /**
+     * "field: message" for every broken rule, sorted.
+     */
     private static List<String> errors(String email, String password, String displayName) {
         return validator.validate(new RegisterRequest(email, password, displayName)).stream()
                 .map(v -> v.getPropertyPath() + ": " + v.getMessage())

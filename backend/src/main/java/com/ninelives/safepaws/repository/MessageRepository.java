@@ -13,10 +13,14 @@ import java.util.List;
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Long> {
 
-    /** Whether {@code senderId} has ever written to {@code recipientId} about the announcement. */
+    /**
+     * Whether {@code senderId} has ever written to {@code recipientId} about the announcement.
+     */
     boolean existsByAnnouncement_IdAndSender_IdAndRecipient_Id(Long announcementId, Long senderId, Long recipientId);
 
-    /** Every message between the two users about the announcement, oldest first. */
+    /**
+     * Every message between the two users about the announcement, oldest first.
+     */
     @Query("""
             select m from Message m
             where m.announcement.id = :announcementId
@@ -28,7 +32,9 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
                                    @Param("userId") Long userId,
                                    @Param("otherId") Long otherId);
 
-    /** Marks what {@code userId} received from {@code otherId} about the announcement as read. */
+    /**
+     * Marks what {@code userId} received from {@code otherId} about the announcement as read.
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             update Message m set m.readAt = :now
@@ -42,7 +48,9 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
                    @Param("otherId") Long otherId,
                    @Param("now") LocalDateTime now);
 
-    /** Every message the user sent or received, newest first, with what the inbox shows already loaded. */
+    /**
+     * Every message the user sent or received, newest first, with what the inbox shows already loaded.
+     */
     @Query("""
             select m from Message m
             join fetch m.announcement

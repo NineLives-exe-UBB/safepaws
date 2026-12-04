@@ -44,7 +44,9 @@ public class Message {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    /** Empty until the recipient opens the conversation. */
+    /**
+     * Empty until the recipient opens the conversation.
+     */
     @Column(name = "read_at")
     private LocalDateTime readAt;
 

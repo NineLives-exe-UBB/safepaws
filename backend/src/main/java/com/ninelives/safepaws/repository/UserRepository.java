@@ -10,12 +10,16 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-    /** Pass the email already trimmed and in lowercase, as it is stored. */
+    /**
+     * Pass the email already trimmed and in lowercase, as it is stored.
+     */
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
 
-    /** All users who have a notification area set. */
+    /**
+     * All users who have a notification area set.
+     */
     @Query("select u from User u where u.notifyLatitude is not null")
     List<User> findAllWithNotifyArea();
 }

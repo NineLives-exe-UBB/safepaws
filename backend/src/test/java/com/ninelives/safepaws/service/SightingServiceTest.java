@@ -1,6 +1,7 @@
 package com.ninelives.safepaws.service;
 
 import com.ninelives.safepaws.dto.SightingRequest;
+import com.ninelives.safepaws.dto.SightingResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.Announcement;
@@ -99,7 +100,7 @@ class SightingServiceTest {
                     return saved;
                 });
 
-        var response = sightingService.create(10L, request());
+        SightingResponse response = sightingService.create(10L, request());
 
         assertThat(response.id()).isEqualTo(50L);
         assertThat(response.latitude()).isEqualTo(46.7712);
@@ -182,7 +183,7 @@ class SightingServiceTest {
         when(sightingRepository.findByAnnouncementId(10L))
                 .thenReturn(List.of(sighting()));
 
-        var result = sightingService.findByAnnouncementId(10L);
+        List<SightingResponse> result = sightingService.findByAnnouncementId(10L);
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().id()).isEqualTo(50L);

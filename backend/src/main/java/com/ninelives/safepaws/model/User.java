@@ -21,25 +21,33 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Always trimmed and lowercase; the database rejects anything else. */
+    /**
+     * Always trimmed and lowercase; the database rejects anything else.
+     */
     @Column(name = "email", nullable = false, length = 255, unique = true)
     private String email;
 
-    /** BCrypt hash; the password itself is never stored. */
+    /**
+     * BCrypt hash; the password itself is never stored.
+     */
     @Column(name = "password_hash", nullable = false, length = 60)
     private String passwordHash;
 
     @Column(name = "display_name", nullable = false, length = 50)
     private String displayName;
 
-    /** Notification area: all three are either set together or all null (ck_users_notify_area_complete). */
+    /**
+     * Notification area: all three are either set together or all null (ck_users_notify_area_complete).
+     */
     @Column(name = "notify_latitude")
     private Double notifyLatitude;
 
     @Column(name = "notify_longitude")
     private Double notifyLongitude;
 
-    /** Whole number of km from 1 to 20 (ck_users_notify_radius_km). */
+    /**
+     * Whole number of km from 1 to 20 (ck_users_notify_radius_km).
+     */
     @Column(name = "notify_radius_km")
     private Integer notifyRadiusKm;
 
@@ -100,12 +108,16 @@ public class User {
         this.notifyRadiusKm = notifyRadiusKm;
     }
 
-    /** Whether this user has a notification area set. */
+    /**
+     * Whether this user has a notification area set.
+     */
     public boolean hasNotifyArea() {
         return notifyLatitude != null && notifyLongitude != null && notifyRadiusKm != null;
     }
 
-    /** Clears the notification area. */
+    /**
+     * Clears the notification area.
+     */
     public void clearNotifyArea() {
         this.notifyLatitude = null;
         this.notifyLongitude = null;

@@ -49,14 +49,14 @@ class PhotoServiceTest {
     @Mock
     private PhotoRepository photoRepository;
 
-   @Mock
-   private AnnouncementRepository announcementRepository;
+    @Mock
+    private AnnouncementRepository announcementRepository;
 
-   @Mock
-   private CurrentUserService currentUserService;
+    @Mock
+    private CurrentUserService currentUserService;
 
-   @InjectMocks
-   private PhotoService photoService;
+    @InjectMocks
+    private PhotoService photoService;
 
     private void announcementExists() {
         when(announcementRepository.findById(ANNOUNCEMENT_ID))
@@ -353,7 +353,6 @@ class PhotoServiceTest {
         verify(photoRepository).findById(999L);
     }
 
-
     @Test
     void uploadRejectedWhenUserIsNotOwner() {
         announcementExists();
@@ -375,5 +374,4 @@ class PhotoServiceTest {
         verify(photoRepository, never())
                 .saveAndFlush(any(Photo.class));
     }
-
 }
