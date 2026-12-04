@@ -22,7 +22,6 @@ public class PhotoService {
 
     private static final long MAX_SIZE = 5 * 1024 * 1024;
 
-
     private final PhotoRepository photoRepository;
     private final AnnouncementRepository announcementRepository;
     private final AnnouncementOwnershipService ownershipService;
@@ -34,7 +33,6 @@ public class PhotoService {
         this.announcementRepository = announcementRepository;
         this.ownershipService = ownershipService;
     }
-
 
     @Transactional
     public List<PhotoResponse> upload(Long announcementId, MultipartFile[] files) {
@@ -97,10 +95,8 @@ public class PhotoService {
                     PhotoResponse.urlFor(photo.getId()),
                     ApiTime.toSeconds(photo.getUploadedAt())
             ));
-
             hasMain = true;
         }
-
         return responses;
     }
 
@@ -132,7 +128,6 @@ public class PhotoService {
                 return false;
             }
         }
-
         return true;
     }
 }

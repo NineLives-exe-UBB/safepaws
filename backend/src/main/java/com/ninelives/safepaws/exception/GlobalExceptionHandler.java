@@ -124,8 +124,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", List.of());
     }
 
-    private ResponseEntity<ErrorResponse> build(HttpStatusCode status, String message,
-                                                List<ErrorResponse.FieldError> fieldErrors) {
+    private ResponseEntity<ErrorResponse> build(HttpStatusCode status, String message, List<ErrorResponse.FieldError> fieldErrors) {
         ErrorResponse body = new ErrorResponse(
                 status.value(),
                 reasonPhrase(status),

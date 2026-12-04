@@ -26,14 +26,12 @@ public record AnnouncementFilter(
         Double radiusKm,
         String sort
 ) {
-
     public static final double DEFAULT_RADIUS_KM = 10;
     public static final double MIN_RADIUS_KM = 1;
     public static final double MAX_RADIUS_KM = 100;
 
     public enum Sort {
         NEWEST, OLDEST, CLOSEST;
-
         /**
          * The value used in the API, e.g. {@code newest}.
          */

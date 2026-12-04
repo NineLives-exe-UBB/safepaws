@@ -3,8 +3,6 @@ package com.ninelives.safepaws.config;
 import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.service.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,6 +15,9 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 
 @Configuration
 @EnableWebSecurity
@@ -39,8 +40,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/announcements", "/announcements/*/photos").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/announcements/*").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/announcements/*/status").authenticated()
-                        // Notification area and in-app notifications (all authenticated, V9)
-                        .requestMatchers("/notifications/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exceptions -> exceptions

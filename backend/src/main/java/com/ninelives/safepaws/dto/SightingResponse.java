@@ -13,7 +13,6 @@ public record SightingResponse(
         Reporter reporter,
         LocalDateTime createdAt
 ) {
-
     public record Reporter(
             Long id,
             String displayName

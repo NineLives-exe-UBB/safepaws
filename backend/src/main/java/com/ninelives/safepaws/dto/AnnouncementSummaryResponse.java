@@ -23,7 +23,6 @@ public record AnnouncementSummaryResponse(
         AnnouncementStatus status,
         List<PhotoSummary> photos
 ) {
-
     public record PhotoSummary(
             Long id,
             String url,

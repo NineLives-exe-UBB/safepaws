@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Notification area management and in-app notifications for new announcements (ADR 015, ticket V9).
+ * Notification area management and in-app notifications for new announcements (ADR 015).
  *
  * <p>When a new announcement is posted, the caller (AnnouncementService) calls
  * {@link #notifyUsersInArea(Announcement)} so every user whose area contains the announcement's
@@ -41,8 +41,6 @@ public class NotificationService {
         this.userRepository = userRepository;
         this.ownershipService = ownershipService;
     }
-
-    // ── Notification area ────────────────────────────────────────────────────
 
     /** Returns the current user's notification area, or 404 if none is set. */
     @Transactional(readOnly = true)
@@ -80,8 +78,6 @@ public class NotificationService {
                 user.getNotifyRadiusKm());
     }
 
-    // ── Notification list ────────────────────────────────────────────────────
-
     /** My last 50 notifications, newest first. */
     @Transactional(readOnly = true)
     public List<NotificationResponse> listNotifications() {
@@ -96,8 +92,6 @@ public class NotificationService {
     public long unreadCount() {
         return notificationRepository.countByUser_IdAndReadAtIsNull(ownershipService.currentUserId());
     }
-
-    // ── Mark as read ─────────────────────────────────────────────────────────
 
     /**
      * Marks one notification as read. Returns 404 when it does not exist or belongs to
@@ -122,8 +116,6 @@ public class NotificationService {
         notificationRepository.markAllAsRead(userId, LocalDateTime.now());
     }
 
-    // ── Trigger ──────────────────────────────────────────────────────────────
-
     /**
      * Called by AnnouncementService after a new announcement is saved. Creates one notification
      * for every user whose area contains the announcement's location, except the author.
@@ -147,7 +139,7 @@ public class NotificationService {
             if (candidate.getId().equals(authorId)) {
                 continue; // the author does not get a notification for their own announcement
             }
-            double distanceKm = AnnouncementService.distanceKm(
+            double distanceKm = GeoDistance.km(
                     candidate.getNotifyLatitude(), candidate.getNotifyLongitude(),
                     announcementLat, announcementLng);
             if (distanceKm <= candidate.getNotifyRadiusKm()) {

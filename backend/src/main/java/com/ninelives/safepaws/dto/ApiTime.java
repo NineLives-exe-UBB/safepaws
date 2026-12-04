@@ -7,7 +7,6 @@ import java.time.temporal.ChronoUnit;
  * The API shows every time as YYYY-MM-DDTHH:mm:ss, without fractions of a second.
  */
 public final class ApiTime {
-
     private ApiTime() {
     }
 

@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.dto;
 
+import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementType;
 import com.ninelives.safepaws.model.Notification;
 import com.ninelives.safepaws.model.Species;
@@ -15,7 +16,6 @@ public record NotificationResponse(
         LocalDateTime createdAt,
         boolean read
 ) {
-
     public record AnnouncementSummary(
             Long id,
             AnnouncementType type,
@@ -25,13 +25,14 @@ public record NotificationResponse(
     ) {
     }
 
-    public static NotificationResponse from(Notification n) {
-        var a = n.getAnnouncement();
+    public static NotificationResponse from(Notification notification) {
+        Announcement announcement = notification.getAnnouncement();
         return new NotificationResponse(
-                n.getId(),
-                new AnnouncementSummary(a.getId(), a.getType(), a.getSpecies(), a.getPetName(), a.getArea()),
-                ApiTime.toSeconds(n.getCreatedAt()),
-                n.getReadAt() != null
+                notification.getId(),
+                new AnnouncementSummary(announcement.getId(), announcement.getType(), announcement.getSpecies(),
+                        announcement.getPetName(), announcement.getArea()),
+                ApiTime.toSeconds(notification.getCreatedAt()),
+                notification.getReadAt() != null
         );
     }
 }

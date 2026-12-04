@@ -1,12 +1,11 @@
 package com.ninelives.safepaws.controller;
 
-import com.ninelives.safepaws.config.JwtAuthenticationFilter;
-import com.ninelives.safepaws.config.SecurityConfig;
 import com.ninelives.safepaws.dto.LoginResponse;
 import com.ninelives.safepaws.dto.RegisterRequest;
 import com.ninelives.safepaws.dto.UserResponse;
 import com.ninelives.safepaws.exception.EmailAlreadyRegisteredException;
 import com.ninelives.safepaws.exception.InvalidCredentialsException;
+import com.ninelives.safepaws.service.AuthService;
 import com.ninelives.safepaws.service.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.ninelives.safepaws.service.AuthService;
-
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;

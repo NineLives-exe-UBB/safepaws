@@ -3,7 +3,11 @@ package com.ninelives.safepaws.service;
 import com.ninelives.safepaws.dto.SightingRequest;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
-import com.ninelives.safepaws.model.*;
+import com.ninelives.safepaws.model.Announcement;
+import com.ninelives.safepaws.model.AnnouncementStatus;
+import com.ninelives.safepaws.model.AnnouncementType;
+import com.ninelives.safepaws.model.Sighting;
+import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
 import com.ninelives.safepaws.repository.SightingRepository;
 import org.junit.jupiter.api.Test;
@@ -19,9 +23,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class SightingServiceTest {
