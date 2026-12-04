@@ -58,7 +58,7 @@ public class NotificationService {
         User user = currentUserService.currentUser();
         user.setNotifyLatitude(request.latitude());
         user.setNotifyLongitude(request.longitude());
-        user.setNotifyRadiusKm(request.radiusKm());
+        user.setNotifyRadiusKm(request.radiusKm().intValue()); // a whole number, checked by @WholeNumber
         userRepository.save(user);
         return toAreaResponse(user);
     }

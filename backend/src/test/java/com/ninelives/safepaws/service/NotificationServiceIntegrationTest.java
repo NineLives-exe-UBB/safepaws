@@ -95,7 +95,7 @@ class NotificationServiceIntegrationTest {
     void saveAreaThenGetArea() {
         logInAs(ana);
 
-        notificationService.saveArea(new NotificationAreaRequest(46.77, 23.62, 5));
+        notificationService.saveArea(new NotificationAreaRequest(46.77, 23.62, 5.0));
         NotificationAreaResponse area = notificationService.getArea();
 
         assertThat(area.latitude()).isEqualTo(46.77);
@@ -106,7 +106,7 @@ class NotificationServiceIntegrationTest {
     @Test
     void deleteAreaMakesItMissing() {
         logInAs(ana);
-        notificationService.saveArea(new NotificationAreaRequest(46.77, 23.62, 5));
+        notificationService.saveArea(new NotificationAreaRequest(46.77, 23.62, 5.0));
 
         notificationService.deleteArea();
 
@@ -120,7 +120,7 @@ class NotificationServiceIntegrationTest {
     void userInAreaGetsNotifiedWhenAnnouncementIsPosted() {
         // Give Mihai an area that includes Mănăștur (announcement location)
         logInAs(mihai);
-        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5));
+        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5.0));
 
         // A new announcement posted by Ana (not Mihai)
         Announcement ann = newAnnouncement(ana, 46.7712, 23.6236);
@@ -137,7 +137,7 @@ class NotificationServiceIntegrationTest {
     @Test
     void authorDoesNotGetNotifiedForOwnAnnouncement() {
         logInAs(ana);
-        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5));
+        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5.0));
 
         Announcement ann = newAnnouncement(ana, 46.7712, 23.6236);
         notificationService.notifyUsersInArea(ann);
@@ -148,7 +148,7 @@ class NotificationServiceIntegrationTest {
     @Test
     void announcementWithoutCoordinatesNotifiesNobody() {
         logInAs(mihai);
-        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5));
+        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5.0));
 
         Announcement ann = newAnnouncement(ana, null, null);
         notificationService.notifyUsersInArea(ann);
@@ -161,7 +161,7 @@ class NotificationServiceIntegrationTest {
     @Test
     void markAsReadSetsReadAtAndUnreadCountDrops() {
         logInAs(mihai);
-        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5));
+        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5.0));
         Announcement ann = newAnnouncement(ana, 46.7712, 23.6236);
         notificationService.notifyUsersInArea(ann);
         assertThat(notificationService.unreadCount()).isEqualTo(1);
@@ -176,7 +176,7 @@ class NotificationServiceIntegrationTest {
     @Test
     void markAllAsReadClearsEverything() {
         logInAs(mihai);
-        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5));
+        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5.0));
         notificationService.notifyUsersInArea(newAnnouncement(ana, 46.7712, 23.6236));
         notificationService.notifyUsersInArea(newAnnouncement(ana, 46.7720, 23.6230));
 
@@ -191,7 +191,7 @@ class NotificationServiceIntegrationTest {
     void markAsReadReturns404ForAnotherUsersNotification() {
         // Create a notification for Mihai
         logInAs(mihai);
-        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5));
+        notificationService.saveArea(new NotificationAreaRequest(46.7712, 23.6236, 5.0));
         Announcement ann = newAnnouncement(ana, 46.7712, 23.6236);
         notificationService.notifyUsersInArea(ann);
         Long notifId = notificationService.listNotifications().get(0).id();
