@@ -6,14 +6,14 @@ How SafePaws is tested: automated tests, manual test scenarios and how to report
 
 Both parts fail the build when coverage is under 70%.
 
-| Part | Command | What it needs | Last run (17 Nov) |
+| Part | Command | What it needs | Last run (4 Dec) |
 |---|---|---|---|
-| backend | `cd backend && ./mvnw clean verify` | Docker running (the repository and migration tests start a PostgreSQL with Testcontainers) | 228 tests, 95.1% instructions (83.5% branches) |
-| frontend | `cd frontend && npm run test:coverage` | `npm ci` after every pull that changes `package-lock.json` | 274 tests, 93.1% statements (95.6% lines) |
+| backend | `cd backend && ./mvnw clean verify` | Docker running (the repository and migration tests start a PostgreSQL with Testcontainers) | 351 tests, 96.1% instructions (85.8% branches) |
+| frontend | `cd frontend && npm run test:coverage` | `npm ci` after every pull that changes `package-lock.json` | 353 tests, 93.7% statements (95.6% lines) |
 
 The test counts are the numbers the runners report, including each case of a parameterized test. Coverage reports: `backend/target/site/jacoco/index.html` and `frontend/coverage/index.html`.
 
-The backend threshold is in `pom.xml` (JaCoCo instruction coverage, `verify` phase). The frontend threshold is in `angular.json` (`coverageThresholds`: statements, branches, functions and lines) and applies to the total, not per file. The form page is still the weakest (81.4% statements, 80.4% branches, 88.6% functions), so new form code without tests can pull the total down quickly.
+The backend threshold is in `pom.xml` (JaCoCo instruction coverage, `verify` phase). The frontend threshold is in `angular.json` (`coverageThresholds`: statements, branches, functions and lines) and applies to the total, not per file. The form page is still the weakest (84.2% statements, 80.7% branches), so new form code without tests can pull the total down quickly. Coverage only counts files that a spec imports: the pages loaded lazily by the routes and never imported by a spec (on 4 Dec: `conversation.ts` and `messages.ts`) are missing from the report, so the total does not show them and the threshold does not check them.
 
 All CI jobs (backend tests, frontend tests and production build, secret scan, Flyway migration guard) run on every pull request through GitHub Actions (`.github/workflows/ci.yml`) and are required before merging into `main`.
 
@@ -21,9 +21,9 @@ Where the tests live:
 
 - backend: `backend/src/test/java/.../safepaws/`, same tree as `main`. Frameworks: JUnit 5, Mockito, Spring Boot Test, Testcontainers.
   - `controller/`: `@WebMvcTest` slice tests (status codes, JSON, validation, query parameters) with the services mocked.
-  - `service/`: unit tests with mocked repositories (announcements, filters and distances, status, photos, QR code, poster, login and register, JWT, owner check), plus `AuthServiceIntegrationTest`.
+  - `service/`: unit tests with mocked repositories (announcements, filters and distances, status, photos, QR code, poster, login and register, JWT, owner check, messages, sightings, notifications), plus the integration tests against PostgreSQL `AuthServiceIntegrationTest`, `MessageServiceIntegrationTest`, `SightingServiceIntegrationTest` and `NotificationServiceIntegrationTest`.
   - `dto/`: plain unit tests for the `GET /announcements` filter rules (`AnnouncementFilterTest`) and the register rules (`RegisterRequestTest`).
-  - `repository/`: `@DataJpaTest` tests against a real PostgreSQL started by Testcontainers: the repository, the filter specifications (`AnnouncementSpecificationsTest`) the users (`UserRepositoryTest`) and the migrations (`SearchSupportMigrationTest`, `DemoDataMigrationTest`, `DemoPhotosMigrationTest`, `UserAccountsMigrationTest`, `MessagesAndSightingsMigrationTest`). The demo data tests fail if a migration adds an incomplete announcement or one without exactly one main photo.
+  - `repository/`: `@DataJpaTest` tests against a real PostgreSQL started by Testcontainers: the repository, the filter specifications (`AnnouncementSpecificationsTest`) the users (`UserRepositoryTest`) and the migrations (`SearchSupportMigrationTest`, `DemoDataMigrationTest`, `DemoPhotosMigrationTest`, `UserAccountsMigrationTest`, `MessagesAndSightingsMigrationTest`, `NotificationsMigrationTest`). The demo data tests fail if a migration adds an incomplete announcement or one without exactly one main photo.
 - frontend: a `*.spec.ts` next to each component, page, service and the filters model, run with Vitest (jsdom, no browser needed).
 
 ## 2. Manual testing setup
@@ -35,9 +35,11 @@ Where the tests live:
 
 The frontend calls the backend on port 8080 of the host it was opened from (`http://localhost:8080` on the laptop). To test from a phone, follow "Opening the app from a phone" in `usage-guide.md`. If port 8080 is taken, start the backend with `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8099` for API testing only; UI testing needs the backend on 8080.
 
-Test data comes from the Flyway migrations (`V2` to `V8`, see `database.md`): 22 announcements (12 LOST, 10 FOUND; 18 ACTIVE, 4 RESOLVED; 10 without a pet name; all with coordinates) in 8 cities (Cluj-Napoca and nearby, Brașov, Timișoara, Iași, Sibiu, Oradea), and 25 photos. Every announcement has exactly one main photo; Mitzi and Rex keep photo ids 1 and 2, and announcements 9, 13 and 21 have 2 photos each (gallery). `Iosefin, Timisoara` and `Tatarasi, Iasi` are written without diacritics on purpose, for the search. The dates of the announcements added in `V3` depend on when the migration ran, so scenarios don't use exact dates. To test an announcement without photos or without coordinates, create one through the API (with a token, see section M).
+Test data comes from the Flyway migrations (`V2` to `V9`, see `database.md`): 22 announcements (12 LOST, 10 FOUND; 18 ACTIVE, 4 RESOLVED; 10 without a pet name; all with coordinates) in 8 cities (Cluj-Napoca and nearby, Brașov, Timișoara, Iași, Sibiu, Oradea), and 25 photos. Every announcement has exactly one main photo; Mitzi and Rex keep photo ids 1 and 2, and announcements 9, 13 and 21 have 2 photos each (gallery). `Iosefin, Timisoara` and `Tatarasi, Iasi` are written without diacritics on purpose, for the search. The dates of the announcements added in `V3` depend on when the migration ran, so scenarios don't use exact dates. To test an announcement without photos or without coordinates, create one through the API (with a token, see section M).
 
 Accounts (`V6`): `ana@safepaws.dev`, `mihai@safepaws.dev` and `elena@safepaws.dev`, password `SafePaws1!` (user ids 1, 2 and 3). Every announcement has an owner (`V8`): of the 22 demo announcements Ana owns 8 (1, 4, 7, 10, 13, 16, 19, 22), Mihai 7 (2, 8, 9, 11, 12, 17, 20) and Elena 7 (3, 5, 6, 14, 15, 18, 21). Ready-made requests with these accounts are in `backend/auth.http`. The frontend keeps the session in local storage under `safepaws.session`. To reset the data: `docker compose down -v`, then start again.
+
+Messages, sightings and notifications (`V9`): Mitzi (announcement 1, Ana's, LOST and ACTIVE) has a trail of 4 sightings (3 from Mihai, 1 from Elena) and 6 messages in 2 conversations, Ana with Mihai and Ana with Elena. On a fresh database Ana and Elena have 1 unread message each and Mihai none. No account has a notification area and there are no notifications, so set an area first (Q4). Every demo announcement has a phone; create one without a phone through the form or the API (R1). The times of the demo messages and sightings depend on when the database was created, so scenarios don't use exact dates. `backend/auth.http` has no requests for messages, sightings or notifications yet (Tudor's documentation card); use Swagger or curl with a token from M13.
 
 ## 3. Test scenarios
 
@@ -46,7 +48,7 @@ Status: **ready** = can be run now, **blocked** = feature not on `main` yet; the
 Since 17 Nov (accounts) posting, editing, changing the status and adding photos need a token, and only the owner may change an announcement. For A, B (uploads), I and K log in first (M7 or `POST /auth/login`) and use an announcement of that account. Who may call what is tested in N.
 
 Field rules for an announcement (from `AnnouncementRequest`):
-required `type`, `species`, `eventDate`, `area`, `contactName`, `contactPhone`; `species` is `CAT`, `DOG` or `OTHER`; `eventDate` not in the future; `contactPhone` 7 to 15 digits with optional `+`; `latitude` and `longitude` both or none; max lengths: petName 50, breed 100, color 100, distinctiveMarks 500, area 150, contactName 100, contactPhone 20. The form additionally requires the location.
+required `type`, `species`, `eventDate`, `area`, `contactName`; `species` is `CAT`, `DOG` or `OTHER`; `eventDate` not in the future; `contactPhone` optional since 24 Nov (empty or spaces are saved as `null`), and when filled in 7 to 15 digits with optional `+`; `latitude` and `longitude` both or none; max lengths: petName 50, breed 100, color 100, distinctiveMarks 500, area 150, contactName 100, contactPhone 20. The form additionally requires the location.
 
 ### A. Posting an announcement (API)
 
@@ -55,9 +57,9 @@ Endpoint `POST /announcements`, through Swagger or curl. Owner: Antonia. The for
 | ID | Scenario | Steps | Expected | Status |
 |---|---|---|---|---|
 | A1 | all fields valid | post the full example from the API contract (LOST, CAT, Mitzi, coordinates, contact) | `201 Created`, `Location: /announcements/{id}`, body has the new `id`, `status: ACTIVE`, `createdAt` set, `photos: []`; the announcement appears in `GET /announcements` (position by `eventDate`, newest first) | ready |
-| A2 | only required fields | post `type`, `species`, `eventDate`, `area`, `contactName`, `contactPhone` | `201`, optional fields are `null`, no coordinates | ready |
-| A3 | empty body | post `{}` | `400`, `message: Some fields are invalid`, `fieldErrors` lists all six required fields, sorted by field name | ready |
-| A4 | blank required text | `area`, `contactName`, `contactPhone` set to `""` or spaces | `400`, one field error for each | ready |
+| A2 | only required fields | post `type`, `species`, `eventDate`, `area`, `contactName` | `201`, optional fields (including `contactPhone`) are `null`, no coordinates | ready |
+| A3 | empty body | post `{}` | `400`, `message: Some fields are invalid`, `fieldErrors` lists all five required fields, sorted by field name | ready |
+| A4 | blank required text | `area`, `contactName` set to `""` or spaces | `400`, one field error for each (a blank `contactPhone` is saved as `null`, see R2) | ready |
 | A5 | event date in the future | `eventDate` tomorrow | `400`, field error `eventDate: Event date cannot be in the future` | ready |
 | A6 | invalid phone | `contactPhone` with letters, or 5 digits | `400`, field error on `contactPhone` | ready |
 | A7 | value too long | `petName` with 51 characters | `400`, field error `Pet name must be at most 50 characters` | ready |
@@ -264,6 +266,8 @@ Every page in Chrome DevTools with the iPhone SE size, and on a real phone (see 
 | L6 | readable labels | check cards, details pages and posters | `Lost`, `Found`, `Cat`, never `LOST` written in the page text or `CAT` | ready |
 | L7 | accounts on a phone | open `/login`, `/register`, and the header logged in and logged out | no side scrolling, one column, the password rules one per line, `Log out` and the display name fit in the header | ready |
 | L8 | console | DevTools Console open, go through M and N in the browser | no errors except the expected `401`/`403`/`409` responses | ready |
+| L9 | messages and sightings on a phone | open `/messages`, a conversation, Mitzi's details with its trail and a sighting popup, the form and the edit page | nothing scrolls sideways; the message box and `Send message` fit; the map, its popups and the sighting form fit the width | ready |
+| L10 | header logged in | log in and look at the header on an iPhone SE | the links, the unread count, the display name and `Log out` take at most two rows | ready |
 
 ### M. Accounts: register, log in, log out
 
@@ -306,7 +310,126 @@ Endpoints that need a token: `POST /announcements`, `PUT /announcements/{id}`, `
 | N13 | deleted or expired token (UI) | log in as Ana, open announcement 1, in DevTools change the `token` in `safepaws.session` (or delete the key), reload, click `Mark as active` / `Mark as resolved` | logged out, sent to `/login?returnUrl=...`; after logging in back on announcement 1 | ready |
 | N14 | Swagger without an account | logged out, open `http://localhost:8080/swagger-ui.html` and `http://localhost:8080/v3/api-docs` | Swagger UI loads and lists the endpoints; the JSON document opens; `POST /announcements` from Swagger without a token still answers `401` | ready |
 
+### O. Messages
+
+Endpoints `POST` and `GET /announcements/{id}/messages` (`?with={userId}`), `GET /conversations`, `GET /messages/unread-count`; pages `/messages` and `/messages/:announcementId/:withUserId`, the `Send message` button on the details page. A conversation is every message about one announcement between the owner and one other person. Someone who is not the owner leaves out `recipientId` and `with`: it is always the owner. Owners: Antonia (API), Victor (pages). The tests use Mitzi (1), whose owner is Ana; Dan is any new account (M1).
+
+| ID | Scenario | Steps | Expected | Status |
+|---|---|---|---|---|
+| O1 | without an account | send, read a conversation, list conversations and the unread count without a token | `401 Authentication is required` for all four | ready |
+| O2 | unread count | fresh database: `GET /messages/unread-count` as Ana, Elena, Mihai | `{ "count": 1 }`, `1`, `0` | ready |
+| O3 | conversation list | `GET /conversations` as Ana | 2 conversations, Mihai's first (newest message); each has the announcement (`petName`, `species`, `type`), `otherUser` with the display name, `lastMessage` with `fromMe`, and `unreadCount` (1 and 0) | ready |
+| O4 | read and mark as read | Mihai: `GET /announcements/1/messages`; Ana: the same with `?with=2`, then the unread count; Ana without `with` | Mihai gets the 4 messages, oldest first; Ana the same 4, and her count drops to 0; without `with` the owner gets `400`, field error `with: Conversation partner is required` | ready |
+| O5 | someone else | Elena reads Ana and Mihai's conversation (`?with=2`); Dan does the same; Dan reads his own conversation about Mitzi (no `with`) | `403 You can only read your own conversations` twice; Dan's own conversation is `200` and empty | ready |
+| O6 | write to the owner | Mihai sends `{ "body": "Is she still missing?" }`; then Ana's unread count; Mihai sends with `recipientId: 3` | `201`, `senderId: 2`, `recipientId: 1`, `readAt: null`; Ana's count goes up by 1; with `recipientId` of someone else `403 You can only write in your own conversations` (not in the contract) | ready |
+| O7 | the owner answers | Ana sends without `recipientId`; with `recipientId: 2`; to Dan, who never wrote; to herself (`recipientId: 1`) | `400 recipientId: Recipient is required`; `201`; `400 Recipient has not written about this announcement` twice | ready |
+| O8 | body rules | send `""`, spaces only, 1001 characters, 1000 characters | `400 body: Message is required` twice, `400 Message must be at most 1000 characters`, `201` | ready |
+| O9 | unknown announcement and check order | send to and read `/announcements/99999/messages`; send `""` to it | `404 Announcement not found with id: 99999` twice; the empty body gives `400` first | ready |
+| O10 | send a message (UI) | log in as Mihai, open Mitzi, `Send message`, write a message, `Send message` | the conversation page opens, the new message is at the end, on the right, and the box is emptied; the text is saved exactly as typed (no full stop added) | ready |
+| O11 | messages page (UI) | log in as Ana, `Messages` in the header | the header shows the number of unread messages; the list shows both conversations, the unread one in bold with `N new messages`, the last message (`You: ...` when it is hers) and its date | ready |
+| O12 | conversation page (UI) | open a conversation with many messages | opens at the newest message; my messages on the right, the other person's on the left; dates in the app format (`30 Oct 2026, 18:00`) | ready |
+| O13 | refresh every 30 seconds (UI) | Ana keeps the conversation open; Mihai sends a message through the API | the message appears within 30 seconds, and the header count updates within 30 seconds (ADR 015) | ready |
+| O14 | logged out (UI) | logged out, open Mitzi and click `Send message`; open `/messages` | the login page; after logging in, back where you were (`returnUrl`) | ready |
+| O15 | owner's own announcement (UI) | log in as Ana, open Mitzi | no `Send message` button (she answers from `Messages`) | ready |
+
+### P. Sightings
+
+Endpoints `GET` (public) and `POST /announcements/{id}/sightings`, `DELETE /sightings/{id}`; the trail on the details page. Only active LOST announcements take new sightings; `seenAt` cannot be in the future or before `eventDate`. Owners: Patrick (API), Luca (map).
+
+| ID | Scenario | Steps | Expected | Status |
+|---|---|---|---|---|
+| P1 | trail (API) | without a token: `GET /announcements/1/sightings`, `/2/sightings`, `/99999/sightings` | Mitzi: 4 sightings in `seenAt` order, each with `latitude`, `longitude`, `seenAt`, `note`, `createdAt` and `reporter.displayName`; Rex: `[]`; `404 Announcement not found with id: 99999` | ready |
+| P2 | add | without a token; as Mihai with a place, a time an hour ago and a note; as Elena without a note | `401`; `201` with `reporter.displayName: Mihai Rus`; `201` | ready |
+| P3 | wrong announcement | add to a FOUND announcement (3), to a resolved LOST one (10), to `99999` | `400 Sightings can only be added to active lost pet announcements` twice; `404` | ready |
+| P4 | wrong time | `seenAt` tomorrow; before Mitzi was lost; missing | `400 Seen at cannot be in the future`, `400 Seen at cannot be before the pet was lost`, `400 Seen at is required` | ready |
+| P5 | wrong place or note | no coordinates; `latitude: 95`; `longitude: 181`; a 501 character note | `400` with `Latitude is required` and `Longitude is required`, `Latitude must be between -90 and 90`, `Longitude must be between -180 and 180`, `Note must be at most 500 characters` | ready |
+| P6 | delete, four ways | delete one of Mihai's sightings without a token, as Elena, as Dan; Mihai deletes his own; Ana deletes Elena's on Mitzi; delete it again | `401`; `403 You can only delete your own sightings or sightings on your announcements` twice; `204`; `204`; `404 Sighting not found with id: {id}` | ready |
+| P7 | trail on the map (UI) | open Mitzi | a red pin where she was lost, a pin for each sighting, joined by a dashed line in time order; the map zooms to show all of them | ready |
+| P8 | point popup (UI) | click a sighting pin | the date, the time, the note and `Added by <name>.` | ready |
+| P9 | add from the map (UI) | log in as Mihai, open Mitzi, click on the map; try tomorrow, then a date before she was lost, then this morning with a note | `The date cannot be in the future.`, `The date cannot be before the pet was lost.`, then `Thank you, the sighting was added.` and the new pin joins the line in the right place | ready |
+| P10 | delete button (UI) | as Mihai open the popup of his sighting and of Elena's; as Ana (owner) open Elena's | `Delete` on Mihai's own and on every sighting for Ana; none on Elena's for Mihai | ready |
+| P11 | logged out (UI) | logged out, open Mitzi | `I saw it here` goes to `/login?returnUrl=...`; clicking the map adds nothing | ready |
+| P12 | resolved or found (UI) | Ana marks Mitzi as resolved; open a FOUND announcement | the trail stays, but `Click on the map where you saw it.` is gone and no sighting can be added | ready |
+
+### Q. Notifications (API)
+
+Endpoints `GET`, `PUT` and `DELETE /notifications/area`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `PATCH /notifications/read-all`, all with a token. A new announcement inside someone's area (a point and a radius of 1 to 20 whole km) notifies them; never the author, and never for an announcement without coordinates. There is no notifications page yet, so these run through the API. Owner: Alexandru.
+
+| ID | Scenario | Steps | Expected | Status |
+|---|---|---|---|---|
+| Q1 | without an account | every endpoint without a token | `401 Authentication is required` | ready |
+| Q2 | no area | Mihai: `GET /notifications/area` on a fresh database | `404 Notification area is not set` | ready |
+| Q3 | invalid area | `PUT` with `radiusKm` 0, 21, missing, `2.5`; `latitude: 95`; no `longitude` | `400` with `Radius must be between 1 and 20 km`, `Radius is required`, `Latitude must be between -90 and 90`, `Longitude is required`; `2.5` is rejected too (not a whole number) | ready |
+| Q4 | save and change | Mihai: `PUT` `{ "latitude": 46.7712, "longitude": 23.6236, "radiusKm": 5 }`, `GET`, then the same with `radiusKm: 3` | `200` with the saved area each time | ready |
+| Q5 | inside the area | Ana posts an announcement at `46.7650, 23.6100`, then one 2.8 km north of the center | Mihai gets a notification for each: `GET /notifications` has the announcement (`id`, `type`, `species`, `petName`, `area`), `createdAt` and `read: false`; the unread count goes up; Ana (no area) gets nothing | ready |
+| Q6 | outside the area | Ana posts in Brașov, one without coordinates, and one 3.3 km north of the center | no new notification for Mihai | ready |
+| Q7 | own announcement | Mihai posts inside his own area | no notification for him | ready |
+| Q8 | read and unread | Mihai's list; Elena marks one of Mihai's as read; Mihai marks one, then all; marks `99999` | newest first; `404 Notification not found with id: {id}` for Elena (someone else's); `204` and the count drops by 1, `read: true` in the list; `204` and the count is 0; `404` | ready |
+| Q9 | remove the area | Mihai: `DELETE /notifications/area`, `GET` the area, Ana posts inside the old area | `204`; `404 Notification area is not set`; no new notification, the old ones stay | ready |
+
+### R. Announcement without a phone number
+
+Owners: Matei (`V9`), Antonia (API), Victor (form, details page), Alexandru (poster).
+
+| ID | Scenario | Steps | Expected | Status |
+|---|---|---|---|---|
+| R1 | post without a phone (API) | `POST /announcements` without `contactPhone`, then `GET` it | `201`, `"contactPhone": null` in both answers | ready |
+| R2 | blank phone (API) | `contactPhone: ""` and `"   "` | `201`, saved as `null` | ready |
+| R3 | invalid phone (API) | `contactPhone: "12ab"` | `400`, `Contact phone must be a valid phone number` | ready |
+| R4 | edit out the phone (API) | `PUT` an announcement that has a phone, without `contactPhone` | `200`, `"contactPhone": null` | ready |
+| R5 | form | open `/announcements/new` | `Phone number` has no `*` and a hint that it can be left empty to be contacted through messages; an announcement without a phone is posted and its details page opens | ready |
+| R6 | details page | open an announcement without a phone, logged out and as someone else | the contact name without a phone, and only `Send message` to contact the owner | ready |
+| R7 | poster | download the poster of an announcement without a phone | the contact card says `Scan the QR code to send a message` and the contact name, no `null`; a poster with a phone still says `If you see <name>, please call` | ready |
+
+### S. Lost cat story (end to end)
+
+The whole flow in the browser, on a phone screen (DevTools, iPhone SE) with the Console open, after `docker compose down -v`. Owners: everyone on the DEMO 3 cards.
+
+| ID | Scenario | Steps | Expected | Status |
+|---|---|---|---|---|
+| S1 | Mihai sees Mitzi | log in as Mihai, open Mitzi from the list | the trail of 4 sightings on the map, `Send message` | ready |
+| S2 | adds a sighting | click on the map where he saw her, this morning, note `Sitting on a fence near the school`, `Add sighting` | `Thank you, the sighting was added.`, the new pin on the line, its popup with `Added by Mihai Rus.` and `Delete` | ready |
+| S3 | writes to Ana | `Send message`, write `I saw Mitzi this morning near the school. I added it to the map.`, send | the message at the end of the conversation, on the right | ready |
+| S4 | Ana answers | log out, log in as Ana, `Messages` | the header count is 2; Mihai's conversation is first, in bold, with `2 new messages`; open it, answer `Thank you! I'm on my way.` | ready |
+| S5 | Ana resolves | open Mitzi, `Mark as resolved` | `Resolved` badge, the trail stays, no more sightings can be added; Mitzi leaves the default list and the map | ready |
+| S6 | Mihai sees the answer | log in as Mihai, wait up to 30 seconds | `Messages` shows 1 unread; the conversation shows Ana's answer exactly as she typed it | ready |
+| S7 | no errors | the Console during S1 to S6 | no errors | ready |
+
 ## 4. Last run
+
+Run on 4 Dec 2026 on `main` (`8a8f3e1`), on a fresh database (all 9 migration files `V1` to `V9` applied from empty), both test suites, the API through a script with the same requests as the tables (O1 to O9, P1 to P6, Q1 to Q9, R1 to R4), and the UI in Chrome at 375 x 667 (iPhone SE) with the Console open. The API run came first, so in the UI run Mitzi already had its messages and sightings changed, and the unread counts in S4 were different from the table. Not run in this pass: O13 (only the header count was checked), S6, the older scenarios A to N, and nothing on a real phone. The poster in R7 was checked by reading the text of the PDF, not by printing it.
+
+| Area | Result |
+|---|---|
+| backend suite | pass, 351 tests, 96.1% instructions (85.8% branches) |
+| frontend suite | pass, 353 tests, 93.7% statements (95.6% lines), but the two messages pages are not in the report (see below) |
+| O1 to O5, O7 to O9, O11, O15 | all pass |
+| O6 | pass; sending with a `recipientId` that is not the owner answers `403 You can only write in your own conversations`, which the contract does not describe |
+| O10 | fail: the page adds a full stop to the message (`Thank you!` is saved as `Thank you!.`) |
+| O12 | fail: opens at the oldest message, and the dates are `11/29/26, 8:20 AM` |
+| O14 | fail: `Send message` logged out goes to `/login` without `returnUrl`; `/messages` works |
+| P1, P2, P5 | all pass |
+| P3, P4, P6 | fail: the rules work and the status codes are right, but the messages differ from the contract (below) |
+| P7 to P12 | all pass |
+| Q1, Q2, Q4 to Q9 | all pass |
+| Q3 | fail: `radiusKm: 2.5` and `2.9` are accepted and saved as `2` |
+| R1 to R7 | all pass |
+| S1 to S5, S7 | pass, apart from the O10 and O12 findings |
+| L9 | pass |
+| L10 | fail: the header takes four rows when logged in (about 290 of 667 px) |
+
+Findings from this run:
+
+- O10: `conversation.ts` adds a full stop to every message that does not end with one, so `Thank you!` is saved as `Thank you!.` and `Where is she?` as `Where is she?.`. A message of exactly 1000 characters without a full stop is refused by the page (`... including the final full stop.`), although the API accepts it. The full stop rule is for the app's own texts, not for what users write.
+- O12: the conversation opens scrolled to the top (the oldest message), so the newest messages and the one just sent are hidden until you scroll. The dates on `/messages` and on the conversation page are `12/4/26, 3:29 PM` instead of the app format `04 Dec 2026, 15:29` (L5).
+- O14: on the details page, logged out, `Send message` goes to `/login` without `returnUrl`, so after logging in you land on the list, not back on the announcement. `I saw it here` keeps the `returnUrl`. The card asks for the text `Send a message`; the button says `Send message`.
+- P3, P4, P6: the sighting errors use other texts than the contract (`vanessza-decisions.md`), and P3/P4 come as field errors instead of the message. A FOUND announcement gives `announcementId: Sightings can only be added to LOST announcements` and a resolved one `... to ACTIVE announcements` (contract: `Sightings can only be added to active lost pet announcements`, which also avoids the enum names); `seenAt` says `Sighting date cannot be in the future`, `Sighting date cannot be before the pet was lost`, `Sighting date is required` (contract: `Seen at ...`); deleting someone else's says `Only the reporter or announcement owner can delete this sighting` (contract: `You can only delete your own sightings or sightings on your announcements`); an unknown sighting says `Sighting not found` without the id. Either the code or the contract should change, so the frontend shows the agreed text.
+- Q3: `radiusKm` is an `Integer`, so Jackson cuts `2.5` and `2.9` to `2` without an error. The contract allows whole km only, so `2.5` should be a `400`.
+- L10: on an iPhone SE, logged in, the header wraps to four rows (links, `Post announcement`, the name, `Log out`) and takes almost half of the screen; the details page starts below the fold.
+- Coverage: the messages pages (`conversation.ts`, `messages.ts`) have no spec, and because the routes load them lazily, no spec imports them, so they are missing from the coverage report; `message.service.ts` is covered 30% (lines). The frontend total of 93.7% does not include them, so the 70% threshold cannot catch it.
+- Passed and worth knowing: the 401 answer now uses the standard format (`fieldErrors: []`, whole seconds), as Alexandru's card asked; the header count of unread messages updates within 30 seconds of opening a conversation, as in ADR 015.
+
+Earlier run:
 
 Run on 17 Nov 2026 on `main` (`324315d`), fresh database (all 7 migration files `V1` to `V8` applied from empty), both test suites, the API through curl (the same requests as `backend/auth.http`), the UI in Chrome on the laptop and in a 375 x 667 frame for the phone width. Not run in this pass: the older manual UI scenarios (C1 to C3, C7 to C11, D, E7 to E9, F12, G12 to G14, H, I, J, K5 to K8, L1 to L6) and D11 (QR scan); M and N were not run on a real phone. Parts not checked: in M10 the local storage key, in M11 closing and reopening the tab, in N10 announcement 1 while logged out, in N13 deleting the key (the token was changed instead).
 
@@ -329,7 +452,7 @@ Findings from this run:
 - The 403 message in the code was `Only the owner can modify this announcement`, while the contract (`vanessza-decisions.md`, `api.md`) and Matei's note in `matei-decisions.md` say `You can only change your own announcements`. `api.md`, `architecture.md`, `usage-guide.md`, the root `README.md` and `backend/auth.http` also still described the owner check as planned, and `auth.http` said Mihai's edit returns `200`. Fixed on branch `fix/auth-route-guards`: the code uses the contract's text and the docs describe the owner check as built.
 - The login and register specs did not check: the general error on login when the backend fails, the error cleared when the form is sent again, the button disabled while saving (one request on a double click), and the password rules ticking (`passwordRules` was executed by the render, so it showed as covered, but nothing asserted it). The email trim and the general error on register were already tested. Added on branch `fix/auth-route-guards` (6 tests).
 
-Earlier run:
+Run before that:
 
 Run on 11 Nov 2026 on `main` (`6ab521e`), fresh database (all 5 migrations applied from empty), backend through the API (curl), both test suites. The UI scenarios (C1 to C3, C7, C8, E4, E7 to E9, F12, G12 to G14, H, I) are manual and were not run in this pass.
 
@@ -355,9 +478,9 @@ On 12 Nov both automated suites passed on `main`: backend 127 tests, 97.0% instr
 
 ## 5. Known issues
 
-- `contactName` and `contactPhone` are returned by `GET /announcements/{id}` (and in the `POST /announcements` and `PATCH /announcements/{id}/status` responses) to anyone, because reading is public. They are not in the list response. Messaging without a public phone number is planned for DEMO 2.
+- `contactName` and `contactPhone` are returned by `GET /announcements/{id}` (and in the `POST /announcements` and `PATCH /announcements/{id}/status` responses) to anyone, because reading is public. They are not in the list response. Since 24 Nov the phone is optional, so an owner who does not want a public number can leave it empty and be contacted through messages (R).
+- Messages and notifications reach the user up to 30 seconds late, because the frontend checks every 30 seconds (ADR 015). There is no notifications page yet: notifications are only in the API (Q).
 - A token cannot be revoked before it expires (24 hours): `Log out` only forgets it in the browser (see `api.md`).
-- Swagger UI and `/v3/api-docs` answer `401` on `main`, because `SecurityConfig` does not permit them; use `backend/auth.http` or curl. Fixed on branch `fix/auth-route-guards` (N14).
 - `grey` does not find `Gray` (F7): they are different words, not an accent difference.
 - On the poster, distinctive marks longer than 140 characters are cut, sometimes in the middle of a word (D5). The full text is on the details page, which the QR code opens.
 - On a phone over `http://<laptop IP>`, the browser does not give the location, so the radius filter and `Closest first` are disabled (G12 to G14 only run on the laptop).
