@@ -12,10 +12,8 @@ public record MessageRequest(
         @NotBlank(message = "Message is required")
         @Size(max = 1000, message = "Message must be at most 1000 characters")
         String body,
-
         Long recipientId
 ) {
-
     public MessageRequest {
         // spaces around the text are not part of the message
         body = body == null ? null : body.strip();

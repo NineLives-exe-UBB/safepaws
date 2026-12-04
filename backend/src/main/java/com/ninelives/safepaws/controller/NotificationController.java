@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Notification area management and in-app notifications (ADR 015, V9).
+ * Notification area management and in-app notifications (ADR 015).
  * Every endpoint needs a token; the security config already answers 401 without one.
  */
 @RestController
@@ -32,8 +32,6 @@ public class NotificationController {
     public NotificationController(NotificationService notificationService) {
         this.notificationService = notificationService;
     }
-
-    // ── Notification area ────────────────────────────────────────────────────
 
     @GetMapping("/area")
     public NotificationAreaResponse getArea() {
@@ -51,8 +49,6 @@ public class NotificationController {
         notificationService.deleteArea();
     }
 
-    // ── Notification list ────────────────────────────────────────────────────
-
     @GetMapping
     public List<NotificationResponse> listNotifications() {
         return notificationService.listNotifications();
@@ -62,8 +58,6 @@ public class NotificationController {
     public UnreadCountResponse unreadCount() {
         return new UnreadCountResponse(notificationService.unreadCount());
     }
-
-    // ── Mark as read ─────────────────────────────────────────────────────────
 
     @PatchMapping("/{id}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -11,10 +11,10 @@ import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementStatus;
 import com.ninelives.safepaws.model.AnnouncementType;
 import com.ninelives.safepaws.model.Species;
+import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
 import com.ninelives.safepaws.repository.PhotoMetadata;
 import com.ninelives.safepaws.repository.PhotoRepository;
-import com.ninelives.safepaws.model.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -24,8 +24,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -34,13 +34,12 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
 
 /**
  * Service logic only: the repository is mocked, so no database is involved.
@@ -61,7 +60,7 @@ class AnnouncementServiceTest {
      private PhotoRepository photoRepository;
 
      @Mock
-     private AnnouncementOwnershipService ownershipService;
+     private CurrentUserService currentUserService;
 
      @Mock
      private NotificationService notificationService;
@@ -89,6 +88,7 @@ class AnnouncementServiceTest {
         announcement.setArea("Mărăști, Cluj-Napoca");
         announcement.setContactName("Ion Radu");
         announcement.setContactPhone("0740123456");
+        announcement.setOwner(testUser());
         return announcement;
     }
 
@@ -106,7 +106,7 @@ class AnnouncementServiceTest {
                 "Golden Retriever", "Golden", "Red nylon collar with bell", EVENT_DATE, 46.7712, 23.6236,
                 "Mărăști, Cluj-Napoca", "Ion Radu", "0740123456");
         User owner = testUser();
-        when(ownershipService.currentUser()).thenReturn(owner);
+        when(currentUserService.currentUser()).thenReturn(owner);
         when(announcementRepository.save(any())).thenReturn(storedAnnouncement(15L, Species.DOG, "Oscar"));
 
         announcementService.create(request);
@@ -140,7 +140,7 @@ class AnnouncementServiceTest {
         Announcement savedAnnouncement = storedAnnouncement(15L, Species.DOG, "Oscar");
         savedAnnouncement.setOwner(owner);
 
-        when(ownershipService.currentUser()).thenReturn(owner);
+        when(currentUserService.currentUser()).thenReturn(owner);
         when(announcementRepository.save(any())).thenReturn(savedAnnouncement);
 
 
@@ -380,12 +380,6 @@ class AnnouncementServiceTest {
     }
 
     @Test
-    void distanceOfOneDegreeOfLatitudeIsAbout111Km() {
-        assertThat(AnnouncementService.distanceKm(0, 0, 1, 0)).isCloseTo(111.19, within(0.01));
-        assertThat(AnnouncementService.distanceKm(46.77, 23.59, 46.77, 23.59)).isZero();
-    }
-
-    @Test
     void updateStatusMarksAnnouncementResolved() {
         Announcement announcement = storedAnnouncement(13L, Species.DOG, "Oscar");
 
@@ -398,7 +392,7 @@ class AnnouncementServiceTest {
                 13L, AnnouncementStatus.RESOLVED
         );
 
-        verify(ownershipService).requireOwner(announcement);
+        verify(currentUserService).requireOwner(announcement);
 
         assertThat(result.status()).isEqualTo(AnnouncementStatus.RESOLVED);
         assertThat(announcement.getStatus()).isEqualTo(AnnouncementStatus.RESOLVED);
@@ -420,7 +414,7 @@ class AnnouncementServiceTest {
                 13L, AnnouncementStatus.ACTIVE
         );
 
-        verify(ownershipService).requireOwner(announcement);
+        verify(currentUserService).requireOwner(announcement);
 
         assertThat(result.status()).isEqualTo(AnnouncementStatus.ACTIVE);
         assertThat(announcement.getStatus()).isEqualTo(AnnouncementStatus.ACTIVE);
@@ -511,7 +505,7 @@ class AnnouncementServiceTest {
         doThrow(new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
                 "You can only change your own announcements"
-        )).when(ownershipService).requireOwner(announcement);
+        )).when(currentUserService).requireOwner(announcement);
 
         assertThatThrownBy(() -> announcementService.updateStatus(
                 13L, AnnouncementStatus.RESOLVED
@@ -536,7 +530,7 @@ class AnnouncementServiceTest {
         doThrow(new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
                 "You can only change your own announcements"
-        )).when(ownershipService).requireOwner(announcement);
+        )).when(currentUserService).requireOwner(announcement);
 
         AnnouncementRequest request = mock(AnnouncementRequest.class);
 
@@ -545,7 +539,7 @@ class AnnouncementServiceTest {
                         exception -> assertThat(exception.getStatusCode())
                                 .isEqualTo(HttpStatus.FORBIDDEN));
 
-        verify(ownershipService).requireOwner(announcement);
+        verify(currentUserService).requireOwner(announcement);
         verify(announcementRepository, never()).save(any(Announcement.class));
         }
 

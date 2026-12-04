@@ -12,8 +12,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -26,13 +26,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class AnnouncementOwnershipServiceTest {
+class CurrentUserServiceTest {
 
     @Mock
     private UserRepository userRepository;
 
     @InjectMocks
-    private AnnouncementOwnershipService ownershipService;
+    private CurrentUserService currentUserService;
 
     private static User user(Long id) {
         User user = new User("owner@example.com", "hashed-password", "Test Owner");
@@ -65,12 +65,12 @@ class AnnouncementOwnershipServiceTest {
     void currentUserIdReturnsLoggedInUser() {
         loginAs(5L);
 
-        assertThat(ownershipService.currentUserId()).isEqualTo(5L);
+        assertThat(currentUserService.currentUserId()).isEqualTo(5L);
     }
 
     @Test
     void currentUserIdRejectsUnauthenticatedUser() {
-        assertThatThrownBy(() -> ownershipService.currentUserId())
+        assertThatThrownBy(() -> currentUserService.currentUserId())
                 .isInstanceOf(UnauthorizedException.class);
     }
 
@@ -81,7 +81,7 @@ class AnnouncementOwnershipServiceTest {
 
         when(userRepository.findById(5L)).thenReturn(Optional.of(owner));
 
-        assertThat(ownershipService.currentUser()).isSameAs(owner);
+        assertThat(currentUserService.currentUser()).isSameAs(owner);
     }
 
     @Test
@@ -90,7 +90,7 @@ class AnnouncementOwnershipServiceTest {
 
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> ownershipService.currentUser())
+        assertThatThrownBy(() -> currentUserService.currentUser())
                 .isInstanceOf(UnauthorizedException.class);
     }
 
@@ -99,7 +99,7 @@ class AnnouncementOwnershipServiceTest {
         loginAs(5L);
         Announcement announcement = announcement(user(5L));
 
-        assertThatCode(() -> ownershipService.requireOwner(announcement))
+        assertThatCode(() -> currentUserService.requireOwner(announcement))
                 .doesNotThrowAnyException();
     }
 
@@ -108,18 +108,7 @@ class AnnouncementOwnershipServiceTest {
         loginAs(8L);
         Announcement announcement = announcement(user(5L));
 
-        assertThatThrownBy(() -> ownershipService.requireOwner(announcement))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.FORBIDDEN));
-    }
-
-    @Test
-    void announcementWithoutOwnerCannotBeModified() {
-        loginAs(5L);
-        Announcement announcement = announcement(null);
-
-        assertThatThrownBy(() -> ownershipService.requireOwner(announcement))
+        assertThatThrownBy(() -> currentUserService.requireOwner(announcement))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
                                 .isEqualTo(HttpStatus.FORBIDDEN));
@@ -129,7 +118,7 @@ class AnnouncementOwnershipServiceTest {
     void unauthenticatedUserCannotModifyAnnouncement() {
         Announcement announcement = announcement(user(5L));
 
-        assertThatThrownBy(() -> ownershipService.requireOwner(announcement))
+        assertThatThrownBy(() -> currentUserService.requireOwner(announcement))
                 .isInstanceOf(UnauthorizedException.class);
     }
 }

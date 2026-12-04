@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.service;
 
+import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
 import com.ninelives.safepaws.model.Announcement;
@@ -21,19 +22,17 @@ public class PhotoService {
 
     private static final long MAX_SIZE = 5 * 1024 * 1024;
 
-
     private final PhotoRepository photoRepository;
     private final AnnouncementRepository announcementRepository;
-    private final AnnouncementOwnershipService ownershipService;
+    private final CurrentUserService currentUserService;
 
     public PhotoService(PhotoRepository photoRepository,
                         AnnouncementRepository announcementRepository,
-                        AnnouncementOwnershipService ownershipService) {
+                        CurrentUserService currentUserService) {
         this.photoRepository = photoRepository;
         this.announcementRepository = announcementRepository;
-        this.ownershipService = ownershipService;
+        this.currentUserService = currentUserService;
     }
-
 
     @Transactional
     public List<PhotoResponse> upload(Long announcementId, MultipartFile[] files) {
@@ -41,7 +40,7 @@ public class PhotoService {
         Announcement announcement = announcementRepository.findById(announcementId)
                 .orElseThrow(() -> new AnnouncementNotFoundException(announcementId));
 
-        ownershipService.requireOwner(announcement);
+        currentUserService.requireOwner(announcement);
 
         if (files == null || files.length == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No files provided");
@@ -94,12 +93,10 @@ public class PhotoService {
                     photo.getOriginalFileName(),
                     photo.isMain(),
                     PhotoResponse.urlFor(photo.getId()),
-                    photo.getUploadedAt()
+                    ApiTime.toSeconds(photo.getUploadedAt())
             ));
-
             hasMain = true;
         }
-
         return responses;
     }
 
@@ -131,7 +128,6 @@ public class PhotoService {
                 return false;
             }
         }
-
         return true;
     }
 }

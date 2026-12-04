@@ -1,11 +1,11 @@
 package com.ninelives.safepaws.dto;
 
+import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementType;
 import com.ninelives.safepaws.model.Notification;
 import com.ninelives.safepaws.model.Species;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 /**
  * One item in GET /notifications (last 50, newest first).
@@ -16,7 +16,6 @@ public record NotificationResponse(
         LocalDateTime createdAt,
         boolean read
 ) {
-
     public record AnnouncementSummary(
             Long id,
             AnnouncementType type,
@@ -26,18 +25,14 @@ public record NotificationResponse(
     ) {
     }
 
-    public static NotificationResponse from(Notification n) {
-        var a = n.getAnnouncement();
+    public static NotificationResponse from(Notification notification) {
+        Announcement announcement = notification.getAnnouncement();
         return new NotificationResponse(
-                n.getId(),
-                new AnnouncementSummary(a.getId(), a.getType(), a.getSpecies(), a.getPetName(), a.getArea()),
-                toSeconds(n.getCreatedAt()),
-                n.getReadAt() != null
+                notification.getId(),
+                new AnnouncementSummary(announcement.getId(), announcement.getType(), announcement.getSpecies(),
+                        announcement.getPetName(), announcement.getArea()),
+                ApiTime.toSeconds(notification.getCreatedAt()),
+                notification.getReadAt() != null
         );
-    }
-
-    /** Times are YYYY-MM-DDTHH:mm:ss, without fractions of a second. */
-    private static LocalDateTime toSeconds(LocalDateTime time) {
-        return time == null ? null : time.truncatedTo(ChronoUnit.SECONDS);
     }
 }

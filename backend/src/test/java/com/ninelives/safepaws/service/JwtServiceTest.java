@@ -2,10 +2,12 @@ package com.ninelives.safepaws.service;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.junit.jupiter.api.Test;
+
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Date;
-import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -23,6 +25,16 @@ class JwtServiceTest {
         assertThat(generated.token()).isNotBlank();
         assertThat(generated.expiresAt()).isNotNull();
         assertThat(jwtService.extractUserId(generated.token())).contains(42L);
+    }
+
+    @Test
+    void expiresAtIsTheLocalTime24HoursFromNow() {
+        JwtService jwtService = new JwtService(SECRET);
+        LocalDateTime earliest = LocalDateTime.now().plusHours(24).minusSeconds(5);
+
+        LocalDateTime expiresAt = jwtService.generateToken(42L).expiresAt();
+
+        assertThat(expiresAt).isBetween(earliest, LocalDateTime.now().plusHours(24).plusSeconds(5));
     }
 
     @Test
