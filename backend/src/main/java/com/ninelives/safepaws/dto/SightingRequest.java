@@ -20,11 +20,15 @@ public record SightingRequest(
         @DecimalMax(value = "180.0", message = "Longitude must be between -180 and 180")
         Double longitude,
 
-        @NotNull(message = "Sighting date is required")
-        @PastOrPresent(message = "Sighting date cannot be in the future")
+        @NotNull(message = "Seen at is required")
+        @PastOrPresent(message = "Seen at cannot be in the future")
         LocalDateTime seenAt,
 
         @Size(max = 500, message = "Note must be at most 500 characters")
         String note
 ) {
+    public SightingRequest {
+        // spaces around the note are not part of it, and a note of only spaces is no note
+        note = note == null || note.isBlank() ? null : note.strip();
+    }
 }

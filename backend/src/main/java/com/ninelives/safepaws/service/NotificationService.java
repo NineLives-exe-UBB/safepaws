@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Notification area management and in-app notifications for new announcements (ADR 015, ticket V9).
+ * Notification area management and in-app notifications for new announcements (ADR 015).
  *
  * <p>When a new announcement is posted, the caller (AnnouncementService) calls
  * {@link #notifyUsersInArea(Announcement)} so every user whose area contains the announcement's
@@ -32,22 +32,20 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
-    private final AnnouncementOwnershipService ownershipService;
+    private final CurrentUserService currentUserService;
 
     public NotificationService(NotificationRepository notificationRepository,
                                 UserRepository userRepository,
-                                AnnouncementOwnershipService ownershipService) {
+                                CurrentUserService currentUserService) {
         this.notificationRepository = notificationRepository;
         this.userRepository = userRepository;
-        this.ownershipService = ownershipService;
+        this.currentUserService = currentUserService;
     }
-
-    // ── Notification area ────────────────────────────────────────────────────
 
     /** Returns the current user's notification area, or 404 if none is set. */
     @Transactional(readOnly = true)
     public NotificationAreaResponse getArea() {
-        User user = ownershipService.currentUser();
+        User user = currentUserService.currentUser();
         if (!user.hasNotifyArea()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, AREA_NOT_SET);
         }
@@ -57,7 +55,7 @@ public class NotificationService {
     /** Saves (or replaces) the current user's notification area. */
     @Transactional
     public NotificationAreaResponse saveArea(NotificationAreaRequest request) {
-        User user = ownershipService.currentUser();
+        User user = currentUserService.currentUser();
         user.setNotifyLatitude(request.latitude());
         user.setNotifyLongitude(request.longitude());
         user.setNotifyRadiusKm(request.radiusKm());
@@ -68,7 +66,7 @@ public class NotificationService {
     /** Removes the current user's notification area; old notifications stay. */
     @Transactional
     public void deleteArea() {
-        User user = ownershipService.currentUser();
+        User user = currentUserService.currentUser();
         user.clearNotifyArea();
         userRepository.save(user);
     }
@@ -80,12 +78,10 @@ public class NotificationService {
                 user.getNotifyRadiusKm());
     }
 
-    // ── Notification list ────────────────────────────────────────────────────
-
     /** My last 50 notifications, newest first. */
     @Transactional(readOnly = true)
     public List<NotificationResponse> listNotifications() {
-        Long userId = ownershipService.currentUserId();
+        Long userId = currentUserService.currentUserId();
         return notificationRepository.findTop50ByUserIdNewestFirst(userId).stream()
                 .map(NotificationResponse::from)
                 .toList();
@@ -94,10 +90,8 @@ public class NotificationService {
     /** How many of my notifications I have not read. */
     @Transactional(readOnly = true)
     public long unreadCount() {
-        return notificationRepository.countByUser_IdAndReadAtIsNull(ownershipService.currentUserId());
+        return notificationRepository.countByUser_IdAndReadAtIsNull(currentUserService.currentUserId());
     }
-
-    // ── Mark as read ─────────────────────────────────────────────────────────
 
     /**
      * Marks one notification as read. Returns 404 when it does not exist or belongs to
@@ -105,7 +99,7 @@ public class NotificationService {
      */
     @Transactional
     public void markAsRead(Long notificationId) {
-        Long userId = ownershipService.currentUserId();
+        Long userId = currentUserService.currentUserId();
         Notification notification = notificationRepository.findByIdAndUserId(notificationId, userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, NOTIFICATION_NOT_FOUND + notificationId));
@@ -118,11 +112,9 @@ public class NotificationService {
     /** Marks all of the current user's unread notifications as read. */
     @Transactional
     public void markAllAsRead() {
-        Long userId = ownershipService.currentUserId();
+        Long userId = currentUserService.currentUserId();
         notificationRepository.markAllAsRead(userId, LocalDateTime.now());
     }
-
-    // ── Trigger ──────────────────────────────────────────────────────────────
 
     /**
      * Called by AnnouncementService after a new announcement is saved. Creates one notification
@@ -136,7 +128,7 @@ public class NotificationService {
             return;
         }
 
-        Long authorId = announcement.getOwner() != null ? announcement.getOwner().getId() : null;
+        Long authorId = announcement.getOwner().getId();
         double announcementLat = announcement.getLatitude();
         double announcementLng = announcement.getLongitude();
 
@@ -147,7 +139,7 @@ public class NotificationService {
             if (candidate.getId().equals(authorId)) {
                 continue; // the author does not get a notification for their own announcement
             }
-            double distanceKm = AnnouncementService.distanceKm(
+            double distanceKm = GeoDistance.km(
                     candidate.getNotifyLatitude(), candidate.getNotifyLongitude(),
                     announcementLat, announcementLng);
             if (distanceKm <= candidate.getNotifyRadiusKm()) {

@@ -17,7 +17,6 @@ public record ConversationResponse(
         LastMessage lastMessage,
         long unreadCount
 ) {
-
     public record OtherUser(Long id, String displayName) {
     }
 

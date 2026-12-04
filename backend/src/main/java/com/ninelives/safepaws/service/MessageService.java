@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.service;
 
+import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.ConversationResponse;
 import com.ninelives.safepaws.dto.MessageRequest;
 import com.ninelives.safepaws.dto.MessageResponse;
@@ -35,16 +36,16 @@ public class MessageService {
     private final MessageRepository messageRepository;
     private final AnnouncementRepository announcementRepository;
     private final UserRepository userRepository;
-    private final AnnouncementOwnershipService ownershipService;
+    private final CurrentUserService currentUserService;
 
     public MessageService(MessageRepository messageRepository,
                           AnnouncementRepository announcementRepository,
                           UserRepository userRepository,
-                          AnnouncementOwnershipService ownershipService) {
+                          CurrentUserService currentUserService) {
         this.messageRepository = messageRepository;
         this.announcementRepository = announcementRepository;
         this.userRepository = userRepository;
-        this.ownershipService = ownershipService;
+        this.currentUserService = currentUserService;
     }
 
     /**
@@ -53,7 +54,7 @@ public class MessageService {
      */
     @Transactional
     public MessageResponse send(Long announcementId, MessageRequest request) {
-        User me = ownershipService.currentUser();
+        User me = currentUserService.currentUser();
         Announcement announcement = findAnnouncement(announcementId);
         Long ownerId = announcement.getOwner().getId();
 
@@ -86,7 +87,7 @@ public class MessageService {
      */
     @Transactional
     public List<MessageResponse> readConversation(Long announcementId, Long withUserId) {
-        Long me = ownershipService.currentUserId();
+        Long me = currentUserService.currentUserId();
         Announcement announcement = findAnnouncement(announcementId);
         Long ownerId = announcement.getOwner().getId();
 
@@ -113,7 +114,7 @@ public class MessageService {
     /** All my conversations, the one with the newest message first. */
     @Transactional(readOnly = true)
     public List<ConversationResponse> conversations() {
-        Long me = ownershipService.currentUserId();
+        Long me = currentUserService.currentUserId();
 
         // messages come newest first, so the first one of each conversation is its last message
         Map<ConversationKey, ConversationBuilder> byConversation = new LinkedHashMap<>();
@@ -135,7 +136,7 @@ public class MessageService {
 
     @Transactional(readOnly = true)
     public long unreadCount() {
-        return messageRepository.countByRecipient_IdAndReadAtIsNull(ownershipService.currentUserId());
+        return messageRepository.countByRecipient_IdAndReadAtIsNull(currentUserService.currentUserId());
     }
 
     private Announcement findAnnouncement(Long id) {
@@ -166,7 +167,7 @@ public class MessageService {
                     announcement.getType(),
                     new ConversationResponse.OtherUser(other.getId(), other.getDisplayName()),
                     new ConversationResponse.LastMessage(last.getBody(),
-                            MessageResponse.toSeconds(last.getCreatedAt()), lastFromMe),
+                            ApiTime.toSeconds(last.getCreatedAt()), lastFromMe),
                     unreadCount);
         }
     }

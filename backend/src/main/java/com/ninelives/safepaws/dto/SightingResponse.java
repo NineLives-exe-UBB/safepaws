@@ -3,7 +3,6 @@ package com.ninelives.safepaws.dto;
 import com.ninelives.safepaws.model.Sighting;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 public record SightingResponse(
         Long id,
@@ -14,7 +13,6 @@ public record SightingResponse(
         Reporter reporter,
         LocalDateTime createdAt
 ) {
-
     public record Reporter(
             Long id,
             String displayName
@@ -26,13 +24,13 @@ public record SightingResponse(
                 sighting.getId(),
                 sighting.getLatitude(),
                 sighting.getLongitude(),
-                sighting.getSeenAt().truncatedTo(ChronoUnit.SECONDS),
+                ApiTime.toSeconds(sighting.getSeenAt()),
                 sighting.getNote(),
                 new Reporter(
                         sighting.getReporter().getId(),
                         sighting.getReporter().getDisplayName()
                 ),
-                sighting.getCreatedAt().truncatedTo(ChronoUnit.SECONDS)
+                ApiTime.toSeconds(sighting.getCreatedAt())
         );
     }
 }

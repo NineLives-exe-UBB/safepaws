@@ -241,6 +241,8 @@ class PosterServiceTest {
             String text = new PdfTextExtractor(reader).getTextFromPage(1);
             assertThat(text)
                     .contains("Scan the QR code to send a message")
+                    .contains("Scan to send a message")
+                    .doesNotContain("Scan for updates")
                     .doesNotContain("please call")
                     .contains("Ion Radu");
         }

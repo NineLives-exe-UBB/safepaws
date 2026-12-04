@@ -33,7 +33,6 @@ public record RegisterRequest(
         @Size(max = 50, message = "Display name must be at most 50 characters")
         String displayName
 ) {
-
     public RegisterRequest {
         email = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
         displayName = displayName == null ? null : displayName.strip();

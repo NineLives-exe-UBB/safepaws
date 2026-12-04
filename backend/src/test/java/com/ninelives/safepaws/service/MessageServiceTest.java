@@ -50,7 +50,7 @@ class MessageServiceTest {
     private UserRepository userRepository;
 
     @Mock
-    private AnnouncementOwnershipService ownershipService;
+    private CurrentUserService currentUserService;
 
     @InjectMocks
     private MessageService messageService;
@@ -69,7 +69,7 @@ class MessageServiceTest {
     }
 
     private void loggedInAs(long userId) {
-        when(ownershipService.currentUser()).thenReturn(user(userId));
+        when(currentUserService.currentUser()).thenReturn(user(userId));
     }
 
     private void savesWhatItGets() {
@@ -171,7 +171,7 @@ class MessageServiceTest {
 
     @Test
     void aNonOwnerWithoutWithReadsTheirConversationWithTheOwner() {
-        when(ownershipService.currentUserId()).thenReturn(MIHAI);
+        when(currentUserService.currentUserId()).thenReturn(MIHAI);
         announcementOwnedByAna();
 
         messageService.readConversation(ANNOUNCEMENT, null);
@@ -182,7 +182,7 @@ class MessageServiceTest {
 
     @Test
     void theOwnerMustSayWhichConversationToOpen() {
-        when(ownershipService.currentUserId()).thenReturn(ANA);
+        when(currentUserService.currentUserId()).thenReturn(ANA);
         announcementOwnedByAna();
 
         assertThatThrownBy(() -> messageService.readConversation(ANNOUNCEMENT, null))
@@ -196,7 +196,7 @@ class MessageServiceTest {
 
     @Test
     void aConversationWithoutTheOwnerCannotBeRead() {
-        when(ownershipService.currentUserId()).thenReturn(ELENA);
+        when(currentUserService.currentUserId()).thenReturn(ELENA);
         announcementOwnedByAna();
 
         assertThatThrownBy(() -> messageService.readConversation(ANNOUNCEMENT, MIHAI))
@@ -209,7 +209,7 @@ class MessageServiceTest {
 
     @Test
     void readingAMissingAnnouncementIs404BeforeAny403() {
-        when(ownershipService.currentUserId()).thenReturn(ELENA);
+        when(currentUserService.currentUserId()).thenReturn(ELENA);
         when(announcementRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> messageService.readConversation(999L, MIHAI))
@@ -218,7 +218,7 @@ class MessageServiceTest {
 
     @Test
     void unreadCountIsWhatIReceivedAndHaveNotOpened() {
-        when(ownershipService.currentUserId()).thenReturn(ANA);
+        when(currentUserService.currentUserId()).thenReturn(ANA);
         when(messageRepository.countByRecipient_IdAndReadAtIsNull(ANA)).thenReturn(3L);
 
         assertThat(messageService.unreadCount()).isEqualTo(3);

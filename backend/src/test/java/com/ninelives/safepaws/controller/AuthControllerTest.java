@@ -1,12 +1,11 @@
 package com.ninelives.safepaws.controller;
 
-import com.ninelives.safepaws.config.JwtAuthenticationFilter;
-import com.ninelives.safepaws.config.SecurityConfig;
 import com.ninelives.safepaws.dto.LoginResponse;
 import com.ninelives.safepaws.dto.RegisterRequest;
 import com.ninelives.safepaws.dto.UserResponse;
 import com.ninelives.safepaws.exception.EmailAlreadyRegisteredException;
 import com.ninelives.safepaws.exception.InvalidCredentialsException;
+import com.ninelives.safepaws.service.AuthService;
 import com.ninelives.safepaws.service.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.ninelives.safepaws.service.AuthService;
-
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
@@ -43,7 +39,6 @@ class AuthControllerTest {
 
     @MockitoBean
     private AuthService authService;
-
 
     private static final String VALID_BODY = """
             { "email": " Ana@SafePaws.dev ", "password": "SafePaws1!", "displayName": "Ana Pop" }
@@ -130,6 +125,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.user.email").value("ana@safepaws.dev"))
                 .andExpect(jsonPath("$.user.displayName").value("Ana Pop"));
     }
+
     @Test
     void loginReturns401WhenCredentialsAreInvalid() throws Exception {
         when(authService.login(any())).thenThrow(new InvalidCredentialsException());
@@ -144,8 +140,10 @@ class AuthControllerTest {
                                 """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("Invalid email or password"));
+                .andExpect(jsonPath("$.message").value("Invalid email or password"))
+                .andExpect(jsonPath("$.fieldErrors").isEmpty());
     }
+
     @Test
     void meReturnsUserWhenTokenIsValid() throws Exception {
         String token = jwtService.generateToken(1L).token();
@@ -163,7 +161,7 @@ class AuthControllerTest {
     @Test
     void meReturns401WithoutToken() throws Exception {
         mockMvc.perform(get("/auth/me")
-                        .header("Authorization", ""))
+                .header("Authorization", ""))
                 .andExpect(status().isUnauthorized());
     }
 }

@@ -10,12 +10,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Who is logged in for the current request, and whether they own an announcement. Every service
+ * that needs the user goes through here instead of reading the security context itself.
+ */
 @Service
-public class AnnouncementOwnershipService {
+public class CurrentUserService {
 
     private final UserRepository userRepository;
 
-    public AnnouncementOwnershipService(UserRepository userRepository) {
+    public CurrentUserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
@@ -40,8 +44,7 @@ public class AnnouncementOwnershipService {
     public void requireOwner(Announcement announcement) {
         Long userId = currentUserId();
 
-        if (announcement.getOwner() == null
-                || !userId.equals(announcement.getOwner().getId())) {
+        if (!userId.equals(announcement.getOwner().getId())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "You can only change your own announcements"

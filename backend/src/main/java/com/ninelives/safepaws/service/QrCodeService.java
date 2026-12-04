@@ -29,7 +29,6 @@ public class QrCodeService {
         String url = frontendBaseUrl + "/announcements/" + announcementId;
 
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-
             QRCodeWriter writer = new QRCodeWriter();
 
             BitMatrix matrix = writer.encode(

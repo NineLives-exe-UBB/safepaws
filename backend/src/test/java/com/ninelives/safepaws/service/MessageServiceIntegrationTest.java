@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({TestcontainersConfiguration.class, MessageService.class, AnnouncementOwnershipService.class})
+@Import({TestcontainersConfiguration.class, MessageService.class, CurrentUserService.class})
 class MessageServiceIntegrationTest {
 
     @Autowired

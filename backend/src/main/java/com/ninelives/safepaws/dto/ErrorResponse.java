@@ -10,7 +10,6 @@ public record ErrorResponse(
         List<FieldError> fieldErrors,
         LocalDateTime timestamp
 ) {
-
     public record FieldError(
             String field,
             String message

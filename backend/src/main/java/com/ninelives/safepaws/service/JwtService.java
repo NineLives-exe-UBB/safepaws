@@ -3,28 +3,27 @@ package com.ninelives.safepaws.service;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Optional;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
 
     private static final Duration TOKEN_VALIDITY = Duration.ofHours(24);
-
     private final SecretKey signingKey;
-
     public record GeneratedToken(String token, LocalDateTime expiresAt) {
     }
 
@@ -59,7 +58,8 @@ public class JwtService {
                 .signWith(signingKey, Jwts.SIG.HS256)
                 .compact();
 
-        LocalDateTime expiresAt = LocalDateTime.ofInstant(expiresAtInstant, ZoneOffset.UTC);
+        // the server's local time, like every other time in the API
+        LocalDateTime expiresAt = LocalDateTime.ofInstant(expiresAtInstant, ZoneId.systemDefault());
         return new GeneratedToken(token, expiresAt);
     }
 

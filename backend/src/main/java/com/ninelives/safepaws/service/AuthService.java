@@ -9,13 +9,12 @@ import com.ninelives.safepaws.exception.InvalidCredentialsException;
 import com.ninelives.safepaws.exception.UnauthorizedException;
 import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.UserRepository;
-import java.nio.charset.StandardCharsets;
-import java.util.Locale;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
 
 @Service
 public class AuthService {
@@ -26,7 +25,6 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    @Autowired
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
@@ -35,10 +33,6 @@ public class AuthService {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-    }
-
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this(userRepository, passwordEncoder, null);
     }
 
     /**
@@ -68,8 +62,7 @@ public class AuthService {
             throw new InvalidCredentialsException();
         }
 
-        String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
-        User user = userRepository.findByEmail(normalizedEmail)
+        User user = userRepository.findByEmail(request.email())
                 .orElseThrow(InvalidCredentialsException::new);
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
@@ -77,8 +70,7 @@ public class AuthService {
         }
 
         JwtService.GeneratedToken generatedToken = jwtService.generateToken(user.getId());
-        UserResponse userResponse = new UserResponse(user.getId(), user.getEmail(), user.getDisplayName());
-        return new LoginResponse(generatedToken.token(), generatedToken.expiresAt(), userResponse);
+        return new LoginResponse(generatedToken.token(), generatedToken.expiresAt(), UserResponse.from(user));
     }
 
     @Transactional(readOnly = true)
@@ -86,8 +78,8 @@ public class AuthService {
         if (userId == null) {
             throw new UnauthorizedException();
         }
-        User user = userRepository.findById(userId)
+        return userRepository.findById(userId)
+                .map(UserResponse::from)
                 .orElseThrow(UnauthorizedException::new);
-        return new UserResponse(user.getId(), user.getEmail(), user.getDisplayName());
     }
 }

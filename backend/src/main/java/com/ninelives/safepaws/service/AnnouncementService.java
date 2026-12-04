@@ -4,6 +4,7 @@ import com.ninelives.safepaws.dto.AnnouncementFilter;
 import com.ninelives.safepaws.dto.AnnouncementRequest;
 import com.ninelives.safepaws.dto.AnnouncementResponse;
 import com.ninelives.safepaws.dto.AnnouncementSummaryResponse;
+import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.ErrorResponse;
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
@@ -25,31 +26,25 @@ import java.util.stream.Collectors;
 
 @Service
 public class AnnouncementService {
-
-    private static final double EARTH_RADIUS_KM = 6371.0;
-
-
     private final AnnouncementRepository announcementRepository;
     private final PhotoRepository photoRepository;
-    private final AnnouncementOwnershipService ownershipService;
+    private final CurrentUserService currentUserService;
     private final NotificationService notificationService;
 
     public AnnouncementService(AnnouncementRepository announcementRepository,
                             PhotoRepository photoRepository,
-                            AnnouncementOwnershipService ownershipService,
+                            CurrentUserService currentUserService,
                             NotificationService notificationService) {
         this.announcementRepository = announcementRepository;
         this.photoRepository = photoRepository;
-        this.ownershipService = ownershipService;
+        this.currentUserService = currentUserService;
         this.notificationService = notificationService;
     }
-
-
 
     @Transactional
     public AnnouncementResponse create(AnnouncementRequest request) {
         Announcement announcement = toEntity(request);
-        announcement.setOwner(ownershipService.currentUser());
+        announcement.setOwner(currentUserService.currentUser());
 
         Announcement saved = announcementRepository.save(announcement);
 
@@ -114,18 +109,7 @@ public class AnnouncementService {
         if (!filter.hasLocation()) {
             return null;
         }
-        return distanceKm(filter.lat(), filter.lng(), announcement.getLatitude(), announcement.getLongitude());
-    }
-
-    /**
-     * Great-circle (haversine) distance between two points, in kilometres.
-     */
-    static double distanceKm(double lat1, double lng1, double lat2, double lng2) {
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLng = Math.toRadians(lng2 - lng1);
-        double a = Math.pow(Math.sin(dLat / 2), 2)
-                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.pow(Math.sin(dLng / 2), 2);
-        return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(Math.min(1, a)));
+        return GeoDistance.km(filter.lat(), filter.lng(), announcement.getLatitude(), announcement.getLongitude());
     }
 
     private static Double roundToOneDecimal(Double value) {
@@ -134,23 +118,17 @@ public class AnnouncementService {
 
     @Transactional(readOnly = true)
     public AnnouncementResponse findById(Long id) {
-        Announcement announcement = announcementRepository.findById(id)
-                .orElseThrow(() -> new AnnouncementNotFoundException(id));
+        Announcement announcement = findAnnouncement(id);
         return toResponse(announcement, photoRepository.findMetadataByAnnouncementIds(List.of(id)));
     }
 
     @Transactional
     public AnnouncementResponse updateStatus(Long id, AnnouncementStatus status) {
-
-        Announcement announcement = announcementRepository.findById(id)
-                .orElseThrow(() -> new AnnouncementNotFoundException(id));
-
-        ownershipService.requireOwner(announcement);
+        Announcement announcement = findAnnouncement(id);
+        currentUserService.requireOwner(announcement);
 
         announcement.setStatus(status);
-
         Announcement saved = announcementRepository.save(announcement);
-
         return toResponse(saved,
                 photoRepository.findMetadataByAnnouncementIds(List.of(id)));
     }
@@ -161,13 +139,10 @@ public class AnnouncementService {
      */
     @Transactional
     public AnnouncementResponse update(Long id, AnnouncementRequest request) {
-        Announcement announcement = announcementRepository.findById(id)
-                .orElseThrow(() -> new AnnouncementNotFoundException(id));
-
-        ownershipService.requireOwner(announcement);
+        Announcement announcement = findAnnouncement(id);
+        currentUserService.requireOwner(announcement);
 
         copyFields(request, announcement);
-
         Announcement saved = announcementRepository.save(announcement);
         return toResponse(saved, photoRepository.findMetadataByAnnouncementIds(List.of(id)));
     }
@@ -198,9 +173,7 @@ public class AnnouncementService {
     private AnnouncementResponse toResponse(Announcement announcement, List<PhotoMetadata> photos) {
         return new AnnouncementResponse(
                 announcement.getId(),
-                announcement.getOwner() != null
-                    ? announcement.getOwner().getId()
-                    : null,
+                announcement.getOwner().getId(),
                 announcement.getType(),
                 announcement.getSpecies(),
                 announcement.getPetName(),
@@ -214,7 +187,7 @@ public class AnnouncementService {
                 announcement.getContactName(),
                 announcement.getContactPhone(),
                 announcement.getStatus(),
-                announcement.getCreatedAt(),
+                ApiTime.toSeconds(announcement.getCreatedAt()),
                 photos.stream()
                         .map(photo -> new PhotoResponse(
                                 photo.id(),
@@ -224,9 +197,14 @@ public class AnnouncementService {
                                 photo.originalFileName(),
                                 photo.isMain(),
                                 PhotoResponse.urlFor(photo.id()),
-                                photo.uploadedAt()))
+                                ApiTime.toSeconds(photo.uploadedAt())))
                         .toList()
         );
+    }
+
+    private Announcement findAnnouncement(Long id) {
+        return announcementRepository.findById(id)
+                .orElseThrow(() -> new AnnouncementNotFoundException(id));
     }
 
     private AnnouncementSummaryResponse toSummaryResponse(Announcement announcement, Double distanceKm,

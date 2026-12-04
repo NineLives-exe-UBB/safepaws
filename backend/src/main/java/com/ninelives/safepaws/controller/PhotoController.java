@@ -31,17 +31,13 @@ public class PhotoController {
     public ResponseEntity<List<PhotoResponse>> upload(
             @PathVariable Long id,
             @RequestPart("files") MultipartFile[] files) {
-
         List<PhotoResponse> photos = photoService.upload(id, files);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(photos);
     }
 
     @GetMapping("/photos/{id}")
     public ResponseEntity<byte[]> getPhoto(@PathVariable Long id) {
-
         Photo photo = photoService.getPhoto(id);
-
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(photo.getContentType()))
                 .cacheControl(CacheControl.maxAge(Duration.ofDays(1)))

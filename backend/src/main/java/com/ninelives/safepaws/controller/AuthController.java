@@ -43,5 +43,4 @@ public class AuthController {
     public UserResponse me(@AuthenticationPrincipal Long userId) {
         return authService.getCurrentUser(userId);
     }
-
 }
