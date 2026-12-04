@@ -136,7 +136,7 @@ public class NotificationService {
             return;
         }
 
-        Long authorId = announcement.getOwner() != null ? announcement.getOwner().getId() : null;
+        Long authorId = announcement.getOwner().getId();
         double announcementLat = announcement.getLatitude();
         double announcementLng = announcement.getLongitude();
 

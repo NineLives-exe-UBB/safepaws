@@ -115,17 +115,6 @@ class AnnouncementOwnershipServiceTest {
     }
 
     @Test
-    void announcementWithoutOwnerCannotBeModified() {
-        loginAs(5L);
-        Announcement announcement = announcement(null);
-
-        assertThatThrownBy(() -> ownershipService.requireOwner(announcement))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.FORBIDDEN));
-    }
-
-    @Test
     void unauthenticatedUserCannotModifyAnnouncement() {
         Announcement announcement = announcement(user(5L));
 

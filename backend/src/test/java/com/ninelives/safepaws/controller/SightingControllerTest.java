@@ -110,23 +110,23 @@ class SightingControllerTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("seenAt"));
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("seenAt"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Seen at cannot be in the future"));
     }
 
     @Test
-    void invalidAnnouncementReturns400() throws Exception {
+    void foundOrResolvedAnnouncementReturns400WithoutFieldErrors() throws Exception {
         when(sightingService.create(eq(10L), any()))
-                .thenThrow(new InvalidRequestException(
-                        "announcementId",
-                        "Sightings require an active lost announcement"
-                ));
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Sightings can only be added to active lost pet announcements"));
 
         mockMvc.perform(post("/announcements/10/sightings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_REQUEST))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].field")
-                        .value("announcementId"));
+                .andExpect(jsonPath("$.message")
+                        .value("Sightings can only be added to active lost pet announcements"))
+                .andExpect(jsonPath("$.fieldErrors").isEmpty());
     }
 
     @Test
@@ -172,13 +172,14 @@ class SightingControllerTest {
 
     @Test
     void deleteReturns403ForOtherUsers() throws Exception {
-        doThrow(new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Only the reporter or announcement owner can delete this sighting"
-        )).when(sightingService).delete(5L);
+        doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN,
+                "You can only delete your own sightings or sightings on your announcements"))
+                .when(sightingService).delete(5L);
 
         mockMvc.perform(delete("/sightings/5"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message")
+                        .value("You can only delete your own sightings or sightings on your announcements"));
     }
 
     @Test

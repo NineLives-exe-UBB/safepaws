@@ -68,12 +68,10 @@ class NotificationServiceTest {
         return u;
     }
 
-    private static Announcement announcement(long id, Long ownerId, Double lat, Double lng) {
+    private static Announcement announcement(long id, long ownerId, Double lat, Double lng) {
         Announcement a = new Announcement();
         ReflectionTestUtils.setField(a, "id", id);
-        if (ownerId != null) {
-            a.setOwner(user(ownerId));
-        }
+        a.setOwner(user(ownerId));
         a.setLatitude(lat);
         a.setLongitude(lng);
         return a;

@@ -4,6 +4,7 @@ import com.ninelives.safepaws.dto.AnnouncementFilter;
 import com.ninelives.safepaws.dto.AnnouncementRequest;
 import com.ninelives.safepaws.dto.AnnouncementResponse;
 import com.ninelives.safepaws.dto.AnnouncementSummaryResponse;
+import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.ErrorResponse;
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
@@ -198,9 +199,7 @@ public class AnnouncementService {
     private AnnouncementResponse toResponse(Announcement announcement, List<PhotoMetadata> photos) {
         return new AnnouncementResponse(
                 announcement.getId(),
-                announcement.getOwner() != null
-                    ? announcement.getOwner().getId()
-                    : null,
+                announcement.getOwner().getId(),
                 announcement.getType(),
                 announcement.getSpecies(),
                 announcement.getPetName(),
@@ -214,7 +213,7 @@ public class AnnouncementService {
                 announcement.getContactName(),
                 announcement.getContactPhone(),
                 announcement.getStatus(),
-                announcement.getCreatedAt(),
+                ApiTime.toSeconds(announcement.getCreatedAt()),
                 photos.stream()
                         .map(photo -> new PhotoResponse(
                                 photo.id(),
@@ -224,7 +223,7 @@ public class AnnouncementService {
                                 photo.originalFileName(),
                                 photo.isMain(),
                                 PhotoResponse.urlFor(photo.id()),
-                                photo.uploadedAt()))
+                                ApiTime.toSeconds(photo.uploadedAt())))
                         .toList()
         );
     }

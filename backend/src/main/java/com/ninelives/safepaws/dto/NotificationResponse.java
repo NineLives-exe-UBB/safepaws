@@ -5,7 +5,6 @@ import com.ninelives.safepaws.model.Notification;
 import com.ninelives.safepaws.model.Species;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 /**
  * One item in GET /notifications (last 50, newest first).
@@ -31,13 +30,8 @@ public record NotificationResponse(
         return new NotificationResponse(
                 n.getId(),
                 new AnnouncementSummary(a.getId(), a.getType(), a.getSpecies(), a.getPetName(), a.getArea()),
-                toSeconds(n.getCreatedAt()),
+                ApiTime.toSeconds(n.getCreatedAt()),
                 n.getReadAt() != null
         );
-    }
-
-    /** Times are YYYY-MM-DDTHH:mm:ss, without fractions of a second. */
-    private static LocalDateTime toSeconds(LocalDateTime time) {
-        return time == null ? null : time.truncatedTo(ChronoUnit.SECONDS);
     }
 }

@@ -40,8 +40,7 @@ public class AnnouncementOwnershipService {
     public void requireOwner(Announcement announcement) {
         Long userId = currentUserId();
 
-        if (announcement.getOwner() == null
-                || !userId.equals(announcement.getOwner().getId())) {
+        if (!userId.equals(announcement.getOwner().getId())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "You can only change your own announcements"

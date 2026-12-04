@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.service;
 
+import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
 import com.ninelives.safepaws.model.Announcement;
@@ -94,7 +95,7 @@ public class PhotoService {
                     photo.getOriginalFileName(),
                     photo.isMain(),
                     PhotoResponse.urlFor(photo.getId()),
-                    photo.getUploadedAt()
+                    ApiTime.toSeconds(photo.getUploadedAt())
             ));
 
             hasMain = true;

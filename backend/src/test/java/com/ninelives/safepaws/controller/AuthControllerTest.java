@@ -44,7 +44,6 @@ class AuthControllerTest {
     @MockitoBean
     private AuthService authService;
 
-
     private static final String VALID_BODY = """
             { "email": " Ana@SafePaws.dev ", "password": "SafePaws1!", "displayName": "Ana Pop" }
             """;
@@ -130,6 +129,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.user.email").value("ana@safepaws.dev"))
                 .andExpect(jsonPath("$.user.displayName").value("Ana Pop"));
     }
+
     @Test
     void loginReturns401WhenCredentialsAreInvalid() throws Exception {
         when(authService.login(any())).thenThrow(new InvalidCredentialsException());
@@ -144,8 +144,10 @@ class AuthControllerTest {
                                 """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("Invalid email or password"));
+                .andExpect(jsonPath("$.message").value("Invalid email or password"))
+                .andExpect(jsonPath("$.fieldErrors").isEmpty());
     }
+
     @Test
     void meReturnsUserWhenTokenIsValid() throws Exception {
         String token = jwtService.generateToken(1L).token();
@@ -163,7 +165,7 @@ class AuthControllerTest {
     @Test
     void meReturns401WithoutToken() throws Exception {
         mockMvc.perform(get("/auth/me")
-                        .header("Authorization", ""))
+                .header("Authorization", ""))
                 .andExpect(status().isUnauthorized());
     }
 }

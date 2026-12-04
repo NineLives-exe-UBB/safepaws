@@ -1,10 +1,10 @@
 package com.ninelives.safepaws.config;
 
+import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.service.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -52,7 +52,7 @@ public class SecurityConfig {
                                     "{\"status\":%d,\"error\":\"%s\",\"message\":\"Authentication is required\",\"fieldErrors\":[],\"timestamp\":\"%s\"}",
                                     HttpStatus.UNAUTHORIZED.value(),
                                     HttpStatus.UNAUTHORIZED.getReasonPhrase(),
-                                    LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
+                                    ApiTime.toSeconds(LocalDateTime.now())
                             );
                             response.getWriter().write(body);
                         })

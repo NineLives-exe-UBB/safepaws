@@ -65,8 +65,8 @@ public class Announcement {
     @Column(name = "status", nullable = false, length = 10)
     private AnnouncementStatus status = AnnouncementStatus.ACTIVE;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "owner_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
 
     @CreationTimestamp

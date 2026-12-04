@@ -20,6 +20,9 @@ import java.util.List;
 
 @Service
 public class SightingService {
+    static final String ONLY_ACTIVE_LOST = "Sightings can only be added to active lost pet announcements";
+    static final String SIGHTING_NOT_FOUND = "Sighting not found with id: ";
+    static final String CANNOT_DELETE = "You can only delete your own sightings or sightings on your announcements";
 
     private final SightingRepository sightingRepository;
     private final AnnouncementRepository announcementRepository;
@@ -40,31 +43,15 @@ public class SightingService {
 
         Announcement announcement = findAnnouncement(announcementId);
 
-        if (announcement.getType() != AnnouncementType.LOST) {
-            throw new InvalidRequestException(
-                    "announcementId",
-                    "Sightings can only be added to LOST announcements"
-            );
-        }
-
-        if (announcement.getStatus() != AnnouncementStatus.ACTIVE) {
-            throw new InvalidRequestException(
-                    "announcementId",
-                    "Sightings can only be added to ACTIVE announcements"
-            );
-        }
-
-        if (request.seenAt().isAfter(LocalDateTime.now())) {
-            throw new InvalidRequestException(
-                    "seenAt",
-                    "Sighting date cannot be in the future"
-            );
+        if (announcement.getType() != AnnouncementType.LOST
+                || announcement.getStatus() != AnnouncementStatus.ACTIVE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ONLY_ACTIVE_LOST);
         }
 
         if (request.seenAt().isBefore(announcement.getEventDate())) {
             throw new InvalidRequestException(
                     "seenAt",
-                    "Sighting date cannot be before the pet was lost"
+                    "Seen at cannot be before the pet was lost"
             );
         }
 
@@ -98,18 +85,14 @@ public class SightingService {
 
         Sighting sighting = sightingRepository.findById(sightingId)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Sighting not found"
-                ));
+                        HttpStatus.NOT_FOUND, SIGHTING_NOT_FOUND + sightingId));
 
         Long reporterId = sighting.getReporter().getId();
         Long ownerId = sighting.getAnnouncement().getOwner().getId();
 
         if (!currentUserId.equals(reporterId) &&
                 !currentUserId.equals(ownerId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Only the reporter or announcement owner can delete this sighting"
-            );
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, CANNOT_DELETE);
         }
 
         sightingRepository.delete(sighting);

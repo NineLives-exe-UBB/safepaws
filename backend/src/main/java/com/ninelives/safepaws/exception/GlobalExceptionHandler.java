@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.exception;
 
+import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,7 +15,6 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import tools.jackson.databind.exc.InvalidFormatException;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -28,8 +28,6 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-
-
     /**
      * One or more fields broke a validation rule of the request DTO.
      */
@@ -42,17 +40,12 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Some fields are invalid", fieldErrors);
     }
 
-
+    /**
+     * A wrong email or password at login, or a missing or unknown user behind a valid token.
+     */
     @ExceptionHandler({InvalidCredentialsException.class, UnauthorizedException.class})
     public ResponseEntity<ErrorResponse> handleUnauthorized(RuntimeException ex) {
-        ErrorResponse error = new ErrorResponse(
-                HttpStatus.UNAUTHORIZED.value(),
-                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
-                ex.getMessage(),
-                null,
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
+        return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), List.of());
     }
 
     /**
@@ -138,7 +131,7 @@ public class GlobalExceptionHandler {
                 reasonPhrase(status),
                 message,
                 fieldErrors,
-                LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
+                ApiTime.toSeconds(LocalDateTime.now())
         );
         return ResponseEntity.status(status).body(body);
     }

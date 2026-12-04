@@ -112,7 +112,10 @@ class SightingServiceTest {
                 .thenReturn(Optional.of(announcement));
 
         assertThatThrownBy(() -> sightingService.create(10L, request()))
-                .isInstanceOf(InvalidRequestException.class);
+                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
+                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(exception.getReason()).isEqualTo(SightingService.ONLY_ACTIVE_LOST);
+                });
 
         verify(sightingRepository, never()).saveAndFlush(any());
     }
@@ -127,7 +130,10 @@ class SightingServiceTest {
                 .thenReturn(Optional.of(announcement));
 
         assertThatThrownBy(() -> sightingService.create(10L, request()))
-                .isInstanceOf(InvalidRequestException.class);
+                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
+                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(exception.getReason()).isEqualTo(SightingService.ONLY_ACTIVE_LOST);
+                });
 
         verify(sightingRepository, never()).saveAndFlush(any());
     }
@@ -145,25 +151,9 @@ class SightingServiceTest {
         );
 
         assertThatThrownBy(() -> sightingService.create(10L, invalid))
-                .isInstanceOf(InvalidRequestException.class);
-
-        verify(sightingRepository, never()).saveAndFlush(any());
-    }
-
-    @Test
-    void rejectsFutureSightings() {
-        when(ownershipService.currentUser()).thenReturn(user(2L));
-        when(announcementRepository.findById(10L))
-                .thenReturn(Optional.of(announcement()));
-
-        SightingRequest invalid = new SightingRequest(
-                46.77, 23.62,
-                LocalDateTime.now().plusDays(1),
-                null
-        );
-
-        assertThatThrownBy(() -> sightingService.create(10L, invalid))
-                .isInstanceOf(InvalidRequestException.class);
+                .isInstanceOfSatisfying(InvalidRequestException.class, exception ->
+                        assertThat(exception.getFieldErrors().getFirst().message())
+                                .isEqualTo("Seen at cannot be before the pet was lost"));
 
         verify(sightingRepository, never()).saveAndFlush(any());
     }
@@ -224,10 +214,10 @@ class SightingServiceTest {
                 .thenReturn(Optional.of(sighting()));
 
         assertThatThrownBy(() -> sightingService.delete(50L))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode())
-                                .isEqualTo(HttpStatus.FORBIDDEN));
-
+                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
+                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+                    assertThat(exception.getReason()).isEqualTo(SightingService.CANNOT_DELETE);
+                });
         verify(sightingRepository, never()).delete(any());
     }
 
@@ -238,8 +228,9 @@ class SightingServiceTest {
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> sightingService.delete(999L))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode())
-                                .isEqualTo(HttpStatus.NOT_FOUND));
+                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
+                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(exception.getReason()).isEqualTo("Sighting not found with id: 999");
+                });
     }
 }

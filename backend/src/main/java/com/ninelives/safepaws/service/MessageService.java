@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.service;
 
+import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.ConversationResponse;
 import com.ninelives.safepaws.dto.MessageRequest;
 import com.ninelives.safepaws.dto.MessageResponse;
@@ -166,7 +167,7 @@ public class MessageService {
                     announcement.getType(),
                     new ConversationResponse.OtherUser(other.getId(), other.getDisplayName()),
                     new ConversationResponse.LastMessage(last.getBody(),
-                            MessageResponse.toSeconds(last.getCreatedAt()), lastFromMe),
+                            ApiTime.toSeconds(last.getCreatedAt()), lastFromMe),
                     unreadCount);
         }
     }

@@ -89,6 +89,7 @@ class AnnouncementServiceTest {
         announcement.setArea("Mărăști, Cluj-Napoca");
         announcement.setContactName("Ion Radu");
         announcement.setContactPhone("0740123456");
+        announcement.setOwner(testUser());
         return announcement;
     }
 
