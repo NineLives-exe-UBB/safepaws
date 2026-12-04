@@ -40,7 +40,7 @@ class SightingServiceTest {
     private AnnouncementRepository announcementRepository;
 
     @Mock
-    private AnnouncementOwnershipService ownershipService;
+    private CurrentUserService currentUserService;
 
     @InjectMocks
     private SightingService sightingService;
@@ -87,7 +87,7 @@ class SightingServiceTest {
 
     @Test
     void createsSightingForActiveLostAnnouncement() {
-        when(ownershipService.currentUser()).thenReturn(user(2L));
+        when(currentUserService.currentUser()).thenReturn(user(2L));
         when(announcementRepository.findById(10L))
                 .thenReturn(Optional.of(announcement()));
 
@@ -114,7 +114,7 @@ class SightingServiceTest {
         Announcement announcement = announcement();
         announcement.setType(AnnouncementType.FOUND);
 
-        when(ownershipService.currentUser()).thenReturn(user(2L));
+        when(currentUserService.currentUser()).thenReturn(user(2L));
         when(announcementRepository.findById(10L))
                 .thenReturn(Optional.of(announcement));
 
@@ -132,7 +132,7 @@ class SightingServiceTest {
         Announcement announcement = announcement();
         announcement.setStatus(AnnouncementStatus.RESOLVED);
 
-        when(ownershipService.currentUser()).thenReturn(user(2L));
+        when(currentUserService.currentUser()).thenReturn(user(2L));
         when(announcementRepository.findById(10L))
                 .thenReturn(Optional.of(announcement));
 
@@ -147,7 +147,7 @@ class SightingServiceTest {
 
     @Test
     void rejectsSightingsBeforePetWasLost() {
-        when(ownershipService.currentUser()).thenReturn(user(2L));
+        when(currentUserService.currentUser()).thenReturn(user(2L));
         when(announcementRepository.findById(10L))
                 .thenReturn(Optional.of(announcement()));
 
@@ -167,7 +167,7 @@ class SightingServiceTest {
 
     @Test
     void rejectsMissingAnnouncements() {
-        when(ownershipService.currentUser()).thenReturn(user(2L));
+        when(currentUserService.currentUser()).thenReturn(user(2L));
         when(announcementRepository.findById(999L))
                 .thenReturn(Optional.empty());
 
@@ -192,7 +192,7 @@ class SightingServiceTest {
 
     @Test
     void reporterCanDeleteSighting() {
-        when(ownershipService.currentUserId()).thenReturn(2L);
+        when(currentUserService.currentUserId()).thenReturn(2L);
         Sighting sighting = sighting();
         when(sightingRepository.findById(50L))
                 .thenReturn(Optional.of(sighting));
@@ -204,7 +204,7 @@ class SightingServiceTest {
 
     @Test
     void announcementOwnerCanDeleteSighting() {
-        when(ownershipService.currentUserId()).thenReturn(1L);
+        when(currentUserService.currentUserId()).thenReturn(1L);
         Sighting sighting = sighting();
         when(sightingRepository.findById(50L))
                 .thenReturn(Optional.of(sighting));
@@ -216,7 +216,7 @@ class SightingServiceTest {
 
     @Test
     void otherUsersCannotDeleteSighting() {
-        when(ownershipService.currentUserId()).thenReturn(3L);
+        when(currentUserService.currentUserId()).thenReturn(3L);
         when(sightingRepository.findById(50L))
                 .thenReturn(Optional.of(sighting()));
 
@@ -230,7 +230,7 @@ class SightingServiceTest {
 
     @Test
     void deletingMissingSightingReturns404() {
-        when(ownershipService.currentUserId()).thenReturn(2L);
+        when(currentUserService.currentUserId()).thenReturn(2L);
         when(sightingRepository.findById(999L))
                 .thenReturn(Optional.empty());
 

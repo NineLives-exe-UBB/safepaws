@@ -91,7 +91,6 @@ public class PosterService {
             AnnouncementRepository announcementRepository,
             PhotoRepository photoRepository,
             QrCodeService qrCodeService) {
-
         this.announcementRepository = announcementRepository;
         this.photoRepository = photoRepository;
         this.qrCodeService = qrCodeService;
@@ -393,8 +392,11 @@ public class PosterService {
         /** The light card at the bottom: who to call on the left, the QR code on the right. */
         private void drawContactCard(
                 Announcement announcement, boolean isLost, String petName, float bottom, byte[] qrCodeBytes) {
-
             fillRoundRect(left, bottom, width, CARD_HEIGHT, CARD_RADIUS, PRIMARY_LIGHT);
+
+            String phone = announcement.getContactPhone() == null ? "" : announcement.getContactPhone().strip();
+            // without a phone the QR code is the only way to reach the owner
+            String qrLabel = phone.isEmpty() ? "Scan to send a message" : "Scan for updates";
 
             float qrBoxSize = QR_SIZE + 20f;
             float qrBoxX = right - CARD_PADDING - qrBoxSize;
@@ -402,16 +404,14 @@ public class PosterService {
             fillRoundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize + 16f, 10f, Color.WHITE);
             drawQrCode(qrCodeBytes, qrBoxX + 10f, qrBoxY + 26f);
             ColumnText.showTextAligned(
-                    canvas, Element.ALIGN_CENTER, new Phrase("Scan for updates", font(bold, 9f, PRIMARY)),
+                    canvas, Element.ALIGN_CENTER, new Phrase(qrLabel, font(bold, 9f, PRIMARY)),
                     qrBoxX + qrBoxSize / 2, qrBoxY + 10f, 0);
 
             float textLeft = left + CARD_PADDING;
             float textRight = qrBoxX - 16f;
             String species = speciesWord(announcement.getSpecies(), isLost);
             String callToAction;
-            String phone = announcement.getContactPhone() != null ? announcement.getContactPhone().trim() : "";
             if (phone.isEmpty()) {
-                // No phone: tell people to scan the QR code and send a message instead
                 callToAction = "Scan the QR code to send a message";
             } else {
                 callToAction = isLost

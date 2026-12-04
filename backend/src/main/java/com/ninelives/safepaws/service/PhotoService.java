@@ -24,14 +24,14 @@ public class PhotoService {
 
     private final PhotoRepository photoRepository;
     private final AnnouncementRepository announcementRepository;
-    private final AnnouncementOwnershipService ownershipService;
+    private final CurrentUserService currentUserService;
 
     public PhotoService(PhotoRepository photoRepository,
                         AnnouncementRepository announcementRepository,
-                        AnnouncementOwnershipService ownershipService) {
+                        CurrentUserService currentUserService) {
         this.photoRepository = photoRepository;
         this.announcementRepository = announcementRepository;
-        this.ownershipService = ownershipService;
+        this.currentUserService = currentUserService;
     }
 
     @Transactional
@@ -40,7 +40,7 @@ public class PhotoService {
         Announcement announcement = announcementRepository.findById(announcementId)
                 .orElseThrow(() -> new AnnouncementNotFoundException(announcementId));
 
-        ownershipService.requireOwner(announcement);
+        currentUserService.requireOwner(announcement);
 
         if (files == null || files.length == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No files provided");

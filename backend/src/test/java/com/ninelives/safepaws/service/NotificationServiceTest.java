@@ -47,7 +47,7 @@ class NotificationServiceTest {
     @Mock
     private UserRepository userRepository;
     @Mock
-    private AnnouncementOwnershipService ownershipService;
+    private CurrentUserService currentUserService;
 
     @InjectMocks
     private NotificationService notificationService;
@@ -81,7 +81,7 @@ class NotificationServiceTest {
 
     @Test
     void getAreaReturns404WhenNoneSet() {
-        when(ownershipService.currentUser()).thenReturn(user(ANA));
+        when(currentUserService.currentUser()).thenReturn(user(ANA));
 
         assertThatThrownBy(() -> notificationService.getArea())
                 .isInstanceOfSatisfying(ResponseStatusException.class, ex ->
@@ -91,7 +91,7 @@ class NotificationServiceTest {
     @Test
     void getAreaReturnsTheArea() {
         User ana = userWithArea(ANA, 46.77, 23.62, 5);
-        when(ownershipService.currentUser()).thenReturn(ana);
+        when(currentUserService.currentUser()).thenReturn(ana);
 
         NotificationAreaResponse area = notificationService.getArea();
 
@@ -103,7 +103,7 @@ class NotificationServiceTest {
     @Test
     void saveAreaPersistsAndReturnsIt() {
         User ana = user(ANA);
-        when(ownershipService.currentUser()).thenReturn(ana);
+        when(currentUserService.currentUser()).thenReturn(ana);
         when(userRepository.save(ana)).thenReturn(ana);
 
         NotificationAreaResponse saved = notificationService.saveArea(
@@ -118,7 +118,7 @@ class NotificationServiceTest {
     @Test
     void deleteAreaClearsAllThreeColumns() {
         User ana = userWithArea(ANA, 46.77, 23.62, 5);
-        when(ownershipService.currentUser()).thenReturn(ana);
+        when(currentUserService.currentUser()).thenReturn(ana);
 
         notificationService.deleteArea();
 
@@ -193,7 +193,7 @@ class NotificationServiceTest {
 
     @Test
     void markAsReadReturns404ForUnknownOrOtherUsersNotification() {
-        when(ownershipService.currentUserId()).thenReturn(ANA);
+        when(currentUserService.currentUserId()).thenReturn(ANA);
         when(notificationRepository.findByIdAndUserId(999L, ANA)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> notificationService.markAsRead(999L))
@@ -203,7 +203,7 @@ class NotificationServiceTest {
 
     @Test
     void markAsReadSetsReadAt() {
-        when(ownershipService.currentUserId()).thenReturn(ANA);
+        when(currentUserService.currentUserId()).thenReturn(ANA);
         Notification n = new Notification(user(ANA), announcement(ANNOUNCEMENT, MIHAI, ANN_LAT, ANN_LNG));
         when(notificationRepository.findByIdAndUserId(eq(1L), eq(ANA))).thenReturn(Optional.of(n));
 
@@ -215,7 +215,7 @@ class NotificationServiceTest {
 
     @Test
     void markAsReadIsIdempotentWhenAlreadyRead() {
-        when(ownershipService.currentUserId()).thenReturn(ANA);
+        when(currentUserService.currentUserId()).thenReturn(ANA);
         Notification n = new Notification(user(ANA), announcement(ANNOUNCEMENT, MIHAI, ANN_LAT, ANN_LNG));
         n.setReadAt(java.time.LocalDateTime.now().minusHours(1));
         when(notificationRepository.findByIdAndUserId(eq(1L), eq(ANA))).thenReturn(Optional.of(n));
@@ -227,7 +227,7 @@ class NotificationServiceTest {
 
     @Test
     void unreadCountDelegatesToRepository() {
-        when(ownershipService.currentUserId()).thenReturn(ANA);
+        when(currentUserService.currentUserId()).thenReturn(ANA);
         when(notificationRepository.countByUser_IdAndReadAtIsNull(ANA)).thenReturn(5L);
 
         assertThat(notificationService.unreadCount()).isEqualTo(5L);

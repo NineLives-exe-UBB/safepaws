@@ -53,7 +53,7 @@ class PhotoServiceTest {
    private AnnouncementRepository announcementRepository;
 
    @Mock
-   private AnnouncementOwnershipService ownershipService;
+   private CurrentUserService currentUserService;
 
    @InjectMocks
    private PhotoService photoService;
@@ -361,7 +361,7 @@ class PhotoServiceTest {
         doThrow(new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
                 "You can only change your own announcements"
-        )).when(ownershipService).requireOwner(any(Announcement.class));
+        )).when(currentUserService).requireOwner(any(Announcement.class));
 
         MockMultipartFile file = image("cat.jpg", "image/jpeg", JPEG);
 

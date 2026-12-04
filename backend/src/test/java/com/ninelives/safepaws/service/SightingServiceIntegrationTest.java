@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Import({
         TestcontainersConfiguration.class,
         SightingService.class,
-        AnnouncementOwnershipService.class
+        CurrentUserService.class
 })
 class SightingServiceIntegrationTest {
 

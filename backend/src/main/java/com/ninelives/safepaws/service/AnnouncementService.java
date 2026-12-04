@@ -28,23 +28,23 @@ import java.util.stream.Collectors;
 public class AnnouncementService {
     private final AnnouncementRepository announcementRepository;
     private final PhotoRepository photoRepository;
-    private final AnnouncementOwnershipService ownershipService;
+    private final CurrentUserService currentUserService;
     private final NotificationService notificationService;
 
     public AnnouncementService(AnnouncementRepository announcementRepository,
                             PhotoRepository photoRepository,
-                            AnnouncementOwnershipService ownershipService,
+                            CurrentUserService currentUserService,
                             NotificationService notificationService) {
         this.announcementRepository = announcementRepository;
         this.photoRepository = photoRepository;
-        this.ownershipService = ownershipService;
+        this.currentUserService = currentUserService;
         this.notificationService = notificationService;
     }
 
     @Transactional
     public AnnouncementResponse create(AnnouncementRequest request) {
         Announcement announcement = toEntity(request);
-        announcement.setOwner(ownershipService.currentUser());
+        announcement.setOwner(currentUserService.currentUser());
 
         Announcement saved = announcementRepository.save(announcement);
 
@@ -125,7 +125,7 @@ public class AnnouncementService {
     @Transactional
     public AnnouncementResponse updateStatus(Long id, AnnouncementStatus status) {
         Announcement announcement = findAnnouncement(id);
-        ownershipService.requireOwner(announcement);
+        currentUserService.requireOwner(announcement);
 
         announcement.setStatus(status);
         Announcement saved = announcementRepository.save(announcement);
@@ -140,7 +140,7 @@ public class AnnouncementService {
     @Transactional
     public AnnouncementResponse update(Long id, AnnouncementRequest request) {
         Announcement announcement = findAnnouncement(id);
-        ownershipService.requireOwner(announcement);
+        currentUserService.requireOwner(announcement);
 
         copyFields(request, announcement);
         Announcement saved = announcementRepository.save(announcement);

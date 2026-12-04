@@ -31,19 +31,19 @@ public class SightingService {
 
     private final SightingRepository sightingRepository;
     private final AnnouncementRepository announcementRepository;
-    private final AnnouncementOwnershipService ownershipService;
+    private final CurrentUserService currentUserService;
 
     public SightingService(SightingRepository sightingRepository,
                            AnnouncementRepository announcementRepository,
-                           AnnouncementOwnershipService ownershipService) {
+                           CurrentUserService currentUserService) {
         this.sightingRepository = sightingRepository;
         this.announcementRepository = announcementRepository;
-        this.ownershipService = ownershipService;
+        this.currentUserService = currentUserService;
     }
 
     @Transactional
     public SightingResponse create(Long announcementId, SightingRequest request) {
-        User reporter = ownershipService.currentUser();
+        User reporter = currentUserService.currentUser();
         Announcement announcement = findAnnouncement(announcementId);
 
         if (announcement.getType() != AnnouncementType.LOST
@@ -74,7 +74,7 @@ public class SightingService {
      */
     @Transactional
     public void delete(Long sightingId) {
-        Long currentUserId = ownershipService.currentUserId();
+        Long currentUserId = currentUserService.currentUserId();
         Sighting sighting = sightingRepository.findById(sightingId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, SIGHTING_NOT_FOUND + sightingId));
