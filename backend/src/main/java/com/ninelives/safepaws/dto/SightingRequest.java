@@ -8,6 +8,9 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
+/**
+ * Body of POST /announcements/{id}/sightings. The note is optional and trimmed.
+ */
 public record SightingRequest(
 
         @NotNull(message = "Latitude is required")

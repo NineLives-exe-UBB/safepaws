@@ -1,6 +1,7 @@
 package com.ninelives.safepaws.service;
 
 import com.ninelives.safepaws.dto.MessageRequest;
+import com.ninelives.safepaws.dto.MessageResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.Announcement;
@@ -87,7 +88,7 @@ class MessageServiceTest {
         announcementOwnedByAna();
         savesWhatItGets();
 
-        var response = messageService.send(ANNOUNCEMENT, new MessageRequest("I saw her", null));
+        MessageResponse response = messageService.send(ANNOUNCEMENT, new MessageRequest("I saw her", null));
 
         assertThat(response.senderId()).isEqualTo(MIHAI);
         assertThat(response.recipientId()).isEqualTo(ANA);

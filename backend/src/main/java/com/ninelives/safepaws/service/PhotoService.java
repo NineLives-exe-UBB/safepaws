@@ -17,6 +17,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Photos of an announcement: JPG or PNG up to 5 MB, checked by their content, not by the file
+ * name. The first photo of an announcement becomes its main photo.
+ */
 @Service
 public class PhotoService {
 

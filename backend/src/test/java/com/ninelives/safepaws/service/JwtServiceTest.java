@@ -57,6 +57,14 @@ class JwtServiceTest {
     @Test
     void constructorRejectsBlankSecret() {
         assertThatThrownBy(() -> new JwtService("   "))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("JWT_SECRET must be at least 32 characters");
+    }
+
+    @Test
+    void constructorRejectsSecretShorterThan32Characters() {
+        assertThatThrownBy(() -> new JwtService("55a5218a"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("JWT_SECRET must be at least 32 characters");
     }
 }

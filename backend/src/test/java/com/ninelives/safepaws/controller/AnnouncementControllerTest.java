@@ -51,36 +51,36 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AnnouncementControllerTest {
 
     private static final String VALID_ANNOUNCEMENT_JSON = """
-        {
-          "type": "LOST",
-          "species": "DOG",
-          "petName": "Oscar",
-          "breed": "Beagle",
-          "color": "Brown and white",
-          "distinctiveMarks": "Red collar",
-          "eventDate": "2026-10-30T18:00:00",
-          "latitude": 46.7712,
-          "longitude": 23.6236,
-          "area": "Centru, Cluj-Napoca",
-          "contactName": "Ana Pop",
-          "contactPhone": "0740123456"
-        }
-        """;
+            {
+               "type": "LOST",
+               "species": "DOG",
+               "petName": "Oscar",
+               "breed": "Beagle",
+               "color": "Brown and white",
+               "distinctiveMarks": "Red collar",
+               "eventDate": "2026-10-30T18:00:00",
+               "latitude": 46.7712,
+               "longitude": 23.6236,
+               "area": "Centru, Cluj-Napoca",
+               "contactName": "Ana Pop",
+               "contactPhone": "0740123456"
+            }
+            """;
 
     private static final String VALID_REQUEST = """
             {
-              "type": "LOST",
-              "species": "DOG",
-              "petName": "Oscar",
-              "breed": "Golden Retriever",
-              "color": "Golden",
-              "distinctiveMarks": "Red nylon collar with bell",
-              "eventDate": "2026-11-01T09:15:00",
-              "latitude": 46.7712,
-              "longitude": 23.6236,
-              "area": "Mărăști, Cluj-Napoca",
-              "contactName": "Ion Radu",
-              "contactPhone": "0740123456"
+               "type": "LOST",
+               "species": "DOG",
+               "petName": "Oscar",
+               "breed": "Golden Retriever",
+               "color": "Golden",
+               "distinctiveMarks": "Red nylon collar with bell",
+               "eventDate": "2026-11-01T09:15:00",
+               "latitude": 46.7712,
+               "longitude": 23.6236,
+               "area": "Mărăști, Cluj-Napoca",
+               "contactName": "Ion Radu",
+               "contactPhone": "0740123456"
             }
             """;
 
@@ -632,37 +632,34 @@ class AnnouncementControllerTest {
             verify(announcementService, never()).updateStatus(any(), any());
         }
 
-
         @Test
         void unauthenticatedUserCannotUpdateStatus() throws Exception {
-        mockMvc.perform(patch("/announcements/13/status")
-                        .header("Authorization", "")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":\"RESOLVED\"}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.error").value("Unauthorized"));
+            mockMvc.perform(patch("/announcements/13/status")
+                            .header("Authorization", "")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"status\":\"RESOLVED\"}"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.status").value(401))
+                    .andExpect(jsonPath("$.error").value("Unauthorized"));
 
-        verify(announcementService, never()).updateStatus(any(), any());
+            verify(announcementService, never()).updateStatus(any(), any());
         }
 
         @Test
         void nonOwnerCannotUpdateStatus() throws Exception {
-        when(announcementService.updateStatus(13L, AnnouncementStatus.RESOLVED))
-                .thenThrow(new ResponseStatusException(
-                        HttpStatus.FORBIDDEN,
-                        "You can only change your own announcements"
-                ));
+            when(announcementService.updateStatus(13L, AnnouncementStatus.RESOLVED))
+                    .thenThrow(new ResponseStatusException(
+                            HttpStatus.FORBIDDEN,
+                            "You can only change your own announcements"
+                    ));
 
-        mockMvc.perform(patch("/announcements/13/status")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":\"RESOLVED\"}"))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.status").value(403))
-                .andExpect(jsonPath("$.error").value("Forbidden"))
-                .andExpect(jsonPath("$.message")
-                        .value("You can only change your own announcements"));
+            mockMvc.perform(patch("/announcements/13/status")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"status\":\"RESOLVED\"}"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.status").value(403))
+                    .andExpect(jsonPath("$.error").value("Forbidden"))
+                    .andExpect(jsonPath("$.message").value("You can only change your own announcements"));
         }
-
     }
 }

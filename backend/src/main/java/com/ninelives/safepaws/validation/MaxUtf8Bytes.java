@@ -19,7 +19,10 @@ import java.lang.annotation.Target;
 public @interface MaxUtf8Bytes {
 
     int value();
+
     String message();
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

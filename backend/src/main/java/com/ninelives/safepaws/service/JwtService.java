@@ -9,8 +9,6 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -19,32 +17,29 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Optional;
 
+/**
+ * Creates and checks the login tokens: HS256, signed with JWT_SECRET, valid for 24 hours (ADR 014).
+ */
 @Service
 public class JwtService {
 
     private static final Duration TOKEN_VALIDITY = Duration.ofHours(24);
-    private final SecretKey signingKey;
+    private static final int MIN_SECRET_BYTES = 32;
+
+    /**
+     * A new token and when it expires, in the server's local time.
+     */
     public record GeneratedToken(String token, LocalDateTime expiresAt) {
     }
 
-    public JwtService(@Value("${app.jwt.secret}") String secret) {
-        if (secret == null || secret.isBlank()) {
-            throw new IllegalStateException("JWT_SECRET must not be blank");
-        }
-        this.signingKey = deriveHs256Key(secret);
-    }
+    private final SecretKey signingKey;
 
-    private static SecretKey deriveHs256Key(String secret) {
-        byte[] rawBytes = secret.getBytes(StandardCharsets.UTF_8);
-        if (rawBytes.length >= 32) {
-            return new SecretKeySpec(rawBytes, "HmacSHA256");
+    public JwtService(@Value("${app.jwt.secret}") String secret) {
+        // HS256 needs a key of at least 256 bits (32 bytes); a shorter secret is easy to guess
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException("JWT_SECRET must be at least 32 characters");
         }
-        try {
-            byte[] hashed = MessageDigest.getInstance("SHA-256").digest(rawBytes);
-            return new SecretKeySpec(hashed, "HmacSHA256");
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 not available", e);
-        }
+        this.signingKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 
     public GeneratedToken generateToken(Long userId) {

@@ -107,7 +107,7 @@ class NotificationServiceTest {
         when(userRepository.save(ana)).thenReturn(ana);
 
         NotificationAreaResponse saved = notificationService.saveArea(
-                new NotificationAreaRequest(46.77, 23.62, 3));
+                new NotificationAreaRequest(46.77, 23.62, 3.0));
 
         assertThat(saved.latitude()).isEqualTo(46.77);
         assertThat(saved.longitude()).isEqualTo(23.62);

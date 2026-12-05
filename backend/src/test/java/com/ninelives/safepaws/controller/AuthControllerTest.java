@@ -161,7 +161,7 @@ class AuthControllerTest {
     @Test
     void meReturns401WithoutToken() throws Exception {
         mockMvc.perform(get("/auth/me")
-                .header("Authorization", ""))
+                        .header("Authorization", ""))
                 .andExpect(status().isUnauthorized());
     }
 }

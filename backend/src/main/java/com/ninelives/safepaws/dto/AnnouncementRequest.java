@@ -14,6 +14,10 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
+/**
+ * Body of POST and PUT /announcements. Texts are trimmed, and an empty optional field is saved as
+ * not filled in.
+ */
 public record AnnouncementRequest(
 
         @NotNull(message = "Type is required")
@@ -59,12 +63,20 @@ public record AnnouncementRequest(
         @Pattern(regexp = "^(\\+?[0-9]{7,15})?$", message = "Contact phone must be a valid phone number")
         String contactPhone
 ) {
-
     public AnnouncementRequest {
+        // spaces around a text are not part of it, and an empty optional field means "not filled in";
         // an empty phone means "no phone", stored and returned as null
-        if (contactPhone != null && contactPhone.isBlank()) {
-            contactPhone = null;
-        }
+        petName = blankToNull(petName);
+        breed = blankToNull(breed);
+        color = blankToNull(color);
+        distinctiveMarks = blankToNull(distinctiveMarks);
+        area = area == null ? null : area.strip();
+        contactName = contactName == null ? null : contactName.strip();
+        contactPhone = blankToNull(contactPhone);
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     /**

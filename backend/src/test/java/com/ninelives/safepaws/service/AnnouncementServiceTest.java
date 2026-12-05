@@ -55,19 +55,17 @@ class AnnouncementServiceTest {
     @Mock
     private AnnouncementRepository announcementRepository;
 
+    @Mock
+    private PhotoRepository photoRepository;
 
-     @Mock
-     private PhotoRepository photoRepository;
+    @Mock
+    private CurrentUserService currentUserService;
 
-     @Mock
-     private CurrentUserService currentUserService;
+    @Mock
+    private NotificationService notificationService;
 
-     @Mock
-     private NotificationService notificationService;
-
-     @InjectMocks
-     private AnnouncementService announcementService;
-
+    @InjectMocks
+    private AnnouncementService announcementService;
 
     /**
      * An announcement as it comes back from the database: id and createdAt are set by JPA.
@@ -92,13 +90,11 @@ class AnnouncementServiceTest {
         return announcement;
     }
 
-
-     private static User testUser() {
-                User user = new User("owner@example.com", "hashed-password", "Test Owner");
-                ReflectionTestUtils.setField(user, "id", 5L);
-                return user;
-     }
-
+    private static User testUser() {
+        User user = new User("owner@example.com", "hashed-password", "Test Owner");
+        ReflectionTestUtils.setField(user, "id", 5L);
+        return user;
+    }
 
     @Test
     void createCopiesEveryRequestFieldIntoTheSavedEntity() {
@@ -259,6 +255,19 @@ class AnnouncementServiceTest {
 
         assertThat(response.photos()).containsExactly(
                 new PhotoResponse(7L, 1L, "image/jpeg", 100L, "mitzi.jpg", true, "/photos/7", CREATED_AT));
+    }
+
+    @Test
+    void findByIdShowsTimesWithoutFractionsOfASecond() {
+        Announcement announcement = storedAnnouncement(1L, Species.CAT, "Mitzi");
+        announcement.setEventDate(EVENT_DATE.withNano(123_456_789));
+        ReflectionTestUtils.setField(announcement, "createdAt", CREATED_AT.withNano(987_654_321));
+        when(announcementRepository.findById(1L)).thenReturn(Optional.of(announcement));
+
+        AnnouncementResponse response = announcementService.findById(1L);
+
+        assertThat(response.eventDate()).isEqualTo(EVENT_DATE);
+        assertThat(response.createdAt()).isEqualTo(CREATED_AT);
     }
 
     @Test
@@ -494,7 +503,6 @@ class AnnouncementServiceTest {
         verify(announcementRepository, never()).save(any(Announcement.class));
     }
 
-
     @Test
     void updateStatusRejectsNonOwnerWithoutSaving() {
         Announcement announcement = storedAnnouncement(13L, Species.DOG, "Oscar");
@@ -519,7 +527,6 @@ class AnnouncementServiceTest {
         verify(announcementRepository, never()).save(any(Announcement.class));
     }
 
-
     @Test
     void updateRejectsNonOwnerWithoutSaving() {
         Announcement announcement = storedAnnouncement(13L, Species.DOG, "Oscar");
@@ -541,7 +548,5 @@ class AnnouncementServiceTest {
 
         verify(currentUserService).requireOwner(announcement);
         verify(announcementRepository, never()).save(any(Announcement.class));
-        }
-
-
+    }
 }

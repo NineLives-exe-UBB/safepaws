@@ -17,6 +17,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.Duration;
 import java.util.List;
 
+/**
+ * Uploading photos to an announcement (owner only) and serving them (public, cached for a day).
+ */
 @RestController
 public class PhotoController {
 

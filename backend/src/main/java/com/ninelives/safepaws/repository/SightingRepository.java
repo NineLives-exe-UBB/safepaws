@@ -11,11 +11,14 @@ import java.util.List;
 @Repository
 public interface SightingRepository extends JpaRepository<Sighting, Long> {
 
+    /**
+     * The trail of a lost pet, in the order it was seen, with who added each sighting already loaded.
+     */
     @Query("""
-            SELECT s FROM Sighting s
-            JOIN FETCH s.reporter
-            WHERE s.announcement.id = :announcementId
-            ORDER BY s.seenAt ASC, s.id ASC
+            select s from Sighting s
+            join fetch s.reporter
+            where s.announcement.id = :announcementId
+            order by s.seenAt asc, s.id asc
             """)
     List<Sighting> findByAnnouncementId(@Param("announcementId") Long announcementId);
 }

@@ -140,6 +140,25 @@ class NotificationControllerTest {
     }
 
     @Test
+    void putAreaWithRadiusWithDecimalsReturns400() throws Exception {
+        mockMvc.perform(put("/notifications/area").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"latitude\":46.77,\"longitude\":23.62,\"radiusKm\":2.5}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("radiusKm"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Radius must be a whole number of km"));
+    }
+
+    @Test
+    void putAreaAcceptsAWholeRadiusWrittenWithDecimals() throws Exception {
+        when(notificationService.saveArea(any()))
+                .thenReturn(new NotificationAreaResponse(46.77, 23.62, 3));
+
+        mockMvc.perform(put("/notifications/area").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"latitude\":46.77,\"longitude\":23.62,\"radiusKm\":3.0}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void putAreaWithRadius0Returns400() throws Exception {
         mockMvc.perform(put("/notifications/area").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"latitude\":46.77,\"longitude\":23.62,\"radiusKm\":0}"))

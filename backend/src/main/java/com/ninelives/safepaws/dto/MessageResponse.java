@@ -12,7 +12,6 @@ public record MessageResponse(
         LocalDateTime createdAt,
         LocalDateTime readAt
 ) {
-
     public static MessageResponse from(Message message) {
         return new MessageResponse(
                 message.getId(),

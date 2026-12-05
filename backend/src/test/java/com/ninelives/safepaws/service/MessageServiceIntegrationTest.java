@@ -65,7 +65,9 @@ class MessageServiceIntegrationTest {
         return userRepository.findByEmail(email).orElseThrow().getId();
     }
 
-    /** Logs in the way JwtAuthenticationFilter does: the principal is the user id. */
+    /**
+     * Logs in the way JwtAuthenticationFilter does: the principal is the user id.
+     */
     private void logInAs(Long userId) {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(userId, null, List.of()));

@@ -24,17 +24,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Announcements: the search with filters and distance, the details, posting, editing and the status.
+ */
 @Service
 public class AnnouncementService {
+
     private final AnnouncementRepository announcementRepository;
     private final PhotoRepository photoRepository;
     private final CurrentUserService currentUserService;
     private final NotificationService notificationService;
 
     public AnnouncementService(AnnouncementRepository announcementRepository,
-                            PhotoRepository photoRepository,
-                            CurrentUserService currentUserService,
-                            NotificationService notificationService) {
+                               PhotoRepository photoRepository,
+                               CurrentUserService currentUserService,
+                               NotificationService notificationService) {
         this.announcementRepository = announcementRepository;
         this.photoRepository = photoRepository;
         this.currentUserService = currentUserService;
@@ -48,7 +52,7 @@ public class AnnouncementService {
 
         Announcement saved = announcementRepository.save(announcement);
 
-        // Notify users whose area contains the new announcement (ADR 015 / V9)
+        // everyone whose notification area contains the announcement gets a notification (ADR 015)
         notificationService.notifyUsersInArea(saved);
 
         // photos are uploaded separately, after the announcement exists
@@ -129,8 +133,7 @@ public class AnnouncementService {
 
         announcement.setStatus(status);
         Announcement saved = announcementRepository.save(announcement);
-        return toResponse(saved,
-                photoRepository.findMetadataByAnnouncementIds(List.of(id)));
+        return toResponse(saved, photoRepository.findMetadataByAnnouncementIds(List.of(id)));
     }
 
     /**
@@ -154,7 +157,9 @@ public class AnnouncementService {
         return announcement;
     }
 
-    /** Every field a user types in the form; shared by create and edit so they always match. */
+    /**
+     * Every field a user types in the form; shared by create and edit so they always match.
+     */
     private static void copyFields(AnnouncementRequest request, Announcement announcement) {
         announcement.setType(request.type());
         announcement.setSpecies(request.species());
@@ -180,7 +185,7 @@ public class AnnouncementService {
                 announcement.getBreed(),
                 announcement.getColor(),
                 announcement.getDistinctiveMarks(),
-                announcement.getEventDate(),
+                ApiTime.toSeconds(announcement.getEventDate()),
                 announcement.getLatitude(),
                 announcement.getLongitude(),
                 announcement.getArea(),
@@ -218,7 +223,7 @@ public class AnnouncementService {
                 announcement.getLatitude(),
                 announcement.getLongitude(),
                 distanceKm,
-                announcement.getEventDate(),
+                ApiTime.toSeconds(announcement.getEventDate()),
                 announcement.getStatus(),
                 photos.stream()
                         .map(photo -> new AnnouncementSummaryResponse.PhotoSummary(
@@ -227,4 +232,3 @@ public class AnnouncementService {
         );
     }
 }
-

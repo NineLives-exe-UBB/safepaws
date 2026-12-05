@@ -47,7 +47,7 @@ class CurrentUserServiceTest {
     }
 
     private static void loginAs(Long userId) {
-        var authentication = new UsernamePasswordAuthenticationToken(
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                 userId,
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_USER"))

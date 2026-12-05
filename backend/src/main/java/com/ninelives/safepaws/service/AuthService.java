@@ -16,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 
+/**
+ * Accounts: register with a BCrypt password, log in with a JWT, and the logged-in user (ADR 014).
+ */
 @Service
 public class AuthService {
 
