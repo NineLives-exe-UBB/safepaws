@@ -81,7 +81,6 @@ class NotificationServiceIntegrationTest {
                 new UsernamePasswordAuthenticationToken(userId, null, List.of()));
     }
 
-
     @Test
     void noAreaByDefault() {
         logInAs(ana);
@@ -112,7 +111,6 @@ class NotificationServiceIntegrationTest {
         assertThatThrownBy(() -> notificationService.getArea())
                 .isInstanceOf(ResponseStatusException.class);
     }
-
 
     @Test
     void userInAreaGetsNotifiedWhenAnnouncementIsPosted() {
@@ -153,7 +151,6 @@ class NotificationServiceIntegrationTest {
 
         assertThat(notificationService.listNotifications()).isEmpty();
     }
-
 
     @Test
     void markAsReadSetsReadAtAndUnreadCountDrops() {
@@ -199,7 +196,6 @@ class NotificationServiceIntegrationTest {
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
     }
-
 
     private Announcement newAnnouncement(Long ownerId, Double lat, Double lng) {
         User owner = userRepository.findById(ownerId).orElseThrow();

@@ -47,7 +47,6 @@ class NotificationControllerTest {
     @MockitoBean
     private NotificationService notificationService;
 
-
     @Test
     void withoutAValidTokenEveryEndpointIs401() throws Exception {
         String invalid = "Bearer not-a-token";
@@ -82,7 +81,6 @@ class NotificationControllerTest {
         verify(notificationService, never()).saveArea(any());
     }
 
-
     @Test
     void getAreaReturnsTheArea() throws Exception {
         when(notificationService.getArea()).thenReturn(new NotificationAreaResponse(46.7571, 23.5547, 3));
@@ -103,7 +101,6 @@ class NotificationControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Notification area is not set"));
     }
-
 
     @Test
     void putAreaSavesAndReturnsIt() throws Exception {
@@ -163,7 +160,6 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("radiusKm"));
     }
 
-
     @Test
     void deleteAreaReturns204() throws Exception {
         mockMvc.perform(delete("/notifications/area"))
@@ -171,7 +167,6 @@ class NotificationControllerTest {
 
         verify(notificationService).deleteArea();
     }
-
 
     @Test
     void listNotificationsReturnsContractShape() throws Exception {
@@ -206,7 +201,6 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$", hasSize(0)));
     }
 
-
     @Test
     void unreadCountReturnsCount() throws Exception {
         when(notificationService.unreadCount()).thenReturn(2L);
@@ -215,7 +209,6 @@ class NotificationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.count").value(2));
     }
-
 
     @Test
     void markAsReadReturns204() throws Exception {
@@ -234,7 +227,6 @@ class NotificationControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Notification not found with id: 999"));
     }
-
 
     @Test
     void markAllAsReadReturns204() throws Exception {
