@@ -84,6 +84,16 @@ class MessageControllerTest {
     }
 
     @Test
+    void recipientIdWithDecimalsReturns400() throws Exception {
+        mockMvc.perform(post("/announcements/1/messages").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"body\": \"test\", \"recipientId\": 2.5}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("recipientId"));
+
+        verify(messageService, never()).send(any(), any());
+    }
+
+    @Test
     void messageOf1001CharactersReturns400And1000IsFine() throws Exception {
         mockMvc.perform(post("/announcements/1/messages").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"body\": \"" + "a".repeat(1001) + "\"}"))
