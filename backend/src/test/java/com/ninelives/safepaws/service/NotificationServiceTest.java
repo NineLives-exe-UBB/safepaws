@@ -52,7 +52,6 @@ class NotificationServiceTest {
     @InjectMocks
     private NotificationService notificationService;
 
-
     private static User user(long id) {
         User u = new User("u" + id + "@safepaws.dev", "hash", "User " + id);
         ReflectionTestUtils.setField(u, "id", id);
@@ -75,7 +74,6 @@ class NotificationServiceTest {
         a.setLongitude(lng);
         return a;
     }
-
 
     @Test
     void getAreaReturns404WhenNoneSet() {
@@ -123,7 +121,6 @@ class NotificationServiceTest {
         assertThat(ana.hasNotifyArea()).isFalse();
         verify(userRepository).save(ana);
     }
-
 
     @Test
     void announcementWithoutCoordinatesTriggersNoNotifications() {
@@ -185,7 +182,6 @@ class NotificationServiceTest {
 
         verify(notificationRepository, never()).save(any());
     }
-
 
     @Test
     void markAsReadReturns404ForUnknownOrOtherUsersNotification() {
