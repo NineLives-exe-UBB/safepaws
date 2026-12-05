@@ -52,7 +52,6 @@ class NotificationServiceTest {
     @InjectMocks
     private NotificationService notificationService;
 
-    // ── Helpers ──────────────────────────────────────────────────────────────
 
     private static User user(long id) {
         User u = new User("u" + id + "@safepaws.dev", "hash", "User " + id);
@@ -77,7 +76,6 @@ class NotificationServiceTest {
         return a;
     }
 
-    // ── Notification area ────────────────────────────────────────────────────
 
     @Test
     void getAreaReturns404WhenNoneSet() {
@@ -126,7 +124,6 @@ class NotificationServiceTest {
         verify(userRepository).save(ana);
     }
 
-    // ── Notification triggering ───────────────────────────────────────────────
 
     @Test
     void announcementWithoutCoordinatesTriggersNoNotifications() {
@@ -189,7 +186,6 @@ class NotificationServiceTest {
         verify(notificationRepository, never()).save(any());
     }
 
-    // ── Mark as read ─────────────────────────────────────────────────────────
 
     @Test
     void markAsReadReturns404ForUnknownOrOtherUsersNotification() {

@@ -81,7 +81,6 @@ class NotificationServiceIntegrationTest {
                 new UsernamePasswordAuthenticationToken(userId, null, List.of()));
     }
 
-    // ── Area CRUD ─────────────────────────────────────────────────────────────
 
     @Test
     void noAreaByDefault() {
@@ -114,7 +113,6 @@ class NotificationServiceIntegrationTest {
                 .isInstanceOf(ResponseStatusException.class);
     }
 
-    // ── Notifications from new announcements ──────────────────────────────────
 
     @Test
     void userInAreaGetsNotifiedWhenAnnouncementIsPosted() {
@@ -156,7 +154,6 @@ class NotificationServiceIntegrationTest {
         assertThat(notificationService.listNotifications()).isEmpty();
     }
 
-    // ── Mark as read ──────────────────────────────────────────────────────────
 
     @Test
     void markAsReadSetsReadAtAndUnreadCountDrops() {
@@ -203,7 +200,6 @@ class NotificationServiceIntegrationTest {
                         ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
-    // ── Helper ────────────────────────────────────────────────────────────────
 
     private Announcement newAnnouncement(Long ownerId, Double lat, Double lng) {
         User owner = userRepository.findById(ownerId).orElseThrow();

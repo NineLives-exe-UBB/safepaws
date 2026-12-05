@@ -154,7 +154,7 @@ class MessageServiceTest {
         when(messageRepository.existsByAnnouncement_IdAndSender_IdAndRecipient_Id(ANNOUNCEMENT, MIHAI, ANA))
                 .thenReturn(true);
 
-        var response = messageService.send(ANNOUNCEMENT, new MessageRequest("Thanks", MIHAI));
+        MessageResponse response = messageService.send(ANNOUNCEMENT, new MessageRequest("Thanks", MIHAI));
 
         assertThat(response.senderId()).isEqualTo(ANA);
         assertThat(response.recipientId()).isEqualTo(MIHAI);
