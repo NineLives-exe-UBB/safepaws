@@ -139,7 +139,6 @@ class AnnouncementServiceTest {
         when(currentUserService.currentUser()).thenReturn(owner);
         when(announcementRepository.save(any())).thenReturn(savedAnnouncement);
 
-
         AnnouncementResponse response = announcementService.create(request);
 
         assertThat(response.id()).isEqualTo(15L);

@@ -47,7 +47,6 @@ class NotificationControllerTest {
     @MockitoBean
     private NotificationService notificationService;
 
-    // ── Without a valid token every endpoint is 401 ───────────────────────────
 
     @Test
     void withoutAValidTokenEveryEndpointIs401() throws Exception {
@@ -83,7 +82,6 @@ class NotificationControllerTest {
         verify(notificationService, never()).saveArea(any());
     }
 
-    // ── GET /notifications/area ───────────────────────────────────────────────
 
     @Test
     void getAreaReturnsTheArea() throws Exception {
@@ -106,7 +104,6 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$.message").value("Notification area is not set"));
     }
 
-    // ── PUT /notifications/area ───────────────────────────────────────────────
 
     @Test
     void putAreaSavesAndReturnsIt() throws Exception {
@@ -166,7 +163,6 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("radiusKm"));
     }
 
-    // ── DELETE /notifications/area ────────────────────────────────────────────
 
     @Test
     void deleteAreaReturns204() throws Exception {
@@ -176,7 +172,6 @@ class NotificationControllerTest {
         verify(notificationService).deleteArea();
     }
 
-    // ── GET /notifications ────────────────────────────────────────────────────
 
     @Test
     void listNotificationsReturnsContractShape() throws Exception {
@@ -211,7 +206,6 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$", hasSize(0)));
     }
 
-    // ── GET /notifications/unread-count ──────────────────────────────────────
 
     @Test
     void unreadCountReturnsCount() throws Exception {
@@ -222,7 +216,6 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$.count").value(2));
     }
 
-    // ── PATCH /notifications/{id}/read ────────────────────────────────────────
 
     @Test
     void markAsReadReturns204() throws Exception {
@@ -242,7 +235,6 @@ class NotificationControllerTest {
                 .andExpect(jsonPath("$.message").value("Notification not found with id: 999"));
     }
 
-    // ── PATCH /notifications/read-all ─────────────────────────────────────────
 
     @Test
     void markAllAsReadReturns204() throws Exception {
