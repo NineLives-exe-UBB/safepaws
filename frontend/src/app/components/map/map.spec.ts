@@ -287,6 +287,27 @@ describe('MapView', () => {
     });
   });
 
+  describe('the circle', () => {
+    const circles = () =>
+      (fixture.componentInstance['circleLayer'] as L.LayerGroup).getLayers() as L.Circle[];
+
+    it('should draw a circle with the radius in km, which lets clicks through', async () => {
+      await render({ circle: { ...clujNapoca, radiusKm: 2 } });
+
+      expect(circles()[0].getRadius()).toBe(2000);
+      expect(circles()[0].options.interactive).toBe(false);
+    });
+
+    it('should remove the circle when there is none any more', async () => {
+      await render({ circle: { ...clujNapoca, radiusKm: 2 } });
+
+      fixture.componentRef.setInput('circle', null);
+      await fixture.whenStable();
+
+      expect(circles()).toHaveLength(0);
+    });
+  });
+
   describe('popups', () => {
     let host: ComponentFixture<PopupHost>;
     let hostElement: HTMLElement;

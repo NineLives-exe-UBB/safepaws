@@ -1,0 +1,62 @@
+<section class="settings">
+  <h1>Notification settings</h1>
+  <p class="intro">
+    Choose an area to get a notification for every new announcement that is posted inside it.
+  </p>
+
+  @if (loading()) {
+    <p class="status">Loading your area...</p>
+  } @else {
+    <div class="card">
+      @if (savedArea(); as area) {
+        <p class="current">
+          Your saved area has a radius of {{ area.radiusKm }} km. The map shows it.
+        </p>
+      } @else {
+        <p class="current">You have no saved area, so you get no new notifications.</p>
+      }
+
+      <p class="hint">Click on the map to choose the center of your area.</p>
+
+      <app-map
+        [center]="view()?.center ?? null"
+        [zoom]="view()?.zoom ?? 11"
+        [pins]="pins()"
+        [circle]="circle()"
+        (locationSelected)="chooseCenter($event)"
+      />
+
+      <div class="controls">
+        <label for="radius">Radius</label>
+        <select id="radius" #radius (change)="chooseRadius(radius.value)">
+          @for (option of radiusOptions; track option) {
+            <option [value]="option" [selected]="option === radiusKm()">{{ option }} km</option>
+          }
+        </select>
+
+        <button type="button" class="button save" [disabled]="!center() || busy()" (click)="save()">
+          Save area
+        </button>
+
+        @if (savedArea()) {
+          <button
+            type="button"
+            class="button secondary remove"
+            [disabled]="busy()"
+            (click)="remove()"
+          >
+            Remove area
+          </button>
+        }
+      </div>
+
+      @if (successMessage()) {
+        <p class="success" role="status">{{ successMessage() }}</p>
+      }
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <p class="error" role="alert">{{ errorMessage() }}</p>
+  }
+</section>

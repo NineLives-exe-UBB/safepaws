@@ -4,10 +4,11 @@ import { catchError, merge, of, switchMap, timer } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
+import { NotificationBell } from '../notification-bell/notification-bell';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [NotificationBell, RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })

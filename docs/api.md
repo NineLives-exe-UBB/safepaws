@@ -26,13 +26,13 @@ SafePaws exposes a RESTful web API for lost and found pets, photo attachments, p
 | `POST` | `/announcements/{id}/sightings` | Reports a lost-pet sighting | Token | Patrick | Details page, sighting form |
 | `GET` | `/announcements/{id}/sightings` | Lists sightings chronologically | Public | Patrick | Details page, map |
 | `DELETE` | `/sightings/{id}` | Deletes a sighting | Token; reporter or announcement owner | Patrick | Details page |
-| `GET` | `/notifications/area` | Returns my notification area | Token | Alexandru | No UI yet (API only) |
-| `PUT` | `/notifications/area` | Saves or updates my notification area | Token | Alexandru | No UI yet (API only) |
-| `DELETE` | `/notifications/area` | Removes my notification area | Token | Alexandru | No UI yet (API only) |
-| `GET` | `/notifications` | Returns my notifications (newest first) | Token | Alexandru | No UI yet (API only) |
-| `GET` | `/notifications/unread-count` | Returns how many notifications I have not read | Token | Alexandru | No UI yet (API only) |
-| `PATCH` | `/notifications/{id}/read` | Marks one notification as read | Token | Alexandru | No UI yet (API only) |
-| `PATCH` | `/notifications/read-all` | Marks all my notifications as read | Token | Alexandru | No UI yet (API only) |
+| `GET` | `/notifications/area` | Returns my notification area | Token | Alexandru | Notification settings page, and the empty list under the bell |
+| `PUT` | `/notifications/area` | Saves or updates my notification area | Token | Alexandru | `Save area` on the notification settings page |
+| `DELETE` | `/notifications/area` | Removes my notification area | Token | Alexandru | `Remove area` on the notification settings page |
+| `GET` | `/notifications` | Returns my notifications (newest first) | Token | Alexandru | The list under the bell |
+| `GET` | `/notifications/unread-count` | Returns how many notifications I have not read | Token | Alexandru | Number on the bell (every 30 seconds) |
+| `PATCH` | `/notifications/{id}/read` | Marks one notification as read | Token | Alexandru | Clicking a notification |
+| `PATCH` | `/notifications/read-all` | Marks all my notifications as read | Token | Alexandru | `Mark all as read` under the bell |
 
 ### Authentication & Permissions
 
@@ -612,7 +612,7 @@ How many messages I have received and not opened, in all conversations. The head
 
 Notifications follow ADR 015 (`decisions.md`): a user sets an area (a point and a radius), and whenever a new announcement is posted inside that area, the user gets an in-app notification. The author never gets one for their own announcement, and an announcement without coordinates creates no notifications. Every endpoint needs a token.
 
-> **No UI yet:** the frontend has no notifications page, no area setting and no notifications badge (the header badge counts only messages). These endpoints can only be used through the API: Swagger UI or `backend/auth.http`.
+> **In the app:** a bell in the header shows the unread count and opens the list, and `/notifications/settings` saves or removes the area. The endpoints can also be tried in Swagger UI or with `backend/auth.http`.
 
 Times are `YYYY-MM-DDTHH:mm:ss`, without fractions of a second.
 

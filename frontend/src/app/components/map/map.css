@@ -54,7 +54,8 @@ app-map {
   background-color: var(--color-found);
 }
 
-.map-pin-sighting {
+.map-pin-sighting,
+.map-pin-area {
   background-color: var(--color-primary);
 }
 
@@ -66,6 +67,12 @@ app-map {
 .map-trail {
   stroke: var(--color-primary);
   stroke-dasharray: 6 8;
+}
+
+/* The circle of an area */
+.map-area {
+  stroke: var(--color-primary);
+  fill: var(--color-primary);
 }
 
 /* Responsive layout */

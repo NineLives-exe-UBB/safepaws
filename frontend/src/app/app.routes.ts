@@ -42,6 +42,8 @@ export const routes: Routes = [
   },
   {
     path: 'announcements/:id',
+    // a notification can open another announcement from this page
+    data: { reloadOnParamChange: true },
     loadComponent: () =>
       import('./pages/announcement-details/announcement-details').then(
         (module) => module.AnnouncementDetails,
@@ -60,6 +62,15 @@ export const routes: Routes = [
     canActivate: [loggedInGuard],
     loadComponent: () => import('./pages/messages/messages').then((module) => module.Messages),
     title: 'Messages | SafePaws',
+  },
+  {
+    path: 'notifications/settings',
+    canActivate: [loggedInGuard],
+    loadComponent: () =>
+      import('./pages/notification-settings/notification-settings').then(
+        (module) => module.NotificationSettings,
+      ),
+    title: 'Notification settings | SafePaws',
   },
   {
     path: 'map',

@@ -5,6 +5,7 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
+import { NotificationService } from '../../services/notification.service';
 import { Header } from './header';
 
 @Component({ template: '' })
@@ -71,6 +72,10 @@ describe('Header', () => {
         {
           provide: MessageService,
           useValue: messageServiceMock,
+        },
+        {
+          provide: NotificationService,
+          useValue: { getUnreadCount: () => of({ count: 2 }) },
         },
       ],
     }).compileComponents();
@@ -214,6 +219,25 @@ describe('Header', () => {
     fixture.detectChanges();
 
     expect(compiled.querySelector('.unread-count')?.textContent?.trim()).toBe('1');
+  });
+
+  it('should show the bell next to Messages when logged in', async () => {
+    await logIn();
+
+    const bell = compiled.querySelector('app-notification-bell');
+
+    expect(bell?.previousElementSibling?.getAttribute('href')).toBe('/messages');
+    expect(bell?.querySelector('.bell-count')?.textContent?.trim()).toBe('2');
+  });
+
+  it('should hide the bell when logged out', async () => {
+    expect(compiled.querySelector('app-notification-bell')).toBeNull();
+
+    await logIn();
+    loggedIn.set(false);
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('app-notification-bell')).toBeNull();
   });
 
   it('should log out and go to the announcements', async () => {
