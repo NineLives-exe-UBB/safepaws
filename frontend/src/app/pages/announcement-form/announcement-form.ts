@@ -16,6 +16,8 @@ import { MapView } from '../../components/map/map';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
+import { withFullStop } from '../../shared/messages';
+import { toDateTimeInputValue } from '../../shared/date-format';
 
 /** Long enough to read the success message before the details page opens. */
 const REDIRECT_DELAY_MS = 1500;
@@ -51,7 +53,7 @@ export class AnnouncementForm implements OnInit, OnDestroy {
   protected readonly selectedLocation = signal<Coordinates | null>(null);
 
   /** The latest date the picker offers: now, in the user's local time. */
-  protected readonly maxEventDate = this.toDateTimeInputValue(new Date());
+  protected readonly maxEventDate = toDateTimeInputValue(new Date());
 
   private redirectTimeout?: ReturnType<typeof setTimeout>;
   protected createdAnnouncementId?: number;
@@ -146,7 +148,7 @@ export class AnnouncementForm implements OnInit, OnDestroy {
           eventDate: announcement.eventDate.slice(0, 16),
           area: announcement.area,
           contactName: announcement.contactName,
-          contactPhone: announcement.contactPhone,
+          contactPhone: announcement.contactPhone ?? '',
         });
 
         if (announcement.latitude !== null && announcement.longitude !== null) {
@@ -405,7 +407,7 @@ export class AnnouncementForm implements OnInit, OnDestroy {
       for (const name of names) {
         const control = this.form.get(name);
         if (control) {
-          control.setErrors({ ...control.errors, server: message });
+          control.setErrors({ ...control.errors, server: withFullStop(message) });
           control.markAsTouched();
           shown = true;
         }
@@ -416,12 +418,6 @@ export class AnnouncementForm implements OnInit, OnDestroy {
 
   protected serverError(name: string): string | null {
     return this.form.get(name)?.getError('server') ?? null;
-  }
-
-  /** Formats a date the way a datetime-local input expects it: YYYY-MM-DDTHH:mm, local time. */
-  private toDateTimeInputValue(date: Date): string {
-    const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-    return localTime.toISOString().slice(0, 16);
   }
 
   private optionalText(value: string | null | undefined): string | undefined {

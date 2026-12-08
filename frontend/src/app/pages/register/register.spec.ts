@@ -153,7 +153,7 @@ describe('Register', () => {
           new HttpErrorResponse({
             status: 400,
             error: {
-              fieldErrors: [{ field: 'display_name', message: 'Display name is invalid' }],
+              fieldErrors: [{ field: 'displayName', message: 'Display name is invalid' }],
             },
           }),
       ),

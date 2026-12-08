@@ -25,6 +25,7 @@ import {
 } from '../../shared/date-format';
 import { AuthService } from '../../services/auth.service';
 import { SightingService } from '../../services/sighting.service';
+import { withFullStop } from '../../shared/messages';
 
 type PageState = 'loading' | 'loaded' | 'not-found' | 'error';
 
@@ -395,10 +396,4 @@ export class AnnouncementDetails {
 
     return 'Could not save the sighting. Please try again.';
   }
-}
-
-function withFullStop(message: string): string {
-  const trimmed = message.trim();
-
-  return trimmed.endsWith('.') ? trimmed : `${trimmed}.`;
 }

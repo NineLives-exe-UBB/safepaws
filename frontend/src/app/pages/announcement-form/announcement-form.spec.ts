@@ -501,12 +501,12 @@ describe('AnnouncementForm', () => {
       fixture.detectChanges();
 
       expect(component['serverError']('contactPhone')).toBe(
-        'Contact phone must be a valid phone number',
+        'Contact phone must be a valid phone number.',
       );
       expect(component['serverError']('latitude')).toBe(
-        'Latitude and longitude must be provided together',
+        'Latitude and longitude must be provided together.',
       );
-      expect(compiled.textContent).toContain('Contact phone must be a valid phone number');
+      expect(compiled.textContent).toContain('Contact phone must be a valid phone number.');
       expect(component['errorMessage']()).toContain('check the highlighted fields');
     });
 

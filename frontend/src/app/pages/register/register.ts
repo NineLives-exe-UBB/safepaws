@@ -9,7 +9,8 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { AuthService, safeReturnUrl } from '../../services/auth.service';
+import { withFullStop } from '../../shared/messages';
 
 const PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
@@ -104,7 +105,7 @@ export class Register {
           this.submitting.set(false);
 
           const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-          this.router.navigateByUrl(this.safeReturnUrl(returnUrl));
+          this.router.navigateByUrl(safeReturnUrl(returnUrl));
         },
         error: (error: unknown) => {
           this.submitting.set(false);
@@ -119,14 +120,12 @@ export class Register {
 
       if (fieldErrors.length > 0) {
         for (const fieldError of fieldErrors) {
-          const field = fieldError.field === 'display_name' ? 'displayName' : fieldError.field;
-
-          const control = this.form.get(field);
+          const control = this.form.get(fieldError.field);
 
           if (control) {
             control.setErrors({
               ...control.errors,
-              server: `${fieldError.message.replace(/[.!?]*$/, '')}.`,
+              server: withFullStop(fieldError.message),
             });
             control.markAsTouched();
           }
@@ -150,19 +149,5 @@ export class Register {
 
   protected serverError(field: string): string | null {
     return this.form.get(field)?.getError('server') ?? null;
-  }
-
-  private safeReturnUrl(url: string | null): string {
-    if (
-      url &&
-      url.startsWith('/') &&
-      !url.startsWith('//') &&
-      !url.startsWith('/login') &&
-      !url.startsWith('/register')
-    ) {
-      return url;
-    }
-
-    return '/announcements';
   }
 }
