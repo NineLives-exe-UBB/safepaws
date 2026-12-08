@@ -43,12 +43,18 @@ Then open `http://<laptop IP>:4200` on the phone. The backend also needs the lap
 
 ### Pages
 
-| Route                | Page                                                      |
-| -------------------- | --------------------------------------------------------- |
-| `/announcements`     | List of announcements (`/` and unknown addresses go here) |
-| `/announcements/new` | Form for posting a pet                                    |
-| `/announcements/:id` | Details of one announcement                               |
-| `/map`               | Map with a pin for each announcement                      |
+| Route                                   | Page                                                              |
+| --------------------------------------- | ----------------------------------------------------------------- |
+| `/announcements`                        | List of announcements (`/` and unknown addresses go here)         |
+| `/announcements/new`                    | Form for posting a pet (logged in)                                |
+| `/announcements/:id`                    | Details of one announcement                                       |
+| `/announcements/:id/edit`               | The same form, to edit an announcement (logged in, owner only)    |
+| `/map`                                  | Map with a pin for each announcement                              |
+| `/login`, `/register`                   | Log in and create an account (only when logged out)               |
+| `/messages`                             | My conversations (logged in)                                      |
+| `/messages/:announcementId/:withUserId` | One conversation about an announcement, with one user (logged in) |
+
+"Logged in" pages use `loggedInGuard`, which sends a guest to `/login?returnUrl=<the page>`. `/login` and `/register` use `guestGuard`, which sends a logged-in user to `/announcements` (both in `services/auth.guards.ts`).
 
 ### Tests and coverage
 
@@ -72,8 +78,9 @@ The result is in `dist/frontend`.
 `/announcements/:id` shows one announcement. It opens from a card in the list (the whole card is clickable), from "View details" on a map pin, from the QR code on a poster, and after posting the form.
 
 - **Gallery:** the main photo first, shown whole (portrait and landscape photos are not cropped), and the other photos as thumbnails.
-- **Details:** only the fields that are filled in, the contact with a `tel:` link, a small map with the pin, and "Download poster".
-- **Status:** "Mark as resolved" and "Mark as active" call `PATCH /announcements/{id}/status` and show the announcement that the backend returns.
+- **Details:** only the fields that are filled in, the contact with a `tel:` link (when there is a phone), a small map with the pin, and "Download poster".
+- **Owner:** when `ownerId` is the logged-in user, the page shows "Edit" (to `/announcements/:id/edit`) and "Mark as resolved" / "Mark as active", which call `PATCH /announcements/{id}/status` and show the announcement that the backend returns. Everyone else sees "Send message", which opens `/messages/:id/:ownerId` (or `/login` for a guest).
+- **Sightings (lost pets only):** `SightingService` loads `GET /announcements/{id}/sightings`. The map shows the place where the pet was lost and every sighting (`SIGHTING` pins), joined by the `trail` line in the order it was seen. On an active lost pet, a logged-in user clicks the map to open the "I saw it here" form (a `DRAFT` pin, the date and time, an optional note); a guest gets an "I saw it here" link to `/login` with a `returnUrl`. A sighting's popup has "Delete" for its reporter and for the owner.
 - **Not found:** an id that is not a positive whole number, or a 404 from the backend, shows "Announcement not found" with a link back to the list.
 
 ## Map page
@@ -103,6 +110,14 @@ The list page has a filter bar (`<app-filter-bar>`, in `components/filter-bar`) 
 - **Location:** the page asks the browser for the user's location (`LocationService`). If it is refused, the radius and "Closest first" are disabled, with a short message. The location is only sent to the backend when a radius or "Closest first" is chosen, because the backend then also filters by radius (10 km by default) and leaves out announcements without coordinates. "Closest first" without a radius asks for 100 km, the maximum. The distance on a card ("1.2 km away") is only known in those cases.
 - **Backend:** `AnnouncementService.getAll(filters, location)` sends `type`, `species`, `status`, `color`, `breed`, `area`, `lat`, `lng`, `radiusKm` and `sort` (`newest`, `oldest` or `closest`) as query parameters. The backend sorts, the page shows the announcements in the order it returns them.
 
+## Messages
+
+- `MessageService` (`services/message.service.ts`) calls the messages endpoints.
+- **Header:** when logged in, "Messages" shows the number of unread messages, from `GET /messages/unread-count`, asked when the header loads and then every 30 seconds (ADR 015).
+- **`/messages`:** the list of conversations from `GET /conversations`, each linking to `/messages/:announcementId/:withUserId`.
+- **Conversation page:** loads the announcement and `GET /announcements/{id}/messages?with=<user>`, and reloads the messages every 30 seconds. Sending posts the text (max 1000 characters); when the logged-in user is the owner, it also sends `recipientId`, the other user.
+- Notifications have no page and no badge yet; the backend endpoints exist (see `docs/api.md`).
+
 ## Accounts
 
 `AuthService` (`services/auth.service.ts`) knows who is logged in. Inject it where you need the user:
@@ -121,7 +136,7 @@ private readonly auth = inject(AuthService);
 
 - **After a refresh:** the session is kept in `localStorage` (`safepaws.session`), so the user stays logged in. A stored session that has expired is dropped when the app starts.
 - **When the token expires:** after 24 hours, or when the backend answers `401` to a request that had the token, the user is logged out and sent to `/login?returnUrl=<the page they were on>`. A `401` on the login itself (wrong password) does not log anyone out, because no token was sent. A `403` (not your announcement) does not either.
-- **Pages:** a page that needs an account should check `auth.isLoggedIn()`. The `/login` and `/register` pages are not part of the service.
+- **Pages:** a route that needs an account uses `canActivate: [loggedInGuard]` (see Pages above); inside a page, check `auth.isLoggedIn()` or `auth.user()` for what to show. The `/login` and `/register` pages are not part of the service.
 - **In tests:** `fakeToken(expiresAtMs)` in `services/auth.testing.ts` makes a token that looks like the ones of the backend.
 
 ## Project structure
@@ -129,10 +144,10 @@ private readonly auth = inject(AuthService);
 ```
 src/
 ├── app/
-│   ├── pages/        pages (list, form, details, map)
+│   ├── pages/        pages (list, form for posting and editing, details, map, login, register, messages, conversation)
 │   ├── components/   reusable pieces (header, announcement card, map popup, filter bar, map)
-│   ├── services/     calls to the backend, browser location, AnnouncementSearch
-│   ├── models/       data types and labels (Announcement, Photo, filters, MapPin, Coordinates)
+│   ├── services/     calls to the backend (announcements, accounts, messages, sightings), route guards, the token interceptor, browser location, AnnouncementSearch
+│   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, filters, MapPin, Coordinates)
 │   └── shared/       Leaflet icon helper, DATE_FORMAT
 ├── environments/     backend URL
 └── styles.css        global styles and the CSS variables
@@ -159,13 +174,14 @@ imports: [MapView];
 <app-map [pins]="pins" [center]="center" [zoom]="15" (locationSelected)="onMapClick($event)" />
 ```
 
-| Input / output       | What it does                                                                                          |
-| -------------------- | ----------------------------------------------------------------------------------------------------- |
-| `pins`               | List of `{ latitude, longitude, type: 'LOST' \| 'FOUND', label?, id? }`. LOST is red, FOUND is green. |
-| `center`             | `{ latitude, longitude }`. Without it, the map shows all of Romania.                                  |
-| `zoom`               | Zoom level used together with `center` (default 15).                                                  |
-| `fitToPins`          | Without a `center`, zooms so that all the pins fit on the screen.                                     |
-| `popup`              | A `<ng-template let-pin>` shown in a popup when a pin is clicked. `pin.id` finds what it stands for.  |
-| `(locationSelected)` | Emits `{ latitude, longitude }` (6 decimals) where the user clicked.                                  |
+| Input / output       | What it does                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pins`               | List of `{ latitude, longitude, type, label?, id? }`. `type` is `LOST` (red), `FOUND` (green), `SIGHTING` (primary color) or `DRAFT` (grey, a place not saved yet). |
+| `center`             | `{ latitude, longitude }`. Without it, the map shows all of Romania.                                                                                                |
+| `zoom`               | Zoom level used together with `center` (default 15).                                                                                                                |
+| `fitToPins`          | Without a `center`, zooms so that all the pins fit on the screen.                                                                                                   |
+| `trail`              | A list of `{ latitude, longitude }` joined by a dashed line, in order (nothing for fewer than 2).                                                                   |
+| `popup`              | A `<ng-template let-pin>` shown in a popup when a pin is clicked. `pin.id` finds what it stands for.                                                                |
+| `(locationSelected)` | Emits `{ latitude, longitude }` (6 decimals) where the user clicked.                                                                                                |
 
 The map does not add a pin by itself when it is clicked. The page decides: for the form, put the clicked location in `pins` and in the latitude and longitude fields. The pin colors are the `--color-lost` and `--color-found` variables in `src/styles.css`. The map is 450px high by default (380px and 320px on smaller screens), set another `height` on `app-map` to change it.
