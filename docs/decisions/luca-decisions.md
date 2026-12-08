@@ -1,6 +1,6 @@
 # Luca's decisions and messages
 
-Decisions and team messages for the frontend cards "Announcements list", "Leaflet map component", "Filter bar" and "Map page".
+Decisions and team messages for the frontend cards "Announcements list", "Leaflet map component", "Filter bar", "Map page", "Stay logged in in the app" and "Sightings on the map".
 
 ## Decisions
 
@@ -34,7 +34,7 @@ Decisions and team messages for the frontend cards "Announcements list", "Leafle
 - **Same results as the list:** the map page and the list page share one class, `AnnouncementSearch`, which reads the filters from the URL, asks for the location and loads the announcements. They also use the same filter bar. So `/map?species=CAT` and `/announcements?species=CAT` show the same announcements.
 - **Where the map starts:** centered on the user when the browser location is allowed. If it is refused (or still being asked), the map zooms so that all the pins fit on the screen. Changing the filters moves the map only in the second case, so it does not jump while the user explores around their own location.
 - **Pins:** one for each announcement that has coordinates, red for LOST and green for FOUND. Announcements without coordinates are counted in a note above the map, "1 announcement has no location and is not on the map."
-- **Popup:** main photo, pet name (or the species when there is no name), area, date and a "View details" button to `/announcements/:id`. That route is an assumption until the details page exists, and until then the link goes back to the list.
+- **Popup:** main photo, pet name (or the species when there is no name), area, date and a "View details" button to `/announcements/:id`. That route is an assumption until the details page exists, and until then the link goes back to the list.  *(The details page is on `main` since DEMO 1, so the link works.)*
 - **Loaded on demand:** the map page is a lazy route, so Leaflet is not part of the first download of the app (the initial bundle was over the 500 kB budget with it).
 
 ### AuthService (`frontend/src/app/services/auth.service.ts`)

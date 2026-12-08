@@ -1,6 +1,6 @@
 # Vanessza's decisions and messages
 
-Decisions and team messages for the cards "Announcement details page", "CSS variables", "UI polish and poster redesign", and for the fixes to the existing frontend and backend code before DEMO 1.
+Decisions and team messages for the cards "Announcement details page", "CSS variables", "UI polish and poster redesign", and for the fixes to the existing frontend and backend code before DEMO 1. The sections at the end have the contracts for DEMO 2 (user accounts, then messages, sightings and notifications) and the cleanup before DEMO 2.
 
 ## Decisions
 
@@ -24,11 +24,11 @@ Decisions and team messages for the cards "Announcement details page", "CSS vari
   - text: `--color-text`, `--color-text-muted`, `--color-text-subtle`
   - surfaces: `--color-background`, `--color-surface`, `--color-surface-muted`, `--color-border`
   - messages: `--color-error`, `--color-error-light`, `--color-error-light-hover`, `--color-success`, `--color-success-light`
-  - shadows: `--shadow-card`, `--shadow-card-hover`
+  - shadows: `--shadow-card`, `--shadow-card-hover`, `--shadow-pin`, `--shadow-focus`
   - corners: `--radius-control` (6px, buttons and fields), `--radius-card` (8px, cards and boxes)
 - **`--color-error` is separate from `--color-lost`:** they have the same red today, but an error message is not a LOST announcement, so changing one must not change the other.
 - **Near-identical greys and shadows were merged:** four border greys became `--color-border`, and the card shadows became `--shadow-card`.
-- **Kept as plain values on purpose:** the white parts of the map pin (they are part of the icon), the focus ring of the form fields and the active header link (each used once).
+- **Kept as plain values on purpose:** the white parts of the map pin (they are part of the icon), the focus ring of the form fields and the active header link (each used once). *(Since 8 Dec these are variables too: `--color-on-primary-hover`, `--shadow-pin` and `--shadow-focus`, so no color is written in a component.)*
 - **Style budget:** the `anyComponentStyle` warning is 6 kB instead of 4 kB, because `var(--color-primary)` is longer than `#2f5d62`. The error limit is still 8 kB.
 
 ### UI polish
@@ -38,7 +38,7 @@ Decisions and team messages for the cards "Announcement details page", "CSS vari
 - **Wording:** "lost pet" for LOST, "found animal" for FOUND, and "animal" when a text is about both. The area field is called "Area" everywhere, including its error messages. Every message ends with a full stop.
 - **Buttons:** all buttons and fields have the same corners (`--radius-control`) and bold text (600). Labels such as LOST, FOUND and Resolved keep 4px corners, so they look different from buttons.
 - **Resolved cards:** a grey "Resolved" badge in the top right corner, a grey photo and a muted background, like the details page.
-- **Phone screens (below 600px):** the header links become 3 equal tabs on one row, the page margins are smaller, and the filter bar has 2 columns. The filter fields have `min-width: 0`, so a long option cannot push the page wider than the screen.
+- **Phone screens (below 600px):** the header links become 3 equal tabs on one row, the page margins are smaller, and the filter bar has 2 columns. The filter fields have `min-width: 0`, so a long option cannot push the page wider than the screen.  *(Since 8 Dec the header has two rows on a phone instead; see the cleanup section at the end.)*
 
 ### Poster redesign (`PosterService`, on top of Alexandru's card)
 
@@ -159,12 +159,13 @@ All requests and responses use JSON. Errors use the usual `ErrorResponse` format
 - `200 OK`:
   ```json
   {
-    "token": "<JWT>",,
+    "token": "<JWT>",
     "expiresAt": "2026-11-16T14:30:00",
     "user": { "id": 1, "email": "ana@safepaws.dev", "displayName": "Ana Pop" }
   }
   ```
 - `401 Unauthorized` → "Invalid email or password" (the same message for an unknown email and for a wrong password, so nobody can find out which emails have an account)
+- The email is trimmed and capital letters do not matter, like when registering. A missing or blank field, a missing body and a password over 72 bytes give the same `401`, so login never answers `400`.
 
 **`GET /auth/me`** (logged in) – Alexandru
 
@@ -235,7 +236,6 @@ The existing announcements are shared between these three accounts.
 
 > `JWT_SECRET` has to be in `.env.example` together with Alexandru’s PR, otherwise nobody’s backend starts after pulling. The request file is needed by Jessica for testing the editing.
 
-
 ---
 
 ## Messages, sightings and notifications (until 02.12)
@@ -260,7 +260,8 @@ A conversation is every message about one announcement between the same two peop
   ```
 - `400` with `fieldErrors`:
   - `body`: "Message is required", "Message must be at most 1000 characters"
-  - `recipientId`: "Recipient is required" (the owner did not give one), "Recipient has not written about this announcement"
+  - `recipientId`: "Recipient is required" (the owner did not give one), "Recipient has not written about this announcement" (also when the owner names themselves), "Invalid value '2.5'" (not a whole number)
+- `403` → "You can only write in your own conversations" (someone who is not the owner gives a `recipientId` other than the owner)
 - `404` → "Announcement not found with id: {id}"
 
 **`GET /announcements/{id}/messages?with={userId}`** (logged in)
@@ -268,6 +269,7 @@ A conversation is every message about one announcement between the same two peop
 - The messages between me and `userId` about this announcement, oldest first. Someone who is not the owner can leave out `with`: it means the owner.
 - Opening the conversation marks the messages I received in it as read.
 - `200 OK` → a list of messages, same shape as above
+- `400` → `with`: "Conversation partner is required" (the owner left out `with`)
 - `403` → "You can only read your own conversations" (when the owner is not part of the pair)
 - `404` → "Announcement not found with id: {id}"
 
@@ -323,6 +325,7 @@ A conversation is every message about one announcement between the same two peop
   - `latitude`, `longitude`: "Latitude is required", "Latitude must be between -90 and 90", and the same for longitude
   - `seenAt`: "Seen at is required", "Seen at cannot be in the future", "Seen at cannot be before the pet was lost"
   - `note`: "Note must be at most 500 characters" (optional)
+- Anyone logged in may add one, the owner too. The note is trimmed, and an empty note is saved as `null`.
 - `400` → "Sightings can only be added to active lost pet announcements" (a FOUND or a resolved announcement)
 - `404` → "Announcement not found with id: {id}"
 
@@ -344,7 +347,7 @@ A user chooses an area (a point and a radius). When a new announcement is posted
 **`PUT /notifications/area`** (logged in)
 
 - The body is the same as the answer above. `200 OK` → the saved area.
-- `400` with `fieldErrors`: "Latitude is required", "Latitude must be between -90 and 90" (the same for longitude), `radiusKm`: "Radius is required", "Radius must be between 1 and 20 km"
+- `400` with `fieldErrors`: "Latitude is required", "Latitude must be between -90 and 90" (the same for longitude), `radiusKm`: "Radius is required", "Radius must be between 1 and 20 km", "Radius must be a whole number of km" (for example `2.5`, which is never cut to `2`)
 
 **`DELETE /notifications/area`** (logged in)
 
@@ -388,3 +391,41 @@ A user chooses an area (a point and a radius). When a new announcement is posted
 **Matei**
 
 > V9: the `notifications` table, the notification area on `users` (a point and a radius in km) and the optional `contact_phone`. You choose the column names; the API above stays the same.
+
+---
+
+## Cleanup before DEMO 2
+
+### Backend
+
+- **Sightings use the contract's messages:** `Sightings can only be added to active lost pet announcements` (as the message, not a field error), `Seen at ...` for the time, `You can only delete your own sightings or sightings on your announcements` and `Sighting not found with id: {id}`.
+- **No number is cut:** a number with decimals for a whole-number field is a `400` (`spring.jackson.deserialization.accept-float-as-int=false`), so `"recipientId": 2.5` is no longer read as `2`. The notification radius is read as a decimal and checked with `@WholeNumber`, so `2.5` gives `Radius must be a whole number of km`.
+- **`JWT_SECRET` needs at least 32 characters** (256 bits for HS256). A shorter or blank one stops the backend at startup with `JWT_SECRET must be at least 32 characters`.
+- **Every time in the API has whole seconds** (`ApiTime`), including the error `timestamp`.
+- **Optional texts:** an empty or blank `petName`, `breed`, `color`, `distinctiveMarks` or `contactPhone` is saved as `null`; `area` and `contactName` lose their spaces at the ends.
+- **`CurrentUserService`** replaces `AnnouncementOwnershipService`: it gives the logged-in user and checks the owner.
+- **Formatting:** all Java files are formatted with IntelliJ (max one blank line). The migrations were not reformatted, because that would change their Flyway checksums.
+
+### Frontend
+
+- **What users write is never changed:** the conversation page no longer adds a full stop, so `Thank you!` stays `Thank you!` and 1000 characters are accepted. The full stop rule is for the app's own messages; the backend's messages get one through `withFullStop` (`shared/messages.ts`), also on the announcement form.
+- **Conversation page:** opens at the newest message, follows a new one, and does not move while the user reads older ones. Dates use `DATE_FORMAT`, and a pet without a name shows its species.
+- **"Send a message"** always links to the conversation; a guest goes through `loggedInGuard` to the login and comes back to the conversation.
+- **Unread count:** the header asks again right after a conversation is opened (`MessageService.conversationOpened$`), because the backend marks it as read then.
+- **Header:** two rows below 960px; below 600px without the display name and with "Post" instead of "Post announcement".
+- **Coverage includes every file of `src/app`**, so a page without tests shows up with 0%. `npm run format` and `npm run format:check` run Prettier on `src`.
+- **One copy of every helper:** `safeReturnUrl` (`auth.service.ts`), `toDateTimeInputValue` (`shared/date-format.ts`), `withFullStop` (`shared/messages.ts`).
+
+### Messages
+
+**Everyone**
+
+> The cleanup before DEMO 2 is on main. Three things after pulling:
+>
+> 1. `JWT_SECRET` in your `.env` needs at least 32 characters, otherwise the backend does not start (`JWT_SECRET must be at least 32 characters`). Make a new one with `openssl rand -base64 48`.
+> 2. Every Java file was reformatted and every frontend file went through Prettier. If you have an open branch, merge `main` into it (`git merge origin/main`) before you continue, and expect conflicts that are only spaces.
+> 3. In the frontend, run `npm ci`, and before a PR `npm run format:check` (or `npm run format` to fix it).
+
+**Luca**
+
+> The sighting errors of the backend changed to the contract's texts (`Seen at cannot be in the future`, `Sightings can only be added to active lost pet announcements`...). The details page already shows whatever the backend sends, with a full stop, so nothing to change; the tests use the new texts.

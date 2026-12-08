@@ -78,7 +78,7 @@ The 22 demo announcements are shared between the three accounts (V6 sets `owner_
 All design records, specifications, and project management files are organized in the [`docs/`](./docs) directory:
 
 - [Team Workflow & Guidelines](./docs/workflow.md) — Git branching, PR rules, commit conventions, and clean code standards.
-- [Architecture Decisions (ADRs)](./docs/decisions.md) — Tech stack choices, testing thresholds, photo storage, search, maps, user accounts with JWT, posters, styling, and configuration.
+- [Architecture Decisions (ADRs)](./docs/decisions.md) — Tech stack choices, testing thresholds, photo storage, search, maps, user accounts with JWT, posters, styling, configuration, and how messages and notifications reach the user.
 - [System Architecture](./docs/architecture.md) — High-level architecture, data flows, module organization, and the CI pipeline.
 - [Database Design](./docs/database.md) — Tables, relationships, indexes, and Flyway migrations.
 - [API Specification](./docs/api.md) — REST endpoints, request/response models, and standard error formats.
