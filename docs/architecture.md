@@ -33,7 +33,7 @@ flowchart TD
     end
 
     subgraph DataTier["Persistence Tier (Docker Container)"]
-        PG[("PostgreSQL 17 Database\n(announcement & photo tables)")]
+        PG[("PostgreSQL 17 Database\n(announcement, photo, users, message, sighting & notification tables)")]
     end
 
     UI -->|"HTTP / REST (JSON & Multipart)"| Controller
@@ -143,6 +143,7 @@ sequenceDiagram
 
 *Key Characteristics:*
 - The page shows the announcement returned by the backend, so the "Resolved" badge only appears once the change is saved. The button is disabled while the request is running.
+- The button is shown only to the owner. The request carries the owner's token (`authInterceptor`), and the service checks the owner again (`CurrentUserService.requireOwner`, `403` for anyone else; see section 7).
 - An id that is not a positive whole number shows "Announcement not found" without calling the backend.
 
 ---
@@ -185,27 +186,28 @@ safepaws/
 ├── backend/                              # Spring Boot 4.1 (Java 21)
 │   ├── src/main/java/
 │   │   ├── com/ninelives/safepaws/
-│   │   │   ├── controller/               # REST endpoints (AnnouncementController, PhotoController)
-│   │   │   ├── service/                  # Business logic (AnnouncementService, PhotoService, PosterService, QrCodeService, AuthService, JwtService)
+│   │   │   ├── controller/               # REST endpoints (Announcement, Photo, Auth, Message, Sighting and Notification controllers)
+│   │   │   ├── service/                  # Business logic (AnnouncementService, PhotoService, PosterService, QrCodeService, AuthService, JwtService, CurrentUserService, MessageService, SightingService, NotificationService, GeoDistance)
 │   │   │   ├── repository/               # Spring Data JPA repositories, AnnouncementSpecifications (filters), PhotoMetadata
-│   │   │   ├── model/                    # JPA entities (Announcement, Photo) and enums
+│   │   │   ├── model/                    # JPA entities (Announcement, Photo, User, Message, Sighting, Notification) and enums
 │   │   │   ├── dto/                      # Request/response records, AnnouncementFilter, ErrorResponse
 │   │   │   ├── exception/                # GlobalExceptionHandler and custom exceptions
-│   │   │   └── config/                   # CorsConfig, SecurityConfig, JwtAuthenticationFilter, PasswordConfig
+│   │   │   ├── validation/               # Custom validation (@MaxUtf8Bytes for passwords, @WholeNumber for the notification radius)
+│   │   │   └── config/                   # CorsConfig, SecurityConfig, JwtAuthenticationFilter, PasswordConfig, OpenApiConfig
 │   │   └── db/migration/                 # Java Flyway migrations (V4__Seed_demo_photos)
 │   ├── src/main/resources/
 │   │   ├── application.properties        # Application configuration & .env import
-│   │   ├── db/migration/                 # SQL Flyway migrations (V1, V2, V3, V5)
+│   │   ├── db/migration/                 # SQL Flyway migrations (V1 to V3, V5 to V9)
 │   │   ├── db/demo-photos/               # Demo images loaded by V4 (sources in SOURCES.md)
 │   │   └── fonts/                        # DejaVu Sans and DejaVu Sans Bold, used by the PDF poster (Romanian diacritics)
 │   └── src/test/                         # Tests mirroring src/main (JUnit 5, Mockito, Testcontainers)
 ├── frontend/                             # Angular 22 SPA
 │   └── src/
 │       ├── app/
-│       │   ├── pages/                    # announcement-list, announcement-form, announcement-details, map-page
+│       │   ├── pages/                    # announcement-list, announcement-form (post and edit), announcement-details, map-page, login, register, messages, conversation
 │       │   ├── components/               # header, announcement-card, announcement-popup, filter-bar, map
-│       │   ├── services/                 # AnnouncementService (HTTP), LocationService (browser location), AnnouncementSearch
-│       │   ├── models/                   # Types: Announcement, Photo, filters and labels, MapPin, Coordinates
+│       │   ├── services/                 # AnnouncementService, AuthService, MessageService, SightingService (HTTP), auth guards and interceptor, LocationService (browser location), AnnouncementSearch
+│       │   ├── models/                   # Types: Announcement, Photo, User, Message, Sighting, filters and labels, MapPin, Coordinates
 │       │   └── shared/                   # Leaflet icon helper, DATE_FORMAT (one date format for the app)
 │       ├── environments/                 # Backend API base URL (same host the page was opened from, port 8080)
 │       └── styles.css                    # Global styles and the CSS variables (colors, shadows, corners)
@@ -233,7 +235,7 @@ safepaws/
 
 ### Interactive API Documentation
 - Powered by `springdoc-openapi-starter-webmvc-ui` (v3.1.1).
-- Interactive Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Interactive Swagger UI: `http://localhost:8080/swagger-ui.html` (public). `OpenApiConfig` adds an **Authorize** button: paste the token from `POST /auth/login` to call the endpoints that need one.
 - OpenAPI Specification: `http://localhost:8080/v3/api-docs`
 
 ### CI/CD Automation (GitHub Actions)
@@ -250,13 +252,14 @@ User accounts with JWT login (ADR 014 in `decisions.md`; endpoints and errors in
 
 ### How it works today
 - **Accounts:** `POST /auth/register` creates a user in the `users` table (`V6`). The email is trimmed and saved in lowercase; the password is stored only as a BCrypt hash (`PasswordConfig`). Three demo accounts are seeded by `V6` (see the root `README.md`).
-- **Login:** `POST /auth/login` checks the password and returns a JWT from `JwtService`: HS256, signed with `JWT_SECRET` (`.env`), with the user id as subject, valid for 24 hours. The server keeps no session (`SessionCreationPolicy.STATELESS`), so restarting the backend does not log anyone out, and a token cannot be revoked before it expires.
+- **Login:** `POST /auth/login` checks the password and returns a JWT from `JwtService`: HS256, signed with `JWT_SECRET` (`.env`, at least 32 characters, otherwise the backend does not start), with the user id as subject, valid for 24 hours. The server keeps no session (`SessionCreationPolicy.STATELESS`), so restarting the backend does not log anyone out, and a token cannot be revoked before it expires.
 - **Requests:** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>`. A valid token makes the user id the authenticated principal; an invalid or expired token is ignored, so public endpoints still work.
-- **Rules (`SecurityConfig`):** public are `POST /auth/register` and `/auth/login`, and `GET` on announcements, photos and posters (also Swagger UI and `/v3/api-docs`). `GET /auth/me`, `POST /announcements`, `PUT /announcements/{id}`, `PATCH /announcements/{id}/status` and `POST /announcements/{id}/photos` need a valid token, otherwise `401 Authentication is required`. CSRF is disabled (no cookies are used) and CORS uses `CorsConfig`.
-- **Frontend:** `AuthService` keeps the token, its expiry and the user in the browser's local storage, and logs the user out when the token expires. `authInterceptor` adds the `Authorization` header to every backend request; when the backend answers `401` to a request that had a token, the user is sent to `/login` with the page they were on as `returnUrl`. The header shows **Post announcement**, the display name and **Log out** only when logged in. Route guards (`auth.guards.ts`): `loggedInGuard` sends a guest who opens `/announcements/new` to `/login` with that page as `returnUrl`; `guestGuard` sends a logged-in user who opens `/login` or `/register` to `/announcements`.
-- **Owner check:** `AnnouncementOwnershipService.requireOwner()` lets only the owner edit an announcement, change its status or add photos; another user gets `403 Forbidden` (`You can only change your own announcements`). Checks run in the order `401`, `400`, `404`, `403`. `POST /announcements` saves the logged-in user as the owner, and `V8` makes `owner_id` required.
-- **`ownerId`** is in the responses of `GET /announcements/{id}`, `POST`, `PUT` and `PATCH` (not in the list), so the details page shows **Mark as resolved** / **Mark as active** only to the owner.
-- The reporter's contact details (`contact_name`, `contact_phone`) are still stored on the announcement and returned by `GET /announcements/{id}`.
+- **Rules (`SecurityConfig`):** public are `POST /auth/register` and `/auth/login`, and `GET` on announcements, photos, posters and an announcement's sightings (also Swagger UI and `/v3/api-docs`). Everything else needs a valid token, otherwise `401 Authentication is required`: `GET /auth/me`, creating and changing announcements and photos, messages and conversations, adding and deleting sightings, and notifications. CSRF is disabled (no cookies are used) and CORS uses `CorsConfig`.
+- **Frontend:** `AuthService` keeps the token, its expiry and the user in the browser's local storage, and logs the user out when the token expires. `authInterceptor` adds the `Authorization` header to every backend request; when the backend answers `401` to a request that had a token, the user is sent to `/login` with the page they were on as `returnUrl`. The header shows **Messages** (with the unread count), **Post announcement**, the display name and **Log out** only when logged in. Route guards (`auth.guards.ts`): `loggedInGuard` sends a guest who opens `/announcements/new`, `/announcements/:id/edit`, `/messages` or a conversation to `/login` with that page as `returnUrl`; `guestGuard` sends a logged-in user who opens `/login` or `/register` to `/announcements`.
+- **Owner check:** `CurrentUserService.requireOwner()` lets only the owner edit an announcement, change its status or add photos; another user gets `403 Forbidden` (`You can only change your own announcements`). Checks run in the order `401`, `400`, `404`, `403`. `POST /announcements` saves the logged-in user as the owner, and `V8` makes `owner_id` required.
+- **`ownerId`** is in the responses of `GET /announcements/{id}`, `POST`, `PUT` and `PATCH` (not in the list), so the details page shows **Edit** and **Mark as resolved** / **Mark as active** only to the owner, and **Send message** to everyone else. The edit page checks it too, and shows `You can only change your own announcements.` to anyone else.
+- **Messages and sightings:** `MessageService` lets a non-owner write only to the owner, and the owner answer only someone who wrote; only the two people in a conversation can read it. `SightingService` lets the reporter or the announcement owner delete a sighting. Both answer `403` otherwise (the exact errors are in `api.md`, sections 3.5 and 3.7).
+- The reporter's contact details (`contact_name`, `contact_phone`) are still stored on the announcement and returned by `GET /announcements/{id}`. Since `V9` the phone is optional, so the owner can be reached only through messages.
 
-### Planned, not on main yet
-- **Edit page** in the frontend, using `PUT /announcements/{id}`.
+### Not in the frontend yet
+- **Notifications:** the backend endpoints (`/notifications`, ADR 015) work, but the app has no notifications page, no area setting and no notifications badge.

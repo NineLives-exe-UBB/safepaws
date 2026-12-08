@@ -1,19 +1,25 @@
-### SafePaws: accounts, login and announcement changes
+### SafePaws: accounts, announcements, messages, sightings and notifications
 #
 # Ready-made requests for the API in docs/api.md. Start the database and the backend first
 # (see backend/README.md). The accounts are the demo accounts seeded by V6__users_and_owners.sql
 # (listed in the root README); they are local demo data only.
 #
-# Format: IntelliJ IDEA HTTP Client. Run the requests from top to bottom.
-# - IntelliJ: "Log in as Ana" saves the token automatically in {{token}} (the `> {% ... %}` script),
-#   and "Log in as Mihai" saves {{mihaiToken}}.
-# - VS Code REST Client: the automatic token capture only works in IntelliJ. Run the login request,
-#   copy the "token" from the response and add these lines at the top of the file:
+# Format: IntelliJ IDEA HTTP Client. Run the requests from top to bottom: later requests use
+# the values saved by earlier ones (the `> {% ... %}` scripts).
+# - IntelliJ: "Log in as Ana" saves her token in {{token}} and her id in {{anaId}}, and
+#   "Log in as Mihai" saves {{mihaiToken}} and {{mihaiId}}. Other scripts save {{mitziLostAt}},
+#   {{sightingId}}, {{elenaSightingId}} and {{notificationId}}.
+# - VS Code REST Client: the automatic capture only works in IntelliJ. Run the login requests,
+#   copy the values from the responses and add these lines at the top of the file:
 #     @token = <paste Ana's token here>
 #     @mihaiToken = <paste Mihai's token here>
+#     @anaId = 1
+#     @mihaiId = 2
+#   and fill in the other values by hand from the responses before the requests that use them.
 #
-# Tokens are valid for 24 hours. Edit and resolve change the data; to get the demo data back,
+# Tokens are valid for 24 hours. Most requests change the data; to get the demo data back,
 # run `docker compose down -v`, then `docker compose up -d` and start the backend again.
+# Notifications have no page in the app yet: they can only be used through the API.
 
 @baseUrl = http://localhost:8080
 @demoPassword = SafePaws1!
@@ -41,6 +47,7 @@ Content-Type: application/json
 
 > {%
     client.global.set("token", response.body.token);
+    client.global.set("anaId", response.body.user.id);
 %}
 
 ### Who am I? Needs the token; without it (or with an expired one) returns 401.
@@ -97,7 +104,7 @@ Authorization: Bearer {{token}}
   "status": "RESOLVED"
 }
 
-### Log in as Mihai (public), to try changing an announcement he does not own.
+### Log in as Mihai (public). He does not own announcement 1, and writes to Ana about it below.
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -108,6 +115,7 @@ Content-Type: application/json
 
 > {%
     client.global.set("mihaiToken", response.body.token);
+    client.global.set("mihaiId", response.body.user.id);
 %}
 
 ### Mihai tries to edit Ana's announcement 1.
@@ -130,3 +138,245 @@ Authorization: Bearer {{mihaiToken}}
   "contactName": "Ana Pop",
   "contactPhone": "0700000001"
 }
+
+### Without a token, changing an announcement returns 401 Unauthorized "Authentication is required".
+PATCH {{baseUrl}}/announcements/{{announcementId}}/status
+Content-Type: application/json
+
+{
+  "status": "RESOLVED"
+}
+
+### ------------------------------------------------------------------------------------------
+### Messages (all need a token). A conversation is every message about one announcement
+### between its owner and one other person. V9 adds 2 demo conversations about Mitzi:
+### Ana with Mihai and Ana with Elena.
+
+### Mihai writes to Ana about announcement 1. Someone who is not the owner leaves out
+### recipientId: the message always goes to the owner. Returns 201 with the message.
+POST {{baseUrl}}/announcements/{{announcementId}}/messages
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "body": "Hi Ana, I passed by the playground again and left some food there."
+}
+
+### Ana answers Mihai. The owner must give recipientId: someone who has written about this announcement.
+POST {{baseUrl}}/announcements/{{announcementId}}/messages
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "body": "Thank you, Mihai! I will go there tonight.",
+  "recipientId": {{mihaiId}}
+}
+
+### Ana answers without recipientId.
+### Returns 400 Bad Request, field error "recipientId: Recipient is required".
+POST {{baseUrl}}/announcements/{{announcementId}}/messages
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "body": "Who am I writing to?"
+}
+
+### Without a token, sending a message returns 401 Unauthorized "Authentication is required".
+POST {{baseUrl}}/announcements/{{announcementId}}/messages
+Content-Type: application/json
+
+{
+  "body": "Hello!"
+}
+
+### Ana reads her conversation with Mihai, oldest message first. This marks the messages
+### Mihai sent her in it as read (their readAt is set). The owner must give ?with=.
+GET {{baseUrl}}/announcements/{{announcementId}}/messages?with={{mihaiId}}
+Authorization: Bearer {{token}}
+
+### Mihai reads the same conversation. Someone who is not the owner can leave out ?with= (it means the owner).
+GET {{baseUrl}}/announcements/{{announcementId}}/messages
+Authorization: Bearer {{mihaiToken}}
+
+### Mihai tries to read the conversation between Ana and Elena (user 3 on a fresh database).
+### Returns 403 Forbidden "You can only read your own conversations".
+GET {{baseUrl}}/announcements/{{announcementId}}/messages?with=3
+Authorization: Bearer {{mihaiToken}}
+
+### All of Ana's conversations, the one with the newest message first, with the unread count of each.
+GET {{baseUrl}}/conversations
+Authorization: Bearer {{token}}
+
+### How many messages Ana has received and not read yet. The header asks every 30 seconds.
+GET {{baseUrl}}/messages/unread-count
+Authorization: Bearer {{token}}
+
+### ------------------------------------------------------------------------------------------
+### Sightings: "I saw it here" points on the map of a lost pet. Reading them is public;
+### adding and deleting need a token. Only ACTIVE LOST announcements accept new sightings.
+
+### Mark announcement 1 as active again (the "Resolve" request above resolved it), as Ana.
+PATCH {{baseUrl}}/announcements/{{announcementId}}/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "ACTIVE"
+}
+
+> {%
+    client.global.set("mitziLostAt", response.body.eventDate);
+%}
+
+### The sightings of announcement 1 (public), in the order the pet was seen. V9 adds 4 demo
+### sightings: 3 from Mihai and 1 from Elena. The script saves the id of Elena's sighting.
+GET {{baseUrl}}/announcements/{{announcementId}}/sightings
+
+> {%
+    for (var i = 0; i < response.body.length; i++) {
+        if (response.body[i].reporter.displayName === "Elena Moldovan") {
+            client.global.set("elenaSightingId", response.body[i].id);
+        }
+    }
+%}
+
+### Mihai adds a sighting. seenAt cannot be in the future or before the pet was lost; the demo
+### dates depend on when the database was created, so this uses the lost date saved above.
+### Returns 201 with the sighting.
+POST {{baseUrl}}/announcements/{{announcementId}}/sightings
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "latitude": 46.7560,
+  "longitude": 23.5500,
+  "seenAt": "{{mitziLostAt}}",
+  "note": "Sitting on a fence near the school"
+}
+
+> {%
+    client.global.set("sightingId", response.body.id);
+%}
+
+### A sighting from before the pet was lost.
+### Returns 400 Bad Request, field error "seenAt: Seen at cannot be before the pet was lost".
+POST {{baseUrl}}/announcements/{{announcementId}}/sightings
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "latitude": 46.7560,
+  "longitude": 23.5500,
+  "seenAt": "2020-01-01T10:00:00"
+}
+
+### A sighting on a FOUND announcement (3 is a found cat on a fresh database).
+### Returns 400 Bad Request "Sightings can only be added to active lost pet announcements".
+POST {{baseUrl}}/announcements/3/sightings
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "latitude": 46.7560,
+  "longitude": 23.5500,
+  "seenAt": "{{mitziLostAt}}"
+}
+
+### Without a token, adding a sighting returns 401 Unauthorized "Authentication is required".
+POST {{baseUrl}}/announcements/{{announcementId}}/sightings
+Content-Type: application/json
+
+{
+  "latitude": 46.7560,
+  "longitude": 23.5500,
+  "seenAt": "{{mitziLostAt}}"
+}
+
+### Mihai tries to delete Elena's sighting: he is neither its reporter nor the owner of the announcement.
+### Returns 403 Forbidden "You can only delete your own sightings or sightings on your announcements".
+DELETE {{baseUrl}}/sightings/{{elenaSightingId}}
+Authorization: Bearer {{mihaiToken}}
+
+### Mihai deletes his own sighting. Returns 204 No Content.
+### The owner (Ana) could delete any sighting on her announcement.
+DELETE {{baseUrl}}/sightings/{{sightingId}}
+Authorization: Bearer {{mihaiToken}}
+
+### ------------------------------------------------------------------------------------------
+### Notifications (API only, no page in the app yet; all need a token). A user chooses an area
+### (a point and a radius of 1 to 20 whole km); every new announcement with coordinates inside
+### it creates a notification for them. The author is never notified about their own announcement.
+
+### Mihai has no area yet. Returns 404 Not Found "Notification area is not set".
+GET {{baseUrl}}/notifications/area
+Authorization: Bearer {{mihaiToken}}
+
+### A radius that is not a whole number.
+### Returns 400 Bad Request, field error "radiusKm: Radius must be a whole number of km".
+PUT {{baseUrl}}/notifications/area
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "latitude": 46.7550,
+  "longitude": 23.5560,
+  "radiusKm": 2.5
+}
+
+### Mihai sets an area of 5 km around Mănăștur. Returns 200 with the saved area.
+PUT {{baseUrl}}/notifications/area
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "latitude": 46.7550,
+  "longitude": 23.5560,
+  "radiusKm": 5
+}
+
+### Ana posts an announcement inside Mihai's area, so Mihai gets a notification.
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "type": "FOUND",
+  "species": "DOG",
+  "color": "Black",
+  "eventDate": "2026-11-20T08:00:00",
+  "latitude": 46.7580,
+  "longitude": 23.5530,
+  "area": "Mănăștur, Cluj-Napoca",
+  "contactName": "Ana Pop"
+}
+
+### Mihai's notifications (the last 50, newest first). The script saves the id of the newest one.
+GET {{baseUrl}}/notifications
+Authorization: Bearer {{mihaiToken}}
+
+> {%
+    if (response.body.length > 0) {
+        client.global.set("notificationId", response.body[0].id);
+    }
+%}
+
+### How many notifications Mihai has not read yet.
+GET {{baseUrl}}/notifications/unread-count
+Authorization: Bearer {{mihaiToken}}
+
+### Mihai marks one notification as read. Returns 204 No Content.
+### Ana gets 404 "Notification not found with id: ..." for it, because it is not hers.
+PATCH {{baseUrl}}/notifications/{{notificationId}}/read
+Authorization: Bearer {{mihaiToken}}
+
+### Mihai marks all his notifications as read. Returns 204 No Content.
+PATCH {{baseUrl}}/notifications/read-all
+Authorization: Bearer {{mihaiToken}}
+
+### Without a token, the notifications return 401 Unauthorized "Authentication is required".
+GET {{baseUrl}}/notifications
+
+### Mihai removes his area. Returns 204 No Content; the notifications he already has are kept.
+DELETE {{baseUrl}}/notifications/area
+Authorization: Bearer {{mihaiToken}}

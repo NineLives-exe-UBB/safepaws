@@ -4,9 +4,9 @@ This guide has two parts: how to use the app (section 0), and how to set it up a
 
 ## 0. Using SafePaws
 
-Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements** and **Map**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Post announcement**, your display name and **Log out** instead.
+Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements** and **Map**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), **Post announcement**, your display name and **Log out** instead.
 
-Reading is public: the list, the map, an announcement's page and the posters work without an account. Posting an announcement, adding photos and marking it resolved or active need you to be logged in. For a local demo you can use the demo accounts in the root `README.md` (for example `ana@safepaws.dev` / `SafePaws1!`).
+Reading is public: the list, the map, an announcement's page, its sightings and the posters work without an account. Posting, editing and resolving an announcement, sending messages and adding sightings need you to be logged in. For a local demo you can use the demo accounts in the root `README.md` (for example `ana@safepaws.dev` / `SafePaws1!`).
 
 ### Creating an account (`/register`)
 1. Click **Register** in the header (or **Create an account.** on the login page).
@@ -27,8 +27,7 @@ Reading is public: the list, the map, an announcement's page and the posters wor
 
 ### Your announcements
 - An announcement you post is yours.
-- Only you can mark your announcement resolved or active and add photos to it; **Mark as resolved** / **Mark as active** is shown only to the owner.
-- *Planned, not on main yet:* an **Edit** page. Until then, editing is only possible through the API (`PUT /announcements/{id}`), and only by the owner.
+- Only you can edit it, mark it resolved or active and add photos to it. **Edit** and **Mark as resolved** / **Mark as active** are shown only to the owner; everyone else sees **Send message** instead.
 
 ### Browse announcements (`/announcements`)
 - Each card shows the main photo (or `No photo`), a LOST or FOUND label, the species, the pet name when there is one, the area and the date.
@@ -55,18 +54,56 @@ You need to be logged in: the **Post announcement** link only appears in the hea
 1. Choose **Lost pet** or **Found animal**, and the **Species** (required).
 2. Optionally add the pet name, breed, color and distinctive marks.
 3. Enter the **date and time** (not in the future) and the **area**, then click the map to **pinpoint the location** (all required). If you allow your location, the map starts around you.
-4. Enter **your name** and **phone number** (7–15 digits, optionally starting with `+`).
+4. Enter **your name** (required) and, optionally, a **phone number** (7–15 digits, optionally starting with `+`). Without a phone, people can reach you only through messages.
 5. Optionally choose photos (JPG or PNG, max 5 MB each). The first one becomes the main photo; **Remove** takes a photo out.
 6. Click **Submit announcement**. The form is locked while it is being sent. After the success message, the new announcement opens. If the announcement was created but the photos failed, fix or remove the photos and submit again: only the photos are sent again.
 
 ### View an announcement (`/announcements/{id}`)
 - Opened by clicking a card in the list, **View details** on a map pin, or the QR code on a poster.
 - Shows the photos (click a thumbnail to see another one), the details that were filled in, the date it was lost or found, the area and when it was posted.
-- **Contact:** the name and the phone number. On a phone, tap the number to call.
-- **Location:** a small map with the pin, when the announcement has one.
+- **Contact:** the name and the phone number, when there is one. On a phone, tap the number to call.
+- **Send message:** shown to everyone except the owner; see **Sending a message** below.
+- **Location:** a small map with the pin, when the announcement has one. For a lost pet it also shows the sightings (see **Adding a sighting** below).
 - **Download poster:** the printable PDF poster.
-- **Mark as resolved:** when the pet is back home (needs you to be logged in). The announcement gets a **Resolved** badge and a grey photo, and leaves the default list. **Mark as active** reverts it.
+- **Edit:** only for the owner; see **Editing an announcement** below.
+- **Mark as resolved:** only for the owner, when the pet is back home. The announcement gets a **Resolved** badge and a grey photo, and leaves the default list. **Mark as active** reverts it.
 - A link to an announcement that does not exist shows `Announcement not found`, with a link back to the list.
+
+### Editing an announcement (`/announcements/{id}/edit`)
+Only the owner can edit an announcement.
+
+1. Open your announcement and click **Edit**. The page **Edit announcement** opens with the form already filled in.
+2. Change what you need. The fields and their rules are the same as when posting (see **Post an announcement**); the map shows the current location, and clicking it moves the pin.
+3. Optionally choose more photos. They are added to the ones the announcement already has; photos cannot be removed here.
+4. Click **Save changes**. After `Your changes were saved.` the announcement opens again with the new details.
+- The status does not change here: use **Mark as resolved** / **Mark as active** on the announcement's page.
+- Opening the edit page of an announcement that is not yours shows `You can only change your own announcements.`, and the form stays locked. Without an account, the page takes you to the login page first.
+- If the changes were saved but the photos failed, the form says so; fix or remove the photos and click **Save changes** again.
+
+### Sending a message
+Messages let people talk about an announcement without a public phone number. A conversation is always between the owner of the announcement and one other person.
+
+1. On an announcement that is not yours, click **Send message**. If you are not logged in, this takes you to the login page; after logging in, open the announcement again.
+2. The conversation page opens (`Conversation about Mitzi`, or `this pet` when the announcement has no name). Type your message (up to 1000 characters; the counter shows how many you used) and click **Send message**.
+3. Your messages are on one side, the other person's on the other, oldest first. The page checks for new messages every 30 seconds, so an answer can take up to half a minute to appear.
+
+The owner cannot start a conversation: they answer the people who wrote to them, from the **Messages** page.
+
+- **Messages** (`/messages`, in the header): all your conversations, the one with the newest message first. Each one shows the pet name (or `Pet announcement`), the other person, the last message (`You: ` when you sent it), its date and how many new messages it has (`1 new message`). Click a conversation to open it. With no conversations, the page says `No conversations yet.`
+- The number next to **Messages** in the header is how many messages you have not read yet. It is updated every 30 seconds, and opening a conversation marks its messages as read.
+- If sending fails, the page says `Could not send your message. Please try again.` and keeps your text.
+
+### Adding a sighting ("I saw it here")
+For a **lost** pet, anyone can tell the owner where they saw it. The sightings form a trail on the announcement's map.
+
+- On the announcement's page, the **Location** map shows where the pet was lost and every sighting, joined by a line in the order the pet was seen. Click a sighting to see when it was seen, the note and `Added by <name>.` Without sightings, the page says `No one has reported seeing it yet.`
+- Found animals have no sightings, and a resolved lost pet keeps its trail but takes no new sightings.
+
+1. Open an active lost pet announcement. If you are not logged in, click **I saw it here** to log in; you are brought back to the announcement.
+2. Click on the map where you saw the pet (`Click on the map where you saw it.`). A form **I saw it here** opens under the map.
+3. Fill in **When did you see it?** (now by default; it cannot be in the future or before the pet was lost) and, optionally, a **Note** (up to 500 characters).
+4. Click **Add sighting** (or **Cancel**). After `Thank you, the sighting was added.` the new point is on the trail.
+- **Delete** in a sighting's popup removes it. It is shown to the person who added the sighting and to the owner of the announcement.
 
 ### The poster
 A one-page A4 PDF to print and put up in the area: a large LOST or FOUND label, a question as the title ("Have you seen Luna?", "Is this your cat?"), the photo, the details, the contact and a QR code. Scanning the QR code with a phone opens the announcement in SafePaws, so people always see if it is still active. A resolved announcement's poster says that the pet is back home (or back with its family, for a found animal).
@@ -134,9 +171,9 @@ PostgreSQL 17 runs containerized via Docker Compose.
 
 4. **API & Documentation Endpoints:**
    - Base API URL: `http://localhost:8080`
-   - Swagger UI: `http://localhost:8080/swagger-ui.html` (public, no login needed)
+   - Swagger UI: `http://localhost:8080/swagger-ui.html` (public, no login needed). To call the endpoints that need a token, log in with `POST /auth/login`, click **Authorize** and paste the `token`.
    - OpenAPI 3 Spec (JSON): `http://localhost:8080/v3/api-docs`
-   - Ready-made requests with the demo accounts: `backend/auth.http`
+   - Ready-made requests with the demo accounts: `backend/auth.http` (accounts, announcements, messages, sightings and notifications)
 
 ---
 

@@ -17,11 +17,11 @@ cp ../.env.example ../.env
 ```
 Ensure the database variables (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) match your local setup. The backend reads `.env` from `backend/` or from the repository root.
 
-**`JWT_SECRET` (required):** the secret that signs the login tokens (HS256). `.env.example` contains a placeholder, so a fresh `cp .env.example .env` starts. If you created your `.env` before the login was added, add the line yourself, otherwise the backend does not start (the placeholder `${JWT_SECRET}` cannot be resolved, and a blank value fails with `JWT_SECRET must not be blank`):
+**`JWT_SECRET` (required):** the secret that signs the login tokens (HS256). `.env.example` contains a placeholder, so a fresh `cp .env.example .env` starts. If you created your `.env` before the login was added, add the line yourself, otherwise the backend does not start (the placeholder `${JWT_SECRET}` cannot be resolved, and a blank or shorter value fails with `JWT_SECRET must be at least 32 characters`):
 ```bash
 JWT_SECRET=change-me-to-a-random-256-bit-secret-at-least-32-chars
 ```
-For your own machine, replace it with a random value of at least 32 characters, for example the output of `openssl rand -base64 48`. Shorter values still work (they are hashed with SHA-256 first), but use at least 32. Never commit a real secret: it only goes in `.env`. Changing it logs everyone out, because existing tokens no longer verify.
+For your own machine, replace it with a random value of at least 32 characters, for example the output of `openssl rand -base64 48`. A shorter value stops the backend at startup with `JWT_SECRET must be at least 32 characters`. Never commit a real secret: it only goes in `.env`. Changing it logs everyone out, because existing tokens no longer verify.
 
 Two optional variables, both with the default `http://localhost:4200`:
 
@@ -66,8 +66,19 @@ To start again from the demo data (and get recent demo dates before a demo), run
 | `POST` | `/announcements/{id}/photos` | Uploads photos, JPG or PNG, max 5 MB each (token) |
 | `GET` | `/photos/{id}` | One photo |
 | `GET` | `/announcements/{id}/poster` | The printable A4 PDF poster, with a QR code to the announcement |
+| `POST` | `/announcements/{id}/messages` | Sends a message about an announcement (token) |
+| `GET` | `/announcements/{id}/messages?with={userId}` | One conversation, oldest first; marks it as read (token) |
+| `GET` | `/conversations` | All my conversations, newest first (token) |
+| `GET` | `/messages/unread-count` | How many messages I have not read (token) |
+| `POST` | `/announcements/{id}/sightings` | Adds a sighting to an active lost pet (token) |
+| `GET` | `/announcements/{id}/sightings` | The sightings of an announcement, in the order the pet was seen |
+| `DELETE` | `/sightings/{id}` | Deletes a sighting; its reporter or the announcement owner (token) |
+| `GET` / `PUT` / `DELETE` | `/notifications/area` | My notification area: a point and a radius of 1 to 20 km (token) |
+| `GET` | `/notifications` | My last 50 notifications, newest first (token) |
+| `GET` | `/notifications/unread-count` | How many notifications I have not read (token) |
+| `PATCH` | `/notifications/{id}/read`, `/notifications/read-all` | Marks one or all notifications as read (token) |
 
-"(token)" means the request needs `Authorization: Bearer <token>`, from `POST /auth/login`; without it the answer is `401`. Everything else is public. *Planned, not on main yet (owner check, Patrick and Antonia):* only the owner may edit an announcement, change its status or add photos; another user gets `403`.
+"(token)" means the request needs `Authorization: Bearer <token>`, from `POST /auth/login`; without it the answer is `401`. Everything else is public. Only the owner may edit an announcement, change its status or add photos; another user gets `403`. The notifications have no page in the frontend yet, so they are used only through the API.
 
 The requests, responses and error messages are in `docs/api.md`. Ready-made requests with the demo accounts are in [`auth.http`](auth.http) (IntelliJ HTTP Client).
 
@@ -81,16 +92,16 @@ src/main/java/com/ninelives/safepaws/
 ├── model/        JPA entities and enums
 ├── dto/          request and response records
 ├── exception/    error handling (one JSON format for every error)
-├── validation/   custom validation (password length in UTF-8 bytes)
-└── config/       CORS, Spring Security and the JWT filter, BCrypt password encoder
+├── validation/   custom validation (password length in UTF-8 bytes, whole-number radius)
+└── config/       CORS, Spring Security and the JWT filter, BCrypt password encoder, Swagger "Authorize" button
 src/main/resources/
 ├── application.properties
-├── db/migration/     SQL migrations (V1, V2, V3, V5, V6, V7)
+├── db/migration/     SQL migrations (V1, V2, V3, V5 to V9)
 ├── db/demo-photos/   demo images loaded by V4
 └── fonts/            DejaVu Sans and DejaVu Sans Bold, for the Romanian letters on the poster
 ```
 
-The next migration is `V6`. Merged migrations are never edited; a fix goes in a new migration. SQL and Java migrations share version numbers, so check both folders before choosing one.
+The next migration is `V10`. Merged migrations are never edited; a fix goes in a new migration. SQL and Java migrations share version numbers, so check both folders before choosing one.
 
 ## Testing & Code Coverage
 The repository and migration tests run against a real PostgreSQL instance started by Testcontainers, so Docker must be running. To run the test suite and verify the 70% JaCoCo coverage threshold:

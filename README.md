@@ -11,9 +11,13 @@ SafePaws is a collaborative web platform designed to help communities report, tr
 - **Browse announcements:** lost and found pets as cards, with filters (type, species, status, color, breed, area) and distance from you ("Closest first", radius).
 - **Map:** every announcement as a pin, red for lost and green for found.
 - **Post an announcement:** details, photos and the place picked on the map.
-- **Announcement page:** photo gallery, details, the contact with a tap-to-call number, the location on the map, and "Mark as resolved" when the pet is back home.
+- **Announcement page:** photo gallery, details, the contact with a tap-to-call number (the phone is optional), the location on the map, and "Mark as resolved" when the pet is back home.
+- **Edit an announcement:** the owner can change the details and the location and add more photos.
+- **Messages:** write to the owner of an announcement without a public phone number; a Messages page with all your conversations and an unread count in the header, refreshed every 30 seconds.
+- **Sightings:** "I saw it here" on the map of a lost pet; the sightings form a trail in the order the pet was seen.
 - **Printable poster:** a one-page PDF with the photo, the details and a QR code that opens the announcement online.
-- **Accounts:** register and log in; reading is public, while posting an announcement and changing it need an account, and only the owner can change an announcement.
+- **Accounts:** register and log in; reading is public, while posting, editing, messages and sightings need an account, and only the owner can change an announcement.
+- **Notifications (API only):** choose an area and get a notification for every new announcement inside it. The backend endpoints exist; the app has no notifications page yet.
 - **Works on phones:** the pages adapt to small screens, and the app can be opened from a phone on the same Wi-Fi.
 
 ---
@@ -65,7 +69,7 @@ Flyway seeds three demo accounts (`V6__users_and_owners.sql`). They exist only i
 | `mihai@safepaws.dev` | Mihai Rus | `SafePaws1!` |
 | `elena@safepaws.dev` | Elena Moldovan | `SafePaws1!` |
 
-The 22 demo announcements are shared between the three accounts (V6 sets `owner_id`); announcement 1 (Mitzi) belongs to Ana. Log in at `http://localhost:4200/login`, or use the ready-made requests in [`backend/auth.http`](backend/auth.http) (register, log in, me, create, edit and resolve an announcement). A `docker compose down -v` recreates the accounts and removes any account registered by hand.
+The 22 demo announcements are shared between the three accounts (V6 sets `owner_id`); announcement 1 (Mitzi) belongs to Ana. Mitzi also has 4 demo sightings and 2 demo conversations, Ana with Mihai and Ana with Elena (`V9`). Log in at `http://localhost:4200/login`, or use the ready-made requests in [`backend/auth.http`](backend/auth.http) (accounts, announcements, messages, sightings and notifications, including the error cases). A `docker compose down -v` recreates the accounts and removes any account registered by hand.
 
 ---
 

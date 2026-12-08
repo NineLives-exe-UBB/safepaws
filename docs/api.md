@@ -2,7 +2,7 @@
 
 ## 1. Overview & Assignments
 
-SafePaws exposes a RESTful web API for lost and found pets, photo attachments, and printable PDF posters.
+SafePaws exposes a RESTful web API for lost and found pets, photo attachments, printable PDF posters, user accounts, messages, sightings and notifications.
 
 ### Endpoint Overview & Team Assignments
 
@@ -17,22 +17,22 @@ SafePaws exposes a RESTful web API for lost and found pets, photo attachments, a
 | `POST` | `/announcements` | Creates a new announcement | Token | Antonia | Announcement form |
 | `GET` | `/announcements` | Returns announcements matching optional filters (summary projection, active and newest event first by default) | Public | Antonia | List page, map page |
 | `GET` | `/announcements/{id}` | Returns one announcement with full details and photo metadata | Public | Antonia | Details page |
-| `PUT` | `/announcements/{id}` | Edits an announcement (replaces every form field) | Token; owner only | Antonia | Edit page |
+| `PUT` | `/announcements/{id}` | Edits an announcement (replaces every form field) | Token; owner only | Antonia | Edit page (`/announcements/{id}/edit`) |
 | `PATCH` | `/announcements/{id}/status` | Marks an announcement as resolved or active again | Token; owner only | Patrick | `Mark as resolved` / `Mark as active` on the details page |
-| `POST` | `/announcements/{id}/photos` | Uploads photos to an announcement (multipart) | Token; owner only | Patrick | Announcement form |
+| `POST` | `/announcements/{id}/photos` | Uploads photos to an announcement (multipart) | Token; owner only | Patrick | Announcement form and edit page |
 | `GET` | `/photos/{id}` | Returns raw image stream (JPG/PNG) | Public | Patrick | Announcement cards, map popups, details page |
 | `GET` | `/announcements/{id}/poster` | Downloads announcement poster as PDF | Public | Alexandru | `Download poster` on each card and on the details page |
-| `POST` | `/announcements/{id}/messages` | Sends a message about an announcement | Token | Antonia | Conversation page, `Send a message` on the details page |
+| `POST` | `/announcements/{id}/messages` | Sends a message about an announcement | Token | Antonia | Conversation page, `Send message` on the details page |
 | `GET` | `/announcements/{id}/messages` | Returns one conversation, oldest first, and marks it as read | Token; only the two people in it | Antonia | Conversation page |
 | `GET` | `/conversations` | Returns all my conversations, newest first | Token | Antonia | Messages page |
 | `GET` | `/messages/unread-count` | Returns how many messages I have not read | Token | Antonia | Header badge (every 30 seconds) |
-| `GET` | `/notifications/area` | Returns my notification area | Token | Crișan | Notification settings |
-| `PUT` | `/notifications/area` | Saves or updates my notification area | Token | Crișan | Notification settings |
-| `DELETE` | `/notifications/area` | Removes my notification area | Token | Crișan | Notification settings |
-| `GET` | `/notifications` | Returns my notifications (newest first) | Token | Crișan | Notifications page |
-| `GET` | `/notifications/unread-count` | Returns how many notifications I have not read | Token | Crișan | Header badge (every 30 seconds) |
-| `PATCH` | `/notifications/{id}/read` | Marks one notification as read | Token | Crișan | Notifications page |
-| `PATCH` | `/notifications/read-all` | Marks all my notifications as read | Token | Crișan | Notifications page |
+| `GET` | `/notifications/area` | Returns my notification area | Token | Crișan | No UI yet (API only) |
+| `PUT` | `/notifications/area` | Saves or updates my notification area | Token | Crișan | No UI yet (API only) |
+| `DELETE` | `/notifications/area` | Removes my notification area | Token | Crișan | No UI yet (API only) |
+| `GET` | `/notifications` | Returns my notifications (newest first) | Token | Crișan | No UI yet (API only) |
+| `GET` | `/notifications/unread-count` | Returns how many notifications I have not read | Token | Crișan | No UI yet (API only) |
+| `PATCH` | `/notifications/{id}/read` | Marks one notification as read | Token | Crișan | No UI yet (API only) |
+| `PATCH` | `/notifications/read-all` | Marks all my notifications as read | Token | Crișan | No UI yet (API only) |
 
 ### Authentication & Permissions
 
@@ -44,7 +44,7 @@ User accounts follow ADR 014 (`decisions.md`); the agreed DEMO 2 contract is in 
 
 | Endpoint | Without an account | Another user | Owner |
 |---|---|---|---|
-| `GET /announcements`, `GET /announcements/{id}`, photos, posters | ✅ | ✅ | ✅ |
+| `GET /announcements`, `GET /announcements/{id}`, photos, posters, `GET /announcements/{id}/sightings` | ✅ | ✅ | ✅ |
 | `POST /auth/register`, `POST /auth/login` | ✅ | ✅ | ✅ |
 | `GET /auth/me` | 401 | ✅ | ✅ |
 | `POST /announcements` | 401 | ✅ (becomes the owner) | – |
@@ -54,15 +54,15 @@ User accounts follow ADR 014 (`decisions.md`); the agreed DEMO 2 contract is in 
 | `POST /announcements/{id}/messages` | 401 | ✅ (always to the owner) | ✅ (only to someone who wrote) |
 | `GET /announcements/{id}/messages` | 401 | ✅ own conversation; 403 for anyone else's | ✅ |
 | `GET /conversations`, `GET /messages/unread-count` | 401 | ✅ | ✅ |
+| `POST /announcements/{id}/sightings` | 401 | ✅ (active lost pets only) | ✅ (active lost pets only) |
+| `DELETE /sightings/{id}` | 401 | ✅ own sightings; 403 for anyone else's | ✅ any sighting on the announcement |
 | `GET /notifications/area`, `PUT /notifications/area`, `DELETE /notifications/area` | 401 | ✅ | ✅ |
 | `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `PATCH /notifications/read-all` | 401 | ✅ | ✅ |
 
 > **Owner check:**
-> - Only the owner may edit an announcement, change its status or add photos. Another logged-in user gets `403 Forbidden` with `You can only change your own announcements`. The checks run in this order: `401`, then `400` (validation), then `404`, then `403`.
+> - Only the owner may edit an announcement, change its status or add photos (`CurrentUserService.requireOwner`). Another logged-in user gets `403 Forbidden` with `You can only change your own announcements`. The checks run in this order: `401`, then `400` (validation), then `404`, then `403`.
 > - `POST /announcements` saves the logged-in user as the owner. Every announcement has an owner: `V8` makes `owner_id` required.
 > - `GET /announcements/{id}` and the responses of `POST`, `PUT` and `PATCH` include `"ownerId": 1`. The list (`GET /announcements`) does not.
->
-> Until then, any logged-in user can edit any announcement, change its status and add photos to it.
 
 ---
 
@@ -70,9 +70,9 @@ User accounts follow ADR 014 (`decisions.md`); the agreed DEMO 2 contract is in 
 - **Base URL:** `http://localhost:8080` (all endpoints documented below are relative to this root). The frontend calls the backend on the same host it was opened from, so from a phone on the same Wi-Fi it is `http://<laptop IP>:8080`.
 - **CORS:** only the frontend addresses in `CORS_ALLOWED_ORIGINS` (`.env`, comma-separated, default `http://localhost:4200`) may call the API from a browser.
 - **Interactive Documentation:**
-  - Swagger UI: `http://localhost:8080/swagger-ui.html` (public, no login needed)
+  - Swagger UI: `http://localhost:8080/swagger-ui.html` (public, no login needed). For the endpoints that need a token, log in with `POST /auth/login`, click **Authorize** and paste the `token`.
   - OpenAPI 3 Specification (JSON): `http://localhost:8080/v3/api-docs` (public)
-  - Ready-made requests with the demo accounts: `backend/auth.http` (IntelliJ HTTP Client).
+  - Ready-made requests with the demo accounts: `backend/auth.http` (IntelliJ HTTP Client), for every group of endpoints below, with the main error cases.
 - **Field Names:** All JSON identifiers are in English, using `camelCase` (e.g., `contactPhone`, `distinctiveMarks`, `eventDate`).
 - **Date-Time Format:** ISO 8601 string format without zone offset: `YYYY-MM-DDTHH:mm:ss` (e.g., `2026-11-01T14:30:00`).
 - **Fixed Values (Enums):** Fixed domain attributes are strictly uppercase strings:
@@ -133,6 +133,7 @@ Creates a new lost or found announcement.
 ```json
 {
   "id": 15,
+  "ownerId": 1,
   "type": "LOST",
   "species": "CAT",
   "petName": "Misi",
@@ -229,6 +230,7 @@ The response also has `"ownerId"` (the id of the user who posted it), so the fro
 ```json
 {
   "id": 15,
+  "ownerId": 1,
   "type": "LOST",
   "species": "CAT",
   "petName": "Misi",
@@ -280,7 +282,7 @@ The status, the photos, the owner and `createdAt` do not change here: the status
 
 **Auth:** token required (`Authorization: Bearer <token>`).
 
-> Only the owner may edit; another logged-in user gets `403 Forbidden` (`You can only change your own announcements`). The frontend edit page is planned, not on main yet; today editing is only possible through the API (see `backend/auth.http`).
+> Only the owner may edit; another logged-in user gets `403 Forbidden` (`You can only change your own announcements`). The frontend uses it on the edit page (`/announcements/{id}/edit`), which sends the whole form.
 
 ##### Request Body (`application/json`)
 The same body and the same field constraints as `POST /announcements` (see `AnnouncementRequest` above).
@@ -475,11 +477,11 @@ Logs in a user with email and password and returns a JWT valid for 24 hours. Pub
 ```
 
 - `token`: send it as `Authorization: Bearer <token>`.
-- `expiresAt`: when the token expires, in **UTC** (no zone offset in the string), 24 hours after the login.
+- `expiresAt`: when the token expires, 24 hours after the login, in the **server's local time** (no zone offset in the string), truncated to seconds.
 - `user`: the same shape as `GET /auth/me`. The password and its hash are never returned.
 
 ##### Error Responses
-- `401 Unauthorized` (`Invalid email or password`), with `"fieldErrors": null`. The same answer for an unknown email, a wrong password, a missing or blank field, a missing body, and a password longer than 72 bytes, so the API does not reveal which emails have an account. There is no `400` for this endpoint.
+- `401 Unauthorized` (`Invalid email or password`), with `"fieldErrors": []`. The same answer for an unknown email, a wrong password, a missing or blank field, a missing body, and a password longer than 72 bytes, so the API does not reveal which emails have an account. There is no `400` for this endpoint.
 
 ---
 
@@ -496,7 +498,7 @@ Returns the currently logged-in user. Token required (`Authorization: Bearer <to
 ```
 
 ##### Error Responses
-- `401 Unauthorized` (`Authentication is required`), with `"fieldErrors": null`: the token is missing, invalid or expired, or its user no longer exists.
+- `401 Unauthorized` (`Authentication is required`), with `"fieldErrors": []`: the token is missing, invalid or expired, or its user no longer exists.
 
 
 ---
@@ -542,6 +544,7 @@ Sends a message about the announcement.
 - `400 Bad Request` (`Some fields are invalid`):
   - `body`: `Message is required`, `Message must be at most 1000 characters`
   - `recipientId`: `Recipient is required` (the owner did not give one), `Recipient has not written about this announcement` (also when the owner names themselves)
+- `401 Unauthorized`: `Authentication is required` (no token, or an invalid or expired one)
 - `403 Forbidden`: `You can only write in your own conversations` (someone who is not the owner names a `recipientId` other than the owner)
 - `404 Not Found`: `Announcement not found with id: {id}`
 
@@ -559,6 +562,7 @@ A list of messages, each in the same shape as the `POST` response above.
 
 ##### Error Responses
 - `400 Bad Request`: `with: Conversation partner is required` (the owner left out `with`); `with: Invalid value 'abc'` (not a number)
+- `401 Unauthorized`: `Authentication is required`
 - `403 Forbidden`: `You can only read your own conversations` (neither I nor `with` is the owner, so it is someone else's conversation)
 - `404 Not Found`: `Announcement not found with id: {id}`
 
@@ -607,7 +611,9 @@ How many messages I have received and not opened, in all conversations. The head
 
 ### 3.6 Notifications
 
-Notifications follow ADR 015 (`decisions.md`): a user sets an area (a point and a radius), and whenever a new announcement is posted inside that area, the user gets an in-app notification. The author never gets one for their own announcement, and an announcement without coordinates creates no notifications. The frontend checks for new notifications every 30 seconds. Every endpoint needs a token.
+Notifications follow ADR 015 (`decisions.md`): a user sets an area (a point and a radius), and whenever a new announcement is posted inside that area, the user gets an in-app notification. The author never gets one for their own announcement, and an announcement without coordinates creates no notifications. Every endpoint needs a token.
+
+> **No UI yet:** the frontend has no notifications page, no area setting and no notifications badge (the header badge counts only messages). These endpoints can only be used through the API: Swagger UI or `backend/auth.http`.
 
 Times are `YYYY-MM-DDTHH:mm:ss`, without fractions of a second.
 
@@ -651,13 +657,13 @@ Saves or replaces the user's notification area. Token required.
 The saved notification area (same shape as `GET /notifications/area`).
 
 ##### Error Responses
-- `400 Bad Request` (`Some fields are invalid`): `latitude`: "Latitude is required", "Latitude must be between -90 and 90"; `longitude`: "Longitude is required", "Longitude must be between -180 and 180"; `radiusKm`: "Radius is required", "Radius must be between 1 and 20 km".
+- `400 Bad Request` (`Some fields are invalid`): `latitude`: "Latitude is required", "Latitude must be between -90 and 90"; `longitude`: "Longitude is required", "Longitude must be between -180 and 180"; `radiusKm`: "Radius is required", "Radius must be between 1 and 20 km", "Radius must be a whole number of km" (for example `2.5`).
 - `401 Unauthorized` (`Authentication is required`).
 
 ---
 
 #### `DELETE /notifications/area`
-Removes the current user's notification area. Existing notifications are retained. Token required.
+Removes the current user's notification area. Existing notifications are retained, and no new ones are created until an area is set again. Removing an area that is not set is not an error. Token required.
 
 ##### Response (`204 No Content`)
 
@@ -693,7 +699,7 @@ Returns the user's notifications (up to 50, newest first). Token required.
 ---
 
 #### `GET /notifications/unread-count`
-Returns how many notifications the user has not read. Checked by the header every 30 seconds. Token required.
+Returns how many notifications the user has not read. Token required.
 
 ##### Response (`200 OK`)
 ```json
@@ -731,11 +737,11 @@ Marks all of the user's notifications as read. Token required.
 
 ### 3.7 Sightings
 
-Sightings allow users to report where and when they saw a lost pet.
+Sightings allow users to report where and when they saw a lost pet. On the details page they form a trail from the place where the pet was lost, in the order it was seen. Times are `YYYY-MM-DDTHH:mm:ss`, without fractions of a second.
 
 #### `POST /announcements/{id}/sightings`
 
-Creates a sighting. Authentication is required.
+Creates a sighting. Token required; the logged-in user becomes the `reporter`, and anyone (the owner too) may add one.
 
 Sightings can only be added to ACTIVE, LOST announcements.
 
@@ -756,8 +762,8 @@ Sightings can only be added to ACTIVE, LOST announcements.
 |---|---|---|
 | `latitude` | Yes | Number between -90 and 90 |
 | `longitude` | Yes | Number between -180 and 180 |
-| `seenAt` | Yes | Cannot be in the future or before the pet went missing |
-| `note` | No | Maximum 500 characters |
+| `seenAt` | Yes | Cannot be in the future or before the announcement's `eventDate` (when the pet was lost) |
+| `note` | No | Maximum 500 characters. Spaces at the start and end are removed; empty or only spaces is saved as `null`. |
 
 ##### Response (`201 Created`)
 
@@ -778,9 +784,14 @@ Sightings can only be added to ACTIVE, LOST announcements.
 
 ##### Error Responses
 
-- `400 Bad Request`: Invalid coordinates, date, note length, or announcement type/status.
-- `401 Unauthorized`: Missing or invalid authentication token.
-- `404 Not Found`: Announcement does not exist.
+- `400 Bad Request` (`Some fields are invalid`), with one `fieldErrors` entry per broken rule:
+  - `latitude`: `Latitude is required`, `Latitude must be between -90 and 90`
+  - `longitude`: `Longitude is required`, `Longitude must be between -180 and 180`
+  - `seenAt`: `Seen at is required`, `Seen at cannot be in the future`, `Seen at cannot be before the pet was lost`
+  - `note`: `Note must be at most 500 characters`
+- `400 Bad Request` (`Sightings can only be added to active lost pet announcements`), with empty `fieldErrors`: the announcement is `FOUND` or `RESOLVED`.
+- `401 Unauthorized` (`Authentication is required`): no token, or an invalid or expired one.
+- `404 Not Found` (`Announcement not found with id: {id}`).
 
 ---
 
@@ -788,7 +799,7 @@ Sightings can only be added to ACTIVE, LOST announcements.
 
 Returns all sightings for an announcement.
 
-This endpoint is public. Results are ordered by `seenAt` ascending, then by ID ascending.
+This endpoint is public. Results are ordered by `seenAt` ascending, then by ID ascending. It works for every announcement; a `FOUND` announcement simply has none.
 
 ##### Response (`200 OK`)
 
@@ -796,7 +807,7 @@ An array of sightings using the same response structure as POST. Returns `[]` wh
 
 ##### Error Responses
 
-- `404 Not Found`: Announcement does not exist.
+- `404 Not Found` (`Announcement not found with id: {id}`).
 
 ---
 
@@ -812,9 +823,9 @@ No response body.
 
 ##### Error Responses
 
-- `401 Unauthorized`: Missing or invalid authentication token.
-- `403 Forbidden`: The user is neither the reporter nor the announcement owner.
-- `404 Not Found`: Sighting does not exist.
+- `401 Unauthorized` (`Authentication is required`): no token, or an invalid or expired one.
+- `404 Not Found` (`Sighting not found with id: {id}`).
+- `403 Forbidden` (`You can only delete your own sightings or sightings on your announcements`): the user is neither the reporter nor the announcement owner.
 
 ---
 
@@ -843,7 +854,7 @@ All API errors return a consistent JSON structure defined by `ErrorResponse`:
 | `status` | `number` | HTTP status code (e.g., `400`, `404`, `413`, `500`). |
 | `error` | `string` | Short reason phrase (e.g., `"Bad Request"`, `"Not Found"`, `"Content Too Large"`). |
 | `message` | `string` | Human-readable explanation of what went wrong. |
-| `fieldErrors` | `array` or `null` | Validation errors specifying the invalid `field` and descriptive `message`. Empty array for other errors and for 401 from SecurityConfig, `null` for 401 from wrong credentials (`/auth/login`). |
+| `fieldErrors` | `array` | Validation errors specifying the invalid `field` and descriptive `message`. An empty array for every other error, including every `401`. |
 | `timestamp` | `string` | ISO 8601 timestamp of when the error occurred, truncated to seconds. |
 
 ### Real Error Messages Reference Table
@@ -858,18 +869,23 @@ The table below catalogs the exact HTTP status codes, reason phrases, triggers, 
 | `400 Bad Request` | `Bad Request` | Path or query parameter type mismatch (`MethodArgumentTypeMismatchException`, e.g. `/announcements/abc` or `?species=cat`) | `Some fields are invalid` | `[{"field": "id", "message": "Invalid value 'abc'"}]` (for enums followed by `, allowed values: ...`) |
 | `400 Bad Request` | `Bad Request` | Invalid `GET /announcements` filter combination (`InvalidFilterException`) | `Some fields are invalid` | Array of `{field, message}`, see `GET /announcements` above |
 | `400 Bad Request` | `Bad Request` | A rule only the service can check (`InvalidRequestException`), e.g. a message recipient who never wrote | `Some fields are invalid` | `[{"field": "recipientId", "message": "Recipient has not written about this announcement"}]`, see `3.5 Messages` |
+| `400 Bad Request` | `Bad Request` | A sighting on an announcement that is not LOST and ACTIVE (`SightingService`) | `Sightings can only be added to active lost pet announcements` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | No files provided in upload (`PhotoService`) | `No files provided` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Uploaded file is empty (`PhotoService`) | `File is empty` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Non-JPG/PNG mime type (`PhotoService`) | `Only JPG and PNG images are allowed` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | File name exceeds 255 characters (`PhotoService`) | `File name is too long` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Corrupted image data / invalid magic bytes (`PhotoService`) | `Invalid image file` | `[]` (empty) |
 | `401 Unauthorized` | `Unauthorized` | Missing, invalid or expired token on a token endpoint (Spring Security), or the token's user no longer exists (`/auth/me`) | `Authentication is required` | `[]` (empty) |
-| `401 Unauthorized` | `Unauthorized` | Wrong login (`InvalidCredentialsException`) | `Invalid email or password` | `null` |
-| `403 Forbidden` | `Forbidden` | Changing an announcement you do not own (`AnnouncementOwnershipService`) | `You can only change your own announcements` | `[]` (empty) |
+| `401 Unauthorized` | `Unauthorized` | Wrong login (`InvalidCredentialsException`) | `Invalid email or password` | `[]` (empty) |
+| `403 Forbidden` | `Forbidden` | Changing an announcement you do not own (`CurrentUserService.requireOwner`) | `You can only change your own announcements` | `[]` (empty) |
 | `403 Forbidden` | `Forbidden` | Reading a conversation you are not part of (`MessageService`) | `You can only read your own conversations` | `[]` (empty) |
 | `403 Forbidden` | `Forbidden` | Writing to someone other than the owner when you are not the owner (`MessageService`) | `You can only write in your own conversations` | `[]` (empty) |
+| `403 Forbidden` | `Forbidden` | Deleting a sighting you did not add, on an announcement you do not own (`SightingService`) | `You can only delete your own sightings or sightings on your announcements` | `[]` (empty) |
 | `404 Not Found` | `Not Found` | Announcement ID not found (`AnnouncementNotFoundException`) | `Announcement not found with id: {id}` | `[]` (empty) |
 | `404 Not Found` | `Not Found` | Photo ID not found (`PhotoService`) | `Photo not found with id: {id}` | `[]` (empty) |
+| `404 Not Found` | `Not Found` | Sighting ID not found (`SightingService`) | `Sighting not found with id: {id}` | `[]` (empty) |
+| `404 Not Found` | `Not Found` | No notification area set (`NotificationService`) | `Notification area is not set` | `[]` (empty) |
+| `404 Not Found` | `Not Found` | Notification not found, or it belongs to another user (`NotificationService`) | `Notification not found with id: {id}` | `[]` (empty) |
 | `409 Conflict` | `Conflict` | Email already has an account (`EmailAlreadyRegisteredException`) | `Email is already registered` | `[]` (empty) |
 | `413 Content Too Large` | `Content Too Large` | Uploaded file exceeds 5 MB (`PhotoService`) | `Maximum file size is 5 MB` | `[]` (empty) |
 | `415 Unsupported Media Type` | `Unsupported Media Type` | Incorrect media type (e.g. `text/plain` on `POST`) | Spring Web default detail message | `[]` (empty) |
