@@ -184,7 +184,7 @@ Stores binary image data attached to announcements.
 ## 4. Architectural & Schema Decisions
 
 - **Users and owners (DEMO 2, ADR 014):** every announcement belongs to the user who posted it (`owner_id`). The contact name and phone still stay on the announcement, so they can differ from the owner's display name. The backend sets `owner_id` from the logged-in user when an announcement is posted, and `V8` makes it required, so an announcement without an owner can't be saved.
-- **Optional phone (DEMO 3):** since `V9`, `contact_phone` can be empty, so the owner is reached only through messages. The demo announcements keep their phones, because migrations find them by phone.
+- **Optional phone (DEMO 2):** since `V9`, `contact_phone` can be empty, so the owner is reached only through messages. The demo announcements keep their phones, because migrations find them by phone.
 - **Notification area on the user:** a user has at most one area, so it is 3 columns on `users`, not a separate table. Finding the users whose area contains a new announcement is done in the backend; at this size no spatial index is needed.
 - **Read state as a time:** `notification.read_at` and `message.read_at` are empty until read, so the API's `read` is `read_at IS NOT NULL`.
 - **Optional phone and the CI guard:** the guard flags any line that alters a table and drops something, even `DROP NOT NULL`, which deletes no data. In `V9` the statement is split over two lines.

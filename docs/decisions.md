@@ -36,7 +36,7 @@ This document records the architectural, technological, and procedural decisions
 - **Decision:**
   - Backend: IntelliJ IDEA
   - Frontend: Visual Studio Code
-- **Consequences:** Standardized formatting: `Ctrl+Alt+L` / `Cmd+Option+L` in IntelliJ for the backend, and Prettier (`frontend/.prettierrc`, `'npm run format` and `npm run format:check`) for the frontend. See `workflow.md`.
+- **Consequences:** Standardized formatting: `Ctrl+Alt+L` / `Cmd+Option+L` in IntelliJ for the backend, and Prettier (`frontend/.prettierrc`, `npm run format` and `npm run format:check`) for the frontend. See `workflow.md`.
 
 ---
 

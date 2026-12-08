@@ -56,7 +56,7 @@ We follow a feature-branch workflow derived from `main`:
 ## 5. Project Conventions
 
 ### Database
-- **Migrations are never edited once merged.** A fix goes in a new migration. The next free version is V10 (kept up to date indatabase.md)
+- **Migrations are never edited once merged.** A fix goes in a new migration. The next free version is `V10` (kept up to date in `database.md`).
 - SQL and Java migrations share version numbers, and the CI guard only checks the SQL ones, so check `backend/src/main/java/db/migration/` too before choosing a number.
 
 ### Frontend

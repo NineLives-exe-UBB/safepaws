@@ -163,11 +163,11 @@ private readonly auth = inject(AuthService);
 ```
 src/
 ├── app/
-│   ├── pages/        pages (list, form for posting and editing, details, map, login, register, messages, conversation, notification settings)
-│   ├── components/   reusable pieces (header, notification bell, announcement card, map popup, filter bar, map)
-│   ├── services/     calls to the backend (announcements, accounts, messages, sightings, notifications), route guards, the token interceptor, browser location, AnnouncementSearch
-│   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, Notification, filters, MapPin, Coordinates)
-│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), withFullStop and backendErrorMessage, the route reuse rule
+│   ├── pages/        pages (list, form for posting and editing, details, map, login, register, messages, conversation)
+│   ├── components/   reusable pieces (header, announcement card, map popup, filter bar, map)
+│   ├── services/     calls to the backend (announcements, accounts, messages, sightings), route guards, the token interceptor, browser location, AnnouncementSearch
+│   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, filters, MapPin, Coordinates)
+│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), withFullStop
 ├── environments/     backend URL
 └── styles.css        global styles and the CSS variables
 ```

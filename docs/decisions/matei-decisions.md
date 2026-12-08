@@ -1,6 +1,6 @@
 # Matei's decisions and messages
 
-Decisions and team messages for the database cards "Search support & demo data", "Complete & presentable demo data" and, in the DEMO 2 section at the end, "Users table & announcement owners".
+Decisions and team messages for the database cards "Search support & demo data", "Complete & presentable demo data", and, in the sections at the end, "Users table & announcement owners" (DEMO 2) and "Notifications and optional phone in the database" (DEMO 2).
 
 ## Decisions
 
@@ -78,7 +78,7 @@ Migrations `V6__users_and_owners.sql`, `V7__messages_and_sightings.sql` and `V8_
 - **Demo accounts:** the 3 accounts from the contract, all with `SafePaws1!`, saved as BCrypt hashes (cost 10, a different hash per account). Each one owns LOST and FOUND, active and resolved announcements and one with 2 photos. The table is in `database.md`.
 - **The contact stays on the announcement:** the owner's display name and the announcement's `contact_name` can be different people, as in ADR 014.
 - **`V7` is a first design:** the contract does not describe messages and sightings yet. A conversation is all the messages about one announcement between the same two users, so there is no conversation table. `read_at` is empty until the message is read. A sighting needs coordinates and the time the pet was seen; the note is optional. Messages and sightings need an account, and they are deleted with their announcement. Changes are still easy while this PR is open; after it is merged they need a new migration.
-- **Only I write migrations for now.** The next version is in the DEMO 3 section.
+- **Only I write migrations for now.** The next version is in the DEMO 2 section.
 
 ### Messages
 
@@ -118,7 +118,7 @@ Migrations `V6__users_and_owners.sql`, `V7__messages_and_sightings.sql` and `V8_
 
 ---
 
-## DEMO 3: notifications, optional phone, demo messages and sightings
+## DEMO 2: notifications, optional phone, demo messages and sightings
 
 Migration `V9__notifications_and_optional_phone.sql`. The columns, indexes and demo data are in `database.md`.
 
