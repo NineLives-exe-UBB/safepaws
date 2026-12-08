@@ -1,4 +1,3 @@
-
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import {
@@ -10,7 +9,8 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { AuthService, safeReturnUrl } from '../../services/auth.service';
+import { withFullStop } from '../../shared/messages';
 
 const PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
@@ -46,20 +46,14 @@ export class Register {
     {
       email: ['', [Validators.required, Validators.email]],
       displayName: ['', [Validators.required, Validators.maxLength(50)]],
-      password: [
-        '',
-        [Validators.required, Validators.pattern(PASSWORD_PATTERN)],
-      ],
+      password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
       confirmPassword: ['', Validators.required],
     },
     { validators: passwordsMatchValidator },
   );
 
   protected get passwordsMismatch(): boolean {
-    return (
-      this.form.hasError('passwordsMismatch') &&
-      this.form.controls.confirmPassword.touched
-    );
+    return this.form.hasError('passwordsMismatch') && this.form.controls.confirmPassword.touched;
   }
 
   protected get passwordRules(): {
@@ -100,41 +94,38 @@ export class Register {
 
     const values = this.form.getRawValue();
 
-    this.authService.register({
-      email: values.email.trim(),
-      displayName: values.displayName.trim(),
-      password: values.password,
-    }).subscribe({
-      next: () => {
-        this.submitting.set(false);
+    this.authService
+      .register({
+        email: values.email.trim(),
+        displayName: values.displayName.trim(),
+        password: values.password,
+      })
+      .subscribe({
+        next: () => {
+          this.submitting.set(false);
 
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        this.router.navigateByUrl(this.safeReturnUrl(returnUrl));
-      },
-      error: (error: unknown) => {
-        this.submitting.set(false);
-        this.showBackendErrors(error);
-      },
-    });
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          this.router.navigateByUrl(safeReturnUrl(returnUrl));
+        },
+        error: (error: unknown) => {
+          this.submitting.set(false);
+          this.showBackendErrors(error);
+        },
+      });
   }
 
   private showBackendErrors(error: unknown): void {
     if (error instanceof HttpErrorResponse) {
-      const fieldErrors: { field: string; message: string }[] =
-        error.error?.fieldErrors ?? [];
+      const fieldErrors: { field: string; message: string }[] = error.error?.fieldErrors ?? [];
 
       if (fieldErrors.length > 0) {
         for (const fieldError of fieldErrors) {
-          const field = fieldError.field === 'display_name'
-            ? 'displayName'
-            : fieldError.field;
-
-          const control = this.form.get(field);
+          const control = this.form.get(fieldError.field);
 
           if (control) {
             control.setErrors({
               ...control.errors,
-              server: `${fieldError.message.replace(/[.!?]*$/, '')}.`,
+              server: withFullStop(fieldError.message),
             });
             control.markAsTouched();
           }
@@ -153,26 +144,10 @@ export class Register {
       }
     }
 
-    this.errorMessage.set(
-      'Could not create your account. Please try again.',
-    );
+    this.errorMessage.set('Could not create your account. Please try again.');
   }
 
   protected serverError(field: string): string | null {
     return this.form.get(field)?.getError('server') ?? null;
-  }
-
-  private safeReturnUrl(url: string | null): string {
-    if (
-      url &&
-      url.startsWith('/') &&
-      !url.startsWith('//') &&
-      !url.startsWith('/login') &&
-      !url.startsWith('/register')
-    ) {
-      return url;
-    }
-
-    return '/announcements';
   }
 }

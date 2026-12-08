@@ -8,6 +8,21 @@ import { LoginRequest, LoginResponse, RegisterRequest, Session, User } from '../
 export const LOGIN_ROUTE = '/login';
 export const SESSION_STORAGE_KEY = 'safepaws.session';
 
+/** Where to go after logging in: a page of this app, but never the login or the register page. */
+export function safeReturnUrl(url: string | null): string {
+  if (
+    url &&
+    url.startsWith('/') &&
+    !url.startsWith('//') &&
+    !url.startsWith(LOGIN_ROUTE) &&
+    !url.startsWith('/register')
+  ) {
+    return url;
+  }
+
+  return '/announcements';
+}
+
 /** setTimeout cannot wait longer than this; the token is valid for 24 hours, far below it. */
 const MAX_TIMER_MS = 2_147_483_647;
 

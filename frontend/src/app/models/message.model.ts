@@ -1,3 +1,4 @@
+import { AnnouncementType, Species } from './announcement.model';
 
 export interface MessageRequest {
   body: string;
@@ -27,8 +28,8 @@ export interface ConversationLastMessage {
 export interface Conversation {
   announcementId: number;
   petName: string | null;
-  species: 'CAT' | 'DOG' | 'OTHER';
-  type: 'LOST' | 'FOUND';
+  species: Species;
+  type: AnnouncementType;
   otherUser: ConversationUser;
   lastMessage: ConversationLastMessage;
   unreadCount: number;

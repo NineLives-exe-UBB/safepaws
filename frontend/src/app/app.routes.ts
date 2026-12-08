@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 import { AnnouncementList } from './pages/announcement-list/announcement-list';
 import { guestGuard, loggedInGuard } from './services/auth.guards';
@@ -9,15 +8,13 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./pages/login/login').then((module) => module.Login),
+    loadComponent: () => import('./pages/login/login').then((module) => module.Login),
     title: 'Log in | SafePaws',
   },
   {
     path: 'register',
     canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./pages/register/register').then((module) => module.Register),
+    loadComponent: () => import('./pages/register/register').then((module) => module.Register),
     title: 'Create account | SafePaws',
   },
   {
@@ -55,22 +52,18 @@ export const routes: Routes = [
     path: 'messages/:announcementId/:withUserId',
     canActivate: [loggedInGuard],
     loadComponent: () =>
-      import('./pages/conversation/conversation').then(
-        (module) => module.ConversationPage,
-      ),
+      import('./pages/conversation/conversation').then((module) => module.ConversationPage),
     title: 'Conversation | SafePaws',
   },
   {
     path: 'messages',
     canActivate: [loggedInGuard],
-    loadComponent: () =>
-      import('./pages/messages/messages').then((module) => module.Messages),
+    loadComponent: () => import('./pages/messages/messages').then((module) => module.Messages),
     title: 'Messages | SafePaws',
   },
   {
     path: 'map',
-    loadComponent: () =>
-      import('./pages/map-page/map-page').then((module) => module.MapPage),
+    loadComponent: () => import('./pages/map-page/map-page').then((module) => module.MapPage),
     title: 'Map | SafePaws',
   },
   { path: '**', redirectTo: 'announcements' },

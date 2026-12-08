@@ -84,7 +84,13 @@
               "functions": 70,
               "lines": 70
             },
-            "coverageReporters": ["text", "html", "lcov"]
+            "coverageReporters": ["text", "html", "lcov"],
+            "coverageInclude": ["src/app/**/*.ts"],
+            "coverageExclude": [
+              "src/app/**/*.spec.ts",
+              "src/app/services/auth.testing.ts",
+              "src/app/app.config.ts"
+            ]
           }
         }
       }

@@ -156,7 +156,11 @@ describe('authInterceptor with the real AuthService', () => {
 
     const req = httpController.expectOne(`${authUrl}/login`);
     expect(req.request.headers.has('Authorization')).toBe(false);
-    req.flush({});
+    req.flush({
+      token: fakeToken(Date.now() + 24 * 60 * 60 * 1000),
+      expiresAt: '2026-11-16T14:30:00',
+      user: { id: 1, email: 'ana@safepaws.dev', displayName: 'Ana Pop' },
+    });
   });
 
   it('should log out when the backend refuses the token', () => {

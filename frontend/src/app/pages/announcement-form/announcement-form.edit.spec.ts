@@ -46,12 +46,18 @@ describe('AnnouncementForm (edit)', () => {
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: { user: currentUser } },
-        { provide: LocationService, useValue: { getCurrentLocation: vi.fn().mockResolvedValue(null) } },
+        {
+          provide: LocationService,
+          useValue: { getCurrentLocation: vi.fn().mockResolvedValue(null) },
+        },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: '9' }) } },
         },
-        { provide: AnnouncementService, useValue: { getById, update, create, uploadPhotos: vi.fn() } },
+        {
+          provide: AnnouncementService,
+          useValue: { getById, update, create, uploadPhotos: vi.fn() },
+        },
       ],
     });
     fixture = TestBed.createComponent(AnnouncementForm);
@@ -139,7 +145,9 @@ describe('AnnouncementForm (edit)', () => {
   });
 
   it('does not mark a new photo as main when the announcement already has photos', async () => {
-    getById = vi.fn(() => of({ ...announcement, photos: [{ id: 1, url: '/photos/1', isMain: true }] }));
+    getById = vi.fn(() =>
+      of({ ...announcement, photos: [{ id: 1, url: '/photos/1', isMain: true }] }),
+    );
     URL.createObjectURL = vi.fn(() => 'blob:preview');
 
     await render();

@@ -1,8 +1,7 @@
-
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
@@ -32,11 +31,25 @@ describe('Header', () => {
     },
   };
 
+  const conversationOpened = new Subject<void>();
+
   const messageServiceMock = {
-    getUnreadCount: () => of({ count: 0 }),
+    getUnreadCount: vi.fn((): Observable<{ count: number }> => of({ count: 0 })),
+    conversationOpened$: conversationOpened.asObservable(),
   };
 
+  async function logIn(): Promise<void> {
+    loggedIn.set(true);
+    currentUser.set({ id: 1, email: 'test@example.com', displayName: 'Test User' });
+    fixture.detectChanges();
+    // the unread count is asked for by a timer, which starts right after the login
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  }
+
   beforeEach(async () => {
+    messageServiceMock.getUnreadCount.mockReset();
+    messageServiceMock.getUnreadCount.mockReturnValue(of({ count: 0 }));
     loggedIn.set(false);
     currentUser.set(null);
 
@@ -79,12 +92,7 @@ describe('Header', () => {
       link.getAttribute('href'),
     );
 
-    expect(hrefs).toEqual([
-      '/announcements',
-      '/map',
-      '/login',
-      '/register',
-    ]);
+    expect(hrefs).toEqual(['/announcements', '/map', '/login', '/register']);
   });
 
   it('should show the Messages link when logged in', () => {
@@ -117,9 +125,7 @@ describe('Header', () => {
 
     fixture.detectChanges();
 
-    expect(compiled.querySelector('.user-name')?.textContent).toContain(
-      'Test User',
-    );
+    expect(compiled.querySelector('.user-name')?.textContent).toContain('Test User');
   });
 
   it('should not show the unread counter when the count is zero', () => {
@@ -150,9 +156,7 @@ describe('Header', () => {
   });
 
   it('should keep the list link highlighted when filters are in the URL', async () => {
-    expect(await activeLinks('/announcements?species=CAT&color=grey')).toEqual([
-      '/announcements',
-    ]);
+    expect(await activeLinks('/announcements?species=CAT&color=grey')).toEqual(['/announcements']);
   });
 
   it('should highlight only the form link on the form page', async () => {
@@ -165,9 +169,7 @@ describe('Header', () => {
 
     fixture.detectChanges();
 
-    expect(await activeLinks('/announcements/new')).toEqual([
-      '/announcements/new',
-    ]);
+    expect(await activeLinks('/announcements/new')).toEqual(['/announcements/new']);
   });
 
   it('should highlight only the map link on the map page', async () => {
@@ -185,5 +187,45 @@ describe('Header', () => {
     fixture.detectChanges();
 
     expect(await activeLinks('/messages')).toEqual(['/messages']);
+  });
+
+  it('should show how many messages are unread', async () => {
+    messageServiceMock.getUnreadCount.mockReturnValue(of({ count: 3 }));
+
+    await logIn();
+
+    expect(compiled.querySelector('.unread-count')?.textContent?.trim()).toBe('3');
+  });
+
+  it('should hide the unread counter when it cannot be loaded', async () => {
+    messageServiceMock.getUnreadCount.mockReturnValue(throwError(() => new Error('offline')));
+
+    await logIn();
+
+    expect(compiled.querySelector('.unread-count')).toBeNull();
+  });
+
+  it('should update the unread counter right after a conversation is opened', async () => {
+    messageServiceMock.getUnreadCount.mockReturnValue(of({ count: 3 }));
+    await logIn();
+
+    messageServiceMock.getUnreadCount.mockReturnValue(of({ count: 1 }));
+    conversationOpened.next();
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('.unread-count')?.textContent?.trim()).toBe('1');
+  });
+
+  it('should log out and go to the announcements', async () => {
+    await logIn();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate');
+
+    compiled.querySelector<HTMLButtonElement>('.logout-button')!.click();
+    fixture.detectChanges();
+
+    expect(loggedIn()).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['/announcements']);
+    expect(compiled.querySelector('.logout-button')).toBeNull();
   });
 });

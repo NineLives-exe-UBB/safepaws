@@ -45,7 +45,6 @@ describe('AnnouncementDetails', () => {
     displayName: 'Test Owner',
   });
 
-
   let getSightings: Mock<(id: number) => Observable<Sighting[]>>;
   let createSighting: Mock<(id: number, request: SightingRequest) => Observable<Sighting>>;
   let deleteSighting: Mock<(id: number) => Observable<void>>;
@@ -109,9 +108,9 @@ describe('AnnouncementDetails', () => {
 
   beforeEach(() => {
     currentUser.set({
-    id: 5,
-    email: 'owner@example.com',
-    displayName: 'Test Owner',
+      id: 5,
+      email: 'owner@example.com',
+      displayName: 'Test Owner',
     });
     getSightings = vi.fn((_id: number) => of([]));
     createSighting = vi.fn((_id: number, request: SightingRequest) =>
@@ -194,15 +193,13 @@ describe('AnnouncementDetails', () => {
     });
 
     it('should hide the phone number when it is not provided', async () => {
-  getById.mockReturnValue(
-    of({ ...announcement, contactPhone: null }),
-  );
+      getById.mockReturnValue(of({ ...announcement, contactPhone: null }));
 
-  await render();
+      await render();
 
-  expect(text('.contact p')).toBe('Ana Pop');
-  expect(element.querySelector('.phone')).toBeNull();
-});
+      expect(text('.contact p')).toBe('Ana Pop');
+      expect(element.querySelector('.phone')).toBeNull();
+    });
 
     it('should put the name of the pet in the browser tab', async () => {
       await render();
@@ -242,47 +239,43 @@ describe('AnnouncementDetails', () => {
       expect(phone?.textContent?.trim()).toBe('0712345678');
     });
 
+    it('should show a Send a message link for another logged-in user', async () => {
+      currentUser.set({
+        id: 8,
+        email: 'other@example.com',
+        displayName: 'Other User',
+      });
 
-it('should show a Send message link for another logged-in user', async () => {
-  currentUser.set({
-    id: 8,
-    email: 'other@example.com',
-    displayName: 'Other User',
-  });
+      await render();
 
-  await render();
+      const messageLink = element.querySelector<HTMLAnchorElement>(
+        '.actions a.button.message-link',
+      );
 
-  const messageLink = element.querySelector<HTMLAnchorElement>(
-    '.actions a.button.message-link',
-  );
+      expect(messageLink?.textContent?.trim()).toBe('Send a message');
+      expect(messageLink?.getAttribute('href')).toBe('/messages/9/5');
+    });
 
-  expect(messageLink?.textContent?.trim()).toBe('Send message');
-  expect(messageLink?.getAttribute('href')).toBe('/messages/9/5');
-});
+    it('should link logged-out visitors to the conversation, so the login brings them back to it', async () => {
+      currentUser.set(null);
 
-it('should send logged-out visitors to login', async () => {
-  currentUser.set(null);
+      await render();
 
-  await render();
+      const messageLink = element.querySelector<HTMLAnchorElement>(
+        '.actions a.button.message-link',
+      );
 
-  const messageLink = element.querySelector<HTMLAnchorElement>(
-    '.actions a.button.message-link',
-  );
+      expect(messageLink?.textContent?.trim()).toBe('Send a message');
+      expect(messageLink?.getAttribute('href')).toBe('/messages/9/5');
+    });
 
-  expect(messageLink?.textContent?.trim()).toBe('Send message');
-  expect(messageLink?.getAttribute('href')).toBe('/login');
-});
+    it('should not show Send a message to the announcement owner', async () => {
+      await render();
 
-it('should not show Send message to the announcement owner', async () => {
-  await render();
+      const messageLink = element.querySelector('.actions a.button.message-link');
 
-  const messageLink = element.querySelector(
-    '.actions a.button.message-link',
-  );
-
-  expect(messageLink).toBeNull();
-});
-
+      expect(messageLink).toBeNull();
+    });
 
     it('should link to the poster of the announcement', async () => {
       await render();
@@ -335,7 +328,6 @@ it('should not show Send message to the announcement owner', async () => {
   describe('status', () => {
     const statusButton = () => element.querySelector<HTMLButtonElement>('.button.secondary')!;
 
-
     it('should show the status button to the owner', async () => {
       await render();
 
@@ -356,15 +348,14 @@ it('should not show Send message to the announcement owner', async () => {
       expect(updateStatus).not.toHaveBeenCalled();
     });
 
-  it('should hide the status button when logged out', async () => {
-    currentUser.set(null);
+    it('should hide the status button when logged out', async () => {
+      currentUser.set(null);
 
-    await render();
+      await render();
 
-    expect(element.querySelector('.button.secondary')).toBeNull();
-    expect(updateStatus).not.toHaveBeenCalled();
-  });
-
+      expect(element.querySelector('.button.secondary')).toBeNull();
+      expect(updateStatus).not.toHaveBeenCalled();
+    });
 
     it('should mark an active announcement as resolved', async () => {
       await render();
@@ -414,7 +405,6 @@ it('should not show Send message to the announcement owner', async () => {
       expect(statusButton().disabled).toBe(false);
     });
 
-
     it('should hide the status button when the announcement has no owner', async () => {
       getById.mockReturnValue(of({ ...announcement, ownerId: null }));
 
@@ -422,8 +412,7 @@ it('should not show Send message to the announcement owner', async () => {
 
       expect(statusButton()).toBeNull();
       expect(updateStatus).not.toHaveBeenCalled();
-});
-
+    });
   });
 
   describe('location', () => {
@@ -528,7 +517,9 @@ it('should not show Send message to the announcement owner', async () => {
         const bounds = leafletMap().getBounds();
 
         expect(bounds.contains([46.7712, 23.6236])).toBe(true);
-        trail.forEach((point) => expect(bounds.contains([point.latitude, point.longitude])).toBe(true));
+        trail.forEach((point) =>
+          expect(bounds.contains([point.latitude, point.longitude])).toBe(true),
+        );
       });
 
       it('should draw no line when there are no sightings', async () => {
@@ -576,9 +567,9 @@ it('should not show Send message to the announcement owner', async () => {
         markers()[1].openPopup();
         await fixture.whenStable();
 
-        expect(popup()?.querySelector('.sighting-when')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-          '01 Nov 2026 at 09:30',
-        );
+        expect(
+          popup()?.querySelector('.sighting-when')?.textContent?.replace(/\s+/g, ' ').trim(),
+        ).toBe('01 Nov 2026 at 09:30');
         expect(popup()?.querySelector('.sighting-note')?.textContent).toBe('Under a parked car');
         expect(popup()?.querySelector('.sighting-author')?.textContent).toBe('Added by Mihai Rus.');
       });
@@ -946,7 +937,11 @@ it('should not show Send message to the announcement owner', async () => {
       });
 
       it('should hide the thank you message when the user deletes something', async () => {
-        getSightings.mockReturnValue(of([sighting(1, '2026-11-01T09:30:00', { reporter: { id: 5, displayName: 'Test Owner' } })]));
+        getSightings.mockReturnValue(
+          of([
+            sighting(1, '2026-11-01T09:30:00', { reporter: { id: 5, displayName: 'Test Owner' } }),
+          ]),
+        );
         await render();
         await click(46.78, 23.63);
         await submit();

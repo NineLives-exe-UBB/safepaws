@@ -52,18 +52,20 @@ describe('Register', () => {
   }
 
   async function submit(): Promise<void> {
-    element.querySelector('form')!.dispatchEvent(
-      new Event('submit', { bubbles: true, cancelable: true }),
-    );
+    element
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await fixture.whenStable();
   }
 
   beforeEach(() => {
-    register = vi.fn(() => of({
-      id: 5,
-      email: 'owner@example.com',
-      displayName: 'Test Owner',
-    }));
+    register = vi.fn(() =>
+      of({
+        id: 5,
+        email: 'owner@example.com',
+        displayName: 'Test Owner',
+      }),
+    );
   });
 
   it('should require all fields', async () => {
@@ -94,9 +96,7 @@ describe('Register', () => {
     fill('#confirmPassword', 'password');
     await submit();
 
-    expect(element.textContent).toContain(
-      'Your password does not meet all the requirements.',
-    );
+    expect(element.textContent).toContain('Your password does not meet all the requirements.');
     expect(register).not.toHaveBeenCalled();
   });
 
@@ -116,9 +116,7 @@ describe('Register', () => {
     fill('#displayName', 'A'.repeat(51));
     await submit();
 
-    expect(element.textContent).toContain(
-      'Display name cannot exceed 50 characters.',
-    );
+    expect(element.textContent).toContain('Display name cannot exceed 50 characters.');
     expect(register).not.toHaveBeenCalled();
   });
 
@@ -138,30 +136,27 @@ describe('Register', () => {
   });
 
   it('should show duplicate-email errors under the email field', async () => {
-    register.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 409 })),
-    );
+    register.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
 
     await render();
     fillValidForm();
     await submit();
 
-    expect(element.textContent).toContain(
-      'This email address is already registered.',
-    );
+    expect(element.textContent).toContain('This email address is already registered.');
     expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('should display backend validation errors under the correct field', async () => {
     register.mockReturnValue(
-      throwError(() => new HttpErrorResponse({
-        status: 400,
-        error: {
-          fieldErrors: [
-            { field: 'display_name', message: 'Display name is invalid' },
-          ],
-        },
-      })),
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              fieldErrors: [{ field: 'displayName', message: 'Display name is invalid' }],
+            },
+          }),
+      ),
     );
 
     await render();
@@ -173,17 +168,13 @@ describe('Register', () => {
   });
 
   it('should show a general error when registration fails', async () => {
-    register.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 500 })),
-    );
+    register.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
 
     await render();
     fillValidForm();
     await submit();
 
-    expect(element.textContent).toContain(
-      'Could not create your account. Please try again.',
-    );
+    expect(element.textContent).toContain('Could not create your account. Please try again.');
     expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 
@@ -240,7 +231,8 @@ describe('Register', () => {
       fill('#password', password);
       await fixture.whenStable();
       return Array.from(element.querySelectorAll('.password-rules small')).map(
-        (rule) => `${rule.classList.contains('rule-valid') ? 'ok' : 'no'} ${rule.textContent?.trim()}`,
+        (rule) =>
+          `${rule.classList.contains('rule-valid') ? 'ok' : 'no'} ${rule.textContent?.trim()}`,
       );
     };
 

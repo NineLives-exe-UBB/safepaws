@@ -45,18 +45,20 @@ describe('Login', () => {
   }
 
   async function submit(): Promise<void> {
-    element.querySelector('form')!.dispatchEvent(
-      new Event('submit', { bubbles: true, cancelable: true }),
-    );
+    element
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await fixture.whenStable();
   }
 
   beforeEach(() => {
-    login = vi.fn(() => of({
-      id: 5,
-      email: 'owner@example.com',
-      displayName: 'Test Owner',
-    }));
+    login = vi.fn(() =>
+      of({
+        id: 5,
+        email: 'owner@example.com',
+        displayName: 'Test Owner',
+      }),
+    );
   });
 
   it('should require email and password', async () => {
@@ -80,9 +82,7 @@ describe('Login', () => {
   });
 
   it('should show an error for incorrect credentials', async () => {
-    login.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 401 })),
-    );
+    login.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
 
     await render();
 
@@ -129,9 +129,7 @@ describe('Login', () => {
   });
 
   it('should show a general error when the backend fails', async () => {
-    login.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 500 })),
-    );
+    login.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
 
     await render();
 
