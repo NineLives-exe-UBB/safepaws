@@ -1,5 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { DATE_FORMAT } from '../../shared/date-format';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, of, switchMap, timer } from 'rxjs';
@@ -8,6 +18,8 @@ import { MessageResponse } from '../../models/message.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
+
+import { Announcement, SPECIES_LABELS } from '../../models/announcement.model';
 
 @Component({
   selector: 'app-conversation',
@@ -28,10 +40,16 @@ export class ConversationPage {
 
   protected readonly currentUserId = computed(() => this.auth.user()?.id ?? null);
 
-  protected readonly announcement = signal<{
-    petName: string | null;
-    ownerId: number | null;
-  } | null>(null);
+  protected readonly announcement = signal<Announcement | null>(null);
+
+  /** The name of the pet, or its species when it has no name, like on the details page. */
+  protected readonly petLabel = computed(() => {
+    const announcement = this.announcement();
+
+    return announcement
+      ? (announcement.petName ?? SPECIES_LABELS[announcement.species])
+      : 'this pet';
+  });
 
   protected readonly messages = signal<MessageResponse[]>([]);
   protected readonly draft = signal('');
@@ -39,6 +57,11 @@ export class ConversationPage {
   protected readonly sending = signal(false);
   protected readonly error = signal('');
   protected readonly sendError = signal('');
+  protected readonly dateFormat = DATE_FORMAT;
+
+  private readonly messageList = viewChild<ElementRef<HTMLElement>>('messageList');
+  /** How many messages the list showed after the last render. */
+  private shownMessageCount = 0;
 
   protected readonly isOwner = computed(() => {
     const ownerId = this.announcement()?.ownerId;
@@ -48,6 +71,19 @@ export class ConversationPage {
   });
 
   constructor() {
+    // Show the newest message, but only when one was added: the refresh every 30 seconds must not
+    // move the list while someone reads the older messages.
+    afterRenderEffect(() => {
+      const count = this.messages().length;
+      const list = this.messageList()?.nativeElement;
+
+      if (list && count > this.shownMessageCount) {
+        list.scrollTop = list.scrollHeight;
+      }
+
+      this.shownMessageCount = count;
+    });
+
     if (
       !Number.isInteger(this.announcementId) ||
       this.announcementId <= 0 ||
@@ -68,10 +104,7 @@ export class ConversationPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (announcement) => {
-          this.announcement.set({
-            petName: announcement.petName,
-            ownerId: announcement.ownerId,
-          });
+          this.announcement.set(announcement);
 
           // An owner must select another participant, not themselves.
           if (this.isOwner() && this.withUserId === announcement.ownerId) {
@@ -135,21 +168,12 @@ export class ConversationPage {
       return;
     }
 
-    const finalBody = body.endsWith('.') ? body : `${body}.`;
-
-    if (finalBody.length > 1000) {
-      this.sendError.set(
-        'Your message must be at most 1000 characters, including the final full stop.',
-      );
-      return;
-    }
-
     this.sending.set(true);
     this.sendError.set('');
 
     this.messageService
       .sendMessage(this.announcementId, {
-        body: finalBody,
+        body,
         ...(this.isOwner() ? { recipientId: this.withUserId } : {}),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))

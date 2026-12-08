@@ -122,13 +122,9 @@
             } @else if (announcement.ownerId != null) {
               <a
                 class="button message-link"
-                [routerLink]="
-                  authService.user()
-                    ? ['/messages', announcement.id, announcement.ownerId]
-                    : ['/login']
-                "
+                [routerLink]="['/messages', announcement.id, announcement.ownerId]"
               >
-                Send message
+                Send a message
               </a>
             }
           </div>

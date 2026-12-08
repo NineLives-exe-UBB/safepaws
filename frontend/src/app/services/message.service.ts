@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   Conversation,
@@ -15,6 +15,10 @@ import {
 export class MessageService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
+  private readonly conversationOpened = new Subject<void>();
+
+  /** Emits after a conversation was loaded: the backend has then marked its messages as read. */
+  readonly conversationOpened$ = this.conversationOpened.asObservable();
 
   sendMessage(announcementId: number, request: MessageRequest): Observable<MessageResponse> {
     return this.http.post<MessageResponse>(
@@ -30,10 +34,9 @@ export class MessageService {
       params = params.set('with', withUserId);
     }
 
-    return this.http.get<MessageResponse[]>(
-      `${this.apiUrl}/announcements/${announcementId}/messages`,
-      { params },
-    );
+    return this.http
+      .get<MessageResponse[]>(`${this.apiUrl}/announcements/${announcementId}/messages`, { params })
+      .pipe(tap(() => this.conversationOpened.next()));
   }
 
   getConversations(): Observable<Conversation[]> {

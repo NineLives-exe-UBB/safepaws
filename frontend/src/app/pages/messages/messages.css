@@ -1,6 +1,6 @@
 .messages-page {
-  width: min(900px, calc(100% - 32px));
-  margin: 32px auto;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 .page-heading {
@@ -129,10 +129,6 @@
 }
 
 @media (max-width: 600px) {
-  .messages-page {
-    margin: 20px auto;
-  }
-
   .conversation {
     align-items: flex-start;
     padding: 16px;

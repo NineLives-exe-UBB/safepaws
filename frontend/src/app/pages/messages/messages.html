@@ -1,4 +1,4 @@
-<main class="messages-page">
+<section class="messages-page">
   <div class="page-heading">
     <h1>Messages</h1>
     <p>Your conversations about lost and found pets.</p>
@@ -30,7 +30,7 @@
         >
           <div class="conversation-content">
             <div class="conversation-heading">
-              <h2>{{ conversation.petName || 'Pet announcement' }}</h2>
+              <h2>{{ conversation.petName ?? speciesLabels[conversation.species] }}</h2>
 
               @if (conversation.unreadCount > 0) {
                 <span class="unread-badge">
@@ -53,10 +53,10 @@
           </div>
 
           <time class="message-date">
-            {{ conversation.lastMessage.createdAt | date: 'short' }}
+            {{ conversation.lastMessage.createdAt | date: dateFormat }}
           </time>
         </a>
       }
     </section>
   }
-</main>
+</section>

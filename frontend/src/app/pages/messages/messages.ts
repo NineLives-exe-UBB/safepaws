@@ -5,6 +5,9 @@ import { RouterLink } from '@angular/router';
 import { Conversation } from '../../models/message.model';
 import { MessageService } from '../../services/message.service';
 
+import { DATE_FORMAT } from '../../shared/date-format';
+import { SPECIES_LABELS } from '../../models/announcement.model';
+
 @Component({
   selector: 'app-messages',
   imports: [DatePipe, RouterLink],
@@ -17,6 +20,8 @@ export class Messages {
   protected readonly conversations = signal<Conversation[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+  protected readonly dateFormat = DATE_FORMAT;
+  protected readonly speciesLabels = SPECIES_LABELS;
 
   constructor() {
     this.loadConversations();

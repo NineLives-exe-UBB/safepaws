@@ -1,6 +1,6 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { catchError, of, switchMap, timer } from 'rxjs';
+import { catchError, merge, of, switchMap, timer } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
@@ -33,7 +33,7 @@ export class Header {
         return;
       }
 
-      const subscription = timer(0, 30000)
+      const subscription = merge(timer(0, 30000), this.messageService.conversationOpened$)
         .pipe(
           switchMap(() =>
             this.messageService.getUnreadCount().pipe(catchError(() => of({ count: 0 }))),

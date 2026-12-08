@@ -239,7 +239,7 @@ describe('AnnouncementDetails', () => {
       expect(phone?.textContent?.trim()).toBe('0712345678');
     });
 
-    it('should show a Send message link for another logged-in user', async () => {
+    it('should show a Send a message link for another logged-in user', async () => {
       currentUser.set({
         id: 8,
         email: 'other@example.com',
@@ -252,11 +252,11 @@ describe('AnnouncementDetails', () => {
         '.actions a.button.message-link',
       );
 
-      expect(messageLink?.textContent?.trim()).toBe('Send message');
+      expect(messageLink?.textContent?.trim()).toBe('Send a message');
       expect(messageLink?.getAttribute('href')).toBe('/messages/9/5');
     });
 
-    it('should send logged-out visitors to login', async () => {
+    it('should link logged-out visitors to the conversation, so the login brings them back to it', async () => {
       currentUser.set(null);
 
       await render();
@@ -265,11 +265,11 @@ describe('AnnouncementDetails', () => {
         '.actions a.button.message-link',
       );
 
-      expect(messageLink?.textContent?.trim()).toBe('Send message');
-      expect(messageLink?.getAttribute('href')).toBe('/login');
+      expect(messageLink?.textContent?.trim()).toBe('Send a message');
+      expect(messageLink?.getAttribute('href')).toBe('/messages/9/5');
     });
 
-    it('should not show Send message to the announcement owner', async () => {
+    it('should not show Send a message to the announcement owner', async () => {
       await render();
 
       const messageLink = element.querySelector('.actions a.button.message-link');

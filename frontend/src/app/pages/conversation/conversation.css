@@ -1,6 +1,6 @@
 .conversation-page {
-  width: min(850px, calc(100% - 32px));
-  margin: 32px auto;
+  max-width: 850px;
+  margin: 0 auto;
 }
 
 .back-link {
@@ -156,10 +156,6 @@
 }
 
 @media (max-width: 600px) {
-  .conversation-page {
-    margin: 20px auto;
-  }
-
   .message-list {
     min-height: 250px;
     padding: 14px;

@@ -1,12 +1,9 @@
-<main class="conversation-page">
+<section class="conversation-page">
   <a class="back-link" routerLink="/messages">← Back to messages</a>
 
   <section class="conversation-panel">
     <header class="conversation-header">
-      <h1>
-        Conversation about
-        {{ announcement()?.petName || 'this pet' }}
-      </h1>
+      <h1>Conversation about {{ petLabel() }}</h1>
       <p>Messages are refreshed automatically every 30 seconds.</p>
     </header>
 
@@ -14,7 +11,7 @@
       <p class="error-message">{{ error() }}</p>
     }
 
-    <div class="message-list">
+    <div class="message-list" #messageList>
       @if (loading()) {
         <p class="status-message">Loading messages...</p>
       } @else if (messages().length === 0) {
@@ -24,7 +21,7 @@
           <div class="message-row" [class.mine]="message.senderId === currentUserId()">
             <article class="message-bubble">
               <p>{{ message.body }}</p>
-              <time>{{ message.createdAt | date: 'short' }}</time>
+              <time>{{ message.createdAt | date: dateFormat }}</time>
             </article>
           </div>
         }
@@ -59,4 +56,4 @@
       }
     </form>
   </section>
-</main>
+</section>

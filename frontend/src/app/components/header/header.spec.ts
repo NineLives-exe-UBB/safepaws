@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
@@ -33,6 +33,7 @@ describe('Header', () => {
 
   const messageServiceMock = {
     getUnreadCount: () => of({ count: 0 }),
+    conversationOpened$: EMPTY,
   };
 
   beforeEach(async () => {
