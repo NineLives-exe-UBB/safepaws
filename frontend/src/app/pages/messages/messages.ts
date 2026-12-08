@@ -1,12 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { SPECIES_LABELS } from '../../models/announcement.model';
 import { Conversation } from '../../models/message.model';
 import { MessageService } from '../../services/message.service';
-
 import { DATE_FORMAT } from '../../shared/date-format';
-import { SPECIES_LABELS } from '../../models/announcement.model';
 
 @Component({
   selector: 'app-messages',

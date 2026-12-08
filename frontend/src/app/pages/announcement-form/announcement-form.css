@@ -83,7 +83,7 @@ legend {
 .form-group select:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(47, 93, 98, 0.12);
+  box-shadow: var(--shadow-focus);
 }
 
 .form-group textarea {
