@@ -4,7 +4,7 @@ This guide has two parts: how to use the app (section 0), and how to set it up a
 
 ## 0. Using SafePaws
 
-Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements** and **Map**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), **Post announcement**, your display name and **Log out** instead.  On a phone the header takes two rows: the brand and **Log out** on top, the links below (**Post** instead of **Post announcement**, and without your display name).
+Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements** and **Map**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), a bell for your notifications, **Post announcement**, your display name and **Log out** instead.  On a phone the header takes two rows: the brand and **Log out** on top, the links below (**Post** instead of **Post announcement**, and without your display name).
 
 Reading is public: the list, the map, an announcement's page, its sightings and the posters work without an account. Posting, editing and resolving an announcement, sending messages and adding sightings need you to be logged in. For a local demo you can use the demo accounts in the root `README.md` (for example `ana@safepaws.dev` / `SafePaws1!`).
 
@@ -104,6 +104,25 @@ For a **lost** pet, anyone can tell the owner where they saw it. The sightings f
 3. Fill in **When did you see it?** (now by default; it cannot be in the future or before the pet was lost) and, optionally, a **Note** (up to 500 characters).
 4. Click **Add sighting** (or **Cancel**). After `Thank you, the sighting was added.` the new point is on the trail.
 - **Delete** in a sighting's popup removes it. It is shown to the person who added the sighting and to the owner of the announcement.
+
+### Getting notifications for your area
+You can be told about every new lost or found announcement posted near you. You need to be logged in.
+
+**Choose your area**
+1. Click the bell in the header, then **Notification settings** (or **Choose your area** when you have none yet).
+2. Click on the map to choose the center (`Click on the map to choose the center of your area.`). If you allow your location, the map starts around you.
+3. Choose the **Radius**: 1, 2, 5, 10 or 20 km. The circle on the map shows the area.
+4. Click **Save area**. The page says `Your area was saved.`
+- The page shows your saved area when you open it. To change it, click another place or choose another radius, then **Save area**.
+- **Remove area** stops new notifications. The ones you already have stay.
+
+**Read your notifications**
+- The number on the bell is how many you have not read. It is checked every 30 seconds.
+- Click the bell to see them, newest first: for example **Lost cat**, the pet name when there is one, the area and the date. The unread ones are bold.
+- Click a notification to mark it as read and open the announcement. **Mark all as read** marks all of them.
+- With none, the list says `You have no notifications yet.`
+
+You get no notification for your own announcements, or for an announcement without a location on the map. Notifications exist only in the app: there are no emails or push notifications.
 
 ### The poster
 A one-page A4 PDF to print and put up in the area: a large LOST or FOUND label, a question as the title ("Have you seen Luna?", "Is this your cat?"), the photo, the details, the contact and a QR code. Scanning the QR code with a phone opens the announcement in SafePaws, so people always see if it is still active. A resolved announcement's poster says that the pet is back home (or back with its family, for a found animal).

@@ -17,7 +17,7 @@ SafePaws is a collaborative web platform designed to help communities report, tr
 - **Sightings:** "I saw it here" on the map of a lost pet; the sightings form a trail in the order the pet was seen.
 - **Printable poster:** a one-page PDF with the photo, the details and a QR code that opens the announcement online.
 - **Accounts:** register and log in; reading is public, while posting, editing, messages and sightings need an account, and only the owner can change an announcement.
-- **Notifications (API only):** choose an area and get a notification for every new announcement inside it. The backend endpoints exist; the app has no notifications page yet.
+- **Notifications:** choose an area on the map and get a notification for every new announcement inside it, shown by a bell in the header with the unread count, refreshed every 30 seconds.
 - **Works on phones:** the pages adapt to small screens, and the app can be opened from a phone on the same Wi-Fi.
 
 ---

@@ -2,7 +2,7 @@
 
 This folder contains the frontend of SafePaws, built with Angular.
 
-It handles the user interface: accounts, posting and editing announcements, viewing them in a list, on the map and on their own page, marking them as resolved, messages between users, "I saw it here" sightings, and downloading the printable posters that the backend generates.
+It handles the user interface: accounts, posting and editing announcements, viewing them in a list, on the map and on their own page, marking them as resolved, messages between users, notifications for new announcements nearby, "I saw it here" sightings, and downloading the printable posters that the backend generates.
 
 ## How to run
 
@@ -53,6 +53,7 @@ Then open `http://<laptop IP>:4200` on the phone. The backend also needs the lap
 | `/login`, `/register`                   | Log in and create an account (only when logged out)               |
 | `/messages`                             | My conversations (logged in)                                      |
 | `/messages/:announcementId/:withUserId` | One conversation about an announcement, with one user (logged in) |
+| `/notifications/settings`               | The area to get notifications for (logged in)                     |
 
 "Logged in" pages use `loggedInGuard`, which sends a guest to `/login?returnUrl=<the page>`. `/login` and `/register` use `guestGuard`, which sends a logged-in user to `/announcements` (both in `services/auth.guards.ts`).
 
@@ -118,11 +119,21 @@ The list page has a filter bar (`<app-filter-bar>`, in `components/filter-bar`) 
 - **Header:** when logged in, "Messages" shows the number of unread messages, from `GET /messages/unread-count`, asked when the header loads, every 30 seconds (ADR 015), and right after a conversation is loaded (`conversationOpened$`), because the backend then marks its messages as read.
 - **`/messages`:** the list of conversations from `GET /conversations`, each linking to `/messages/:announcementId/:withUserId`. A pet without a name shows its species, like on the details page.
 - **Conversation page:** loads the announcement and `GET /announcements/{id}/messages?with=<user>`, and reloads the messages every 30 seconds. It opens at the newest message and scrolls to a new one, but does not move while the user reads older messages. Sending posts the text exactly as written, only without spaces at the start and end (max 1000 characters); when the logged-in user is the owner, it also sends `recipientId`, the other user.
-- Notifications have no page and no badge yet; the backend endpoints exist (see `docs/api.md`).
+
+## Notifications
+
+`NotificationService` (`services/notification.service.ts`) calls the endpoints of `docs/api.md` 3.6. `getArea()` returns `null` when the backend answers `404`, which means that no area is set.
+
+- **Bell (`<app-notification-bell>`, in the header next to "Messages", logged in only):** the number of unread notifications, from `GET /notifications/unread-count`, asked when the header loads and every 30 seconds (ADR 015). Over 99 it shows "99+".
+- **List:** clicking the bell opens it, in the order of the backend (newest first): type and species ("Lost cat"), the pet name when there is one, the area and the date; unread ones are bold. It closes on a click outside, on Escape and when a page is opened.
+- **Reading:** clicking a notification marks it as read and opens the announcement; "Mark all as read" marks all of them. The number changes right away and is then asked again.
+- **Empty list:** it says so, and links to the settings when no area is set yet. Otherwise the list ends with "Notification settings".
+- **`/notifications/settings`:** a click on the map chooses the center, and the radius is 1, 2, 5, 10 or 20 km, drawn as a circle. A saved area is shown when the page opens and can be removed. A radius set through the API that is not in the list is shown as text, and the next one up is selected.
+- **Same page, other announcement:** the details route has `data: { reloadOnParamChange: true }`, so a notification clicked on one announcement loads the other one (`shared/route-reuse.ts`).
 
 ## Header
 
-- **Over 960px:** the brand, the links, the user name and "Log out" on one row.
+- **Over 960px:** the brand, the links (with the notification bell), the user name and "Log out" on one row; a long user name is cut short.
 - **600 to 960px:** two rows: the brand, the user name and "Log out" on top, the links below.
 - **Under 600px:** the same two rows, without the user name, and "Post" instead of "Post announcement", so the links fit on one line.
 
@@ -152,11 +163,11 @@ private readonly auth = inject(AuthService);
 ```
 src/
 ├── app/
-│   ├── pages/        pages (list, form for posting and editing, details, map, login, register, messages, conversation)
-│   ├── components/   reusable pieces (header, announcement card, map popup, filter bar, map)
-│   ├── services/     calls to the backend (announcements, accounts, messages, sightings), route guards, the token interceptor, browser location, AnnouncementSearch
-│   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, filters, MapPin, Coordinates)
-│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), withFullStopDATE_FORMAT
+│   ├── pages/        pages (list, form for posting and editing, details, map, login, register, messages, conversation, notification settings)
+│   ├── components/   reusable pieces (header, notification bell, announcement card, map popup, filter bar, map)
+│   ├── services/     calls to the backend (announcements, accounts, messages, sightings, notifications), route guards, the token interceptor, browser location, AnnouncementSearch
+│   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, Notification, filters, MapPin, Coordinates)
+│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), withFullStop and backendErrorMessage, the route reuse rule
 ├── environments/     backend URL
 └── styles.css        global styles and the CSS variables
 ```
@@ -168,7 +179,7 @@ src/
 - **Types and species:** `TYPE_LABELS` and `SPECIES_LABELS` ("Lost", "Cat"), never the raw `LOST` or `CAT`.
 - **Wording:** "lost pet" for LOST, "found animal" for FOUND, "animal" when a text is about both. Every message of the app ends with a full stop; the messages of the backend have none, so they go through `withFullStop` (`shared/messages.ts`). What users write is never changed. Headings, buttons and links have no full stop.
 - **Formatting:** Prettier (`.prettierrc`). Before a pull request: `npm run test:coverage`, `npm run build` (no warnings) and `npm run format:check` (`npm run format` fixes it).
-- **Phone screens:** below 600px every page has a one-column layout; check new pages in DevTools with a phone size.  The header has its own breakpoint at 960px (see Header).
+- **Phone screens:** below 600px every page has a one-column layout; check new pages in DevTools with a phone size. The header has its own breakpoint at 960px (see Header).
 
 ## Map component
 
@@ -182,14 +193,15 @@ imports: [MapView];
 <app-map [pins]="pins" [center]="center" [zoom]="15" (locationSelected)="onMapClick($event)" />
 ```
 
-| Input / output       | What it does                                                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pins`               | List of `{ latitude, longitude, type, label?, id? }`. `type` is `LOST` (red), `FOUND` (green), `SIGHTING` (primary color) or `DRAFT` (grey, a place not saved yet). |
-| `center`             | `{ latitude, longitude }`. Without it, the map shows all of Romania.                                                                                                |
-| `zoom`               | Zoom level used together with `center` (default 15).                                                                                                                |
-| `fitToPins`          | Without a `center`, zooms so that all the pins fit on the screen.                                                                                                   |
-| `trail`              | A list of `{ latitude, longitude }` joined by a dashed line, in order (nothing for fewer than 2).                                                                   |
-| `popup`              | A `<ng-template let-pin>` shown in a popup when a pin is clicked. `pin.id` finds what it stands for.                                                                |
-| `(locationSelected)` | Emits `{ latitude, longitude }` (6 decimals) where the user clicked.                                                                                                |
+| Input / output       | What it does                                                                                                                                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pins`               | List of `{ latitude, longitude, type, label?, id? }`. `type` is `LOST` (red), `FOUND` (green), `SIGHTING` (primary color), `DRAFT` (grey, a place not saved yet) or `AREA` (primary color, the center of the notification area). |
+| `center`             | `{ latitude, longitude }`. Without it, the map shows all of Romania.                                                                                                                                                             |
+| `zoom`               | Zoom level used together with `center` (default 15).                                                                                                                                                                             |
+| `fitToPins`          | Without a `center`, zooms so that all the pins fit on the screen.                                                                                                                                                                |
+| `trail`              | A list of `{ latitude, longitude }` joined by a dashed line, in order (nothing for fewer than 2).                                                                                                                                |
+| `circle`             | `{ latitude, longitude, radiusKm }`, a circle drawn around a point.                                                                                                                                                              |
+| `popup`              | A `<ng-template let-pin>` shown in a popup when a pin is clicked. `pin.id` finds what it stands for.                                                                                                                             |
+| `(locationSelected)` | Emits `{ latitude, longitude }` (6 decimals) where the user clicked.                                                                                                                                                             |
 
 The map does not add a pin by itself when it is clicked. The page decides: for the form, put the clicked location in `pins` and in the latitude and longitude fields. The pin colors are the `--color-lost` and `--color-found` variables in `src/styles.css`. The map is 450px high by default (380px and 320px on smaller screens), set another `height` on `app-map` to change it.

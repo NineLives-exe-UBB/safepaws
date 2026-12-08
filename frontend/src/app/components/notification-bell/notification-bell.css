@@ -1,0 +1,162 @@
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-on-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bell:hover {
+  background-color: var(--color-on-primary-hover);
+}
+
+.bell svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* on the corner of the icon, so a large number does not make the row of links wider */
+.bell-count {
+  position: absolute;
+  top: -7px;
+  left: 13px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--color-on-primary);
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  /* above the panes and controls of a Leaflet map */
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card-hover);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.mark-all {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.panel-message {
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--color-text-muted);
+}
+
+.panel-message.error {
+  background-color: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.item:hover {
+  background-color: var(--color-primary-light);
+}
+
+.item.unread {
+  background-color: var(--color-primary-light);
+  font-weight: 700;
+}
+
+.item-area,
+.item-date {
+  font-size: 0.875rem;
+}
+
+.item-date {
+  color: var(--color-text-subtle);
+}
+
+.settings-link {
+  padding: 12px 14px;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/*
+ * With the links on their own row the bell can be anywhere across the screen, so the list is placed
+ * against the header instead of the bell, and never leaves the screen.
+ */
+@media (max-width: 960px) {
+  :host {
+    position: static;
+  }
+
+  .panel {
+    top: 100%;
+    right: auto;
+    left: 12px;
+    width: min(360px, calc(100% - 24px));
+  }
+}

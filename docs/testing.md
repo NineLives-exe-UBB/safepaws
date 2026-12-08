@@ -352,9 +352,9 @@ Endpoints `GET` (public) and `POST /announcements/{id}/sightings`, `DELETE /sigh
 | P11 | logged out (UI) | logged out, open Mitzi | `I saw it here` goes to `/login?returnUrl=...`; clicking the map adds nothing | ready |
 | P12 | resolved or found (UI) | Ana marks Mitzi as resolved; open a FOUND announcement | the trail stays, but `Click on the map where you saw it.` is gone and no sighting can be added | ready |
 
-### Q. Notifications (API)
+### Q. Notifications
 
-Endpoints `GET`, `PUT` and `DELETE /notifications/area`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `PATCH /notifications/read-all`, all with a token. A new announcement inside someone's area (a point and a radius of 1 to 20 whole km) notifies them; never the author, and never for an announcement without coordinates. There is no notifications page yet, so these run through the API. Owner: Alexandru.
+Endpoints `GET`, `PUT` and `DELETE /notifications/area`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `PATCH /notifications/read-all`, all with a token. A new announcement inside someone's area (a point and a radius of 1 to 20 whole km) notifies them; never the author, and never for an announcement without coordinates. Q1 to Q9 run through the API, owner: Alexandru. Q10 to Q16 run in the app (the bell in the header and `/notifications/settings`).
 
 | ID | Scenario | Steps | Expected | Status |
 |---|---|---|---|---|
@@ -367,6 +367,13 @@ Endpoints `GET`, `PUT` and `DELETE /notifications/area`, `GET /notifications`, `
 | Q7 | own announcement | Mihai posts inside his own area | no notification for him | ready |
 | Q8 | read and unread | Mihai's list; Elena marks one of Mihai's as read; Mihai marks one, then all; marks `99999` | newest first; `404 Notification not found with id: {id}` for Elena (someone else's); `204` and the count drops by 1, `read: true` in the list; `204` and the count is 0; `404` | ready |
 | Q9 | remove the area | Mihai: `DELETE /notifications/area`, `GET` the area, Ana posts inside the old area | `204`; `404 Notification area is not set`; no new notification, the old ones stay | ready |
+| Q10 | no area (UI) | on a fresh database log in as Mihai and click the bell | no number on the bell; `You have no notifications yet.`, `Choose an area to hear about new announcements near you.` and `Choose your area`, which opens the settings | ready |
+| Q11 | choose an area (UI) | click the map, choose `2 km`, `Save area`, reload; then `Remove area` | `Your area was saved.`; after the reload the pin, the circle and the radius are there; `Your area was removed.` and the circle is gone | ready |
+| Q12 | new notification (UI) | Mihai saves an area; Ana posts inside it; Mihai waits and clicks the bell | within 30 seconds the bell shows `1`; the list has the type and species, the pet name, the area and the date, in bold | ready |
+| Q13 | read one (UI) | with 2 unread, click one of them, also while on another announcement | its announcement opens and the number drops to `1` right away; in the list it is no longer bold | ready |
+| Q14 | read all (UI) | `Mark all as read` | the number disappears right away and nothing is bold | ready |
+| Q15 | logged out (UI) | log out; open `/notifications/settings` | no bell; the login page opens, and after logging in the settings | ready |
+| Q16 | phone (UI) | at 375 and 320 px, logged in with unread messages and notifications, open the list and the settings | the header takes two rows, nothing scrolls sideways, the list stays on the screen | ready |
 
 ### R. Announcement without a phone number
 
@@ -497,7 +504,7 @@ On 12 Nov both automated suites passed on `main`: backend 127 tests, 97.0% instr
 ## 5. Known issues
 
 - `contactName` and `contactPhone` are returned by `GET /announcements/{id}` (and in the `POST /announcements` and `PATCH /announcements/{id}/status` responses) to anyone, because reading is public. They are not in the list response. Since 24 Nov the phone is optional, so an owner who does not want a public number can leave it empty and be contacted through messages (R).
-- Messages and notifications reach the user up to 30 seconds late, because the frontend checks every 30 seconds (ADR 015). There is no notifications page yet: notifications are only in the API (Q).
+- Messages and notifications reach the user up to 30 seconds late, because the frontend checks every 30 seconds (ADR 015).
 - A token cannot be revoked before it expires (24 hours): `Log out` only forgets it in the browser (see `api.md`).
 - `grey` does not find `Gray` (F7): they are different words, not an accent difference.
 - On the poster, distinctive marks longer than 140 characters are cut, sometimes in the middle of a word (D5). The full text is on the details page, which the QR code opens.

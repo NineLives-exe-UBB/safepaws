@@ -16,7 +16,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import * as L from 'leaflet';
-import { Coordinates, MapPin, PinPopupContext } from '../../models/map.model';
+import { Coordinates, MapArea, MapPin, PinPopupContext } from '../../models/map.model';
 import { createPinIcon, fixDefaultMarkerIcons } from '../../shared/leaflet-icons';
 
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -52,6 +52,9 @@ export class MapView {
   /** A line drawn through these points, in order. Nothing is drawn for fewer than two points. */
   readonly trail = input<Coordinates[]>([]);
 
+  /** A circle drawn around a point. */
+  readonly circle = input<MapArea | null>(null);
+
   /** The content of the popup that opens when a pin is clicked. */
   readonly popup = input<TemplateRef<PinPopupContext> | null>(null);
 
@@ -75,6 +78,7 @@ export class MapView {
   private map?: L.Map;
   private pinLayer?: L.LayerGroup;
   private trailLayer?: L.LayerGroup;
+  private circleLayer?: L.LayerGroup;
   private resizeObserver?: ResizeObserver;
 
   constructor() {
@@ -111,6 +115,14 @@ export class MapView {
 
       this.showTrail(this.trail());
     });
+
+    effect(() => {
+      if (!this.ready()) {
+        return;
+      }
+
+      this.showCircle(this.circle());
+    });
   }
 
   private createMap(): void {
@@ -133,6 +145,7 @@ export class MapView {
     });
 
     this.map = map;
+    this.circleLayer = L.layerGroup().addTo(map);
     this.trailLayer = L.layerGroup().addTo(map);
     this.pinLayer = L.layerGroup().addTo(map);
 
@@ -195,6 +208,26 @@ export class MapView {
         points.map((point) => [point.latitude, point.longitude] as L.LatLngTuple),
         { className: 'map-trail', weight: 3, interactive: false },
       ).addTo(layer);
+    }
+  }
+
+  private showCircle(circle: MapArea | null): void {
+    const layer = this.circleLayer;
+
+    if (!layer) {
+      return;
+    }
+
+    layer.clearLayers();
+
+    if (circle) {
+      // not interactive, so a click inside the circle still reaches the map
+      L.circle([circle.latitude, circle.longitude], {
+        radius: circle.radiusKm * 1000,
+        className: 'map-area',
+        weight: 2,
+        interactive: false,
+      }).addTo(layer);
     }
   }
 
