@@ -226,7 +226,7 @@ safepaws/
 - Below 600px wide the layout switches to one column (filters in two columns). The header has its own breakpoint: below 960px it takes two rows (the brand and the account on top, the links below), and below 600px it hides the display name and shortens "Post announcement" to "Post".
 
 ### Configuration & Phone Access
-- Values that differ between machines come from `.env` (ADR 013): `the database settings, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS and `FRONTEND_URL` (the address in the poster QR code).
+- Values that differ between machines come from `.env` (ADR 013): the database settings, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` (the address in the poster QR code).
 - The frontend calls the backend on port 8080 of the host it was opened from, so the app also works from a phone on the same Wi-Fi when opened at the laptop's IP.
 
 ### Cross-Origin Resource Sharing (CORS)

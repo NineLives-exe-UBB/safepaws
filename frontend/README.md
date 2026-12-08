@@ -156,7 +156,7 @@ src/
 │   ├── components/   reusable pieces (header, announcement card, map popup, filter bar, map)
 │   ├── services/     calls to the backend (announcements, accounts, messages, sightings), route guards, the token interceptor, browser location, AnnouncementSearch
 │   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, filters, MapPin, Coordinates)
-│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), withFullStopDATE_FORMAT
+│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), withFullStop
 ├── environments/     backend URL
 └── styles.css        global styles and the CSS variables
 ```
@@ -168,7 +168,7 @@ src/
 - **Types and species:** `TYPE_LABELS` and `SPECIES_LABELS` ("Lost", "Cat"), never the raw `LOST` or `CAT`.
 - **Wording:** "lost pet" for LOST, "found animal" for FOUND, "animal" when a text is about both. Every message of the app ends with a full stop; the messages of the backend have none, so they go through `withFullStop` (`shared/messages.ts`). What users write is never changed. Headings, buttons and links have no full stop.
 - **Formatting:** Prettier (`.prettierrc`). Before a pull request: `npm run test:coverage`, `npm run build` (no warnings) and `npm run format:check` (`npm run format` fixes it).
-- **Phone screens:** below 600px every page has a one-column layout; check new pages in DevTools with a phone size.  The header has its own breakpoint at 960px (see Header).
+- **Phone screens:** below 600px every page has a one-column layout; check new pages in DevTools with a phone size. The header has its own breakpoint at 960px (see Header).
 
 ## Map component
 
