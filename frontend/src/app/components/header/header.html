@@ -20,14 +20,20 @@
         }
       </a>
 
-      <a routerLink="/announcements/new" routerLinkActive="active"> Post announcement </a>
-
-      <span class="user-name">{{ auth.user()?.displayName }}</span>
-
-      <button type="button" class="logout-button" (click)="logout()">Log out</button>
+      <a routerLink="/announcements/new" routerLinkActive="active">
+        <span class="long-label">Post announcement</span>
+        <span class="short-label">Post</span>
+      </a>
     } @else {
       <a routerLink="/login" routerLinkActive="active">Log in</a>
       <a routerLink="/register" routerLinkActive="active">Register</a>
     }
   </nav>
+
+  @if (auth.isLoggedIn()) {
+    <div class="account">
+      <span class="user-name">{{ auth.user()?.displayName }}</span>
+      <button type="button" class="logout-button" (click)="logout()">Log out</button>
+    </div>
+  }
 </header>

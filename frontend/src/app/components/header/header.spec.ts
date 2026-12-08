@@ -228,4 +228,8 @@ describe('Header', () => {
     expect(navigate).toHaveBeenCalledWith(['/announcements']);
     expect(compiled.querySelector('.logout-button')).toBeNull();
   });
+
+  it('should not show the user name and Log out when logged out', () => {
+    expect(compiled.querySelector('.account')).toBeNull();
+  });
 });
