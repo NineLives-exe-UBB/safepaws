@@ -1,4 +1,3 @@
-
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -79,12 +78,7 @@ describe('Header', () => {
       link.getAttribute('href'),
     );
 
-    expect(hrefs).toEqual([
-      '/announcements',
-      '/map',
-      '/login',
-      '/register',
-    ]);
+    expect(hrefs).toEqual(['/announcements', '/map', '/login', '/register']);
   });
 
   it('should show the Messages link when logged in', () => {
@@ -117,9 +111,7 @@ describe('Header', () => {
 
     fixture.detectChanges();
 
-    expect(compiled.querySelector('.user-name')?.textContent).toContain(
-      'Test User',
-    );
+    expect(compiled.querySelector('.user-name')?.textContent).toContain('Test User');
   });
 
   it('should not show the unread counter when the count is zero', () => {
@@ -150,9 +142,7 @@ describe('Header', () => {
   });
 
   it('should keep the list link highlighted when filters are in the URL', async () => {
-    expect(await activeLinks('/announcements?species=CAT&color=grey')).toEqual([
-      '/announcements',
-    ]);
+    expect(await activeLinks('/announcements?species=CAT&color=grey')).toEqual(['/announcements']);
   });
 
   it('should highlight only the form link on the form page', async () => {
@@ -165,9 +155,7 @@ describe('Header', () => {
 
     fixture.detectChanges();
 
-    expect(await activeLinks('/announcements/new')).toEqual([
-      '/announcements/new',
-    ]);
+    expect(await activeLinks('/announcements/new')).toEqual(['/announcements/new']);
   });
 
   it('should highlight only the map link on the map page', async () => {

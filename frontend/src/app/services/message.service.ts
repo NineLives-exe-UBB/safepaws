@@ -1,4 +1,3 @@
-
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -17,20 +16,14 @@ export class MessageService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
 
-  sendMessage(
-    announcementId: number,
-    request: MessageRequest,
-  ): Observable<MessageResponse> {
+  sendMessage(announcementId: number, request: MessageRequest): Observable<MessageResponse> {
     return this.http.post<MessageResponse>(
       `${this.apiUrl}/announcements/${announcementId}/messages`,
       request,
     );
   }
 
-  getConversation(
-    announcementId: number,
-    withUserId?: number,
-  ): Observable<MessageResponse[]> {
+  getConversation(announcementId: number, withUserId?: number): Observable<MessageResponse[]> {
     let params = new HttpParams();
 
     if (withUserId !== undefined) {
@@ -48,8 +41,6 @@ export class MessageService {
   }
 
   getUnreadCount(): Observable<UnreadCountResponse> {
-    return this.http.get<UnreadCountResponse>(
-      `${this.apiUrl}/messages/unread-count`,
-    );
+    return this.http.get<UnreadCountResponse>(`${this.apiUrl}/messages/unread-count`);
   }
 }

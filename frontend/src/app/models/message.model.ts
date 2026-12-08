@@ -1,4 +1,3 @@
-
 export interface MessageRequest {
   body: string;
   recipientId?: number;

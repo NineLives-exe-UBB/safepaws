@@ -1,11 +1,5 @@
-
 import { Component, effect, inject, signal } from '@angular/core';
-import {
-  IsActiveMatchOptions,
-  Router,
-  RouterLink,
-  RouterLinkActive,
-} from '@angular/router';
+import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
@@ -42,9 +36,7 @@ export class Header {
       const subscription = timer(0, 30000)
         .pipe(
           switchMap(() =>
-            this.messageService.getUnreadCount().pipe(
-              catchError(() => of({ count: 0 })),
-            ),
+            this.messageService.getUnreadCount().pipe(catchError(() => of({ count: 0 }))),
           ),
         )
         .subscribe((response) => {

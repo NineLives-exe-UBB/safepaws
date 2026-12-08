@@ -1,4 +1,3 @@
-
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -23,13 +22,9 @@ export class ConversationPage {
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly announcementId = Number(
-    this.route.snapshot.paramMap.get('announcementId'),
-  );
+  private readonly announcementId = Number(this.route.snapshot.paramMap.get('announcementId'));
 
-  protected readonly withUserId = Number(
-    this.route.snapshot.paramMap.get('withUserId'),
-  );
+  protected readonly withUserId = Number(this.route.snapshot.paramMap.get('withUserId'));
 
   protected readonly currentUserId = computed(() => this.auth.user()?.id ?? null);
 

@@ -1,4 +1,3 @@
-
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, formatDate } from '@angular/common';
@@ -18,7 +17,12 @@ import { TYPE_LABELS } from '../../models/announcement-filters.model';
 import { MapView } from '../../components/map/map';
 import { Coordinates, MapPin } from '../../models/map.model';
 import { MAX_NOTE_LENGTH, Sighting } from '../../models/sighting.model';
-import { DATE_FORMAT, DAY_FORMAT, TIME_FORMAT, toDateTimeInputValue } from '../../shared/date-format';
+import {
+  DATE_FORMAT,
+  DAY_FORMAT,
+  TIME_FORMAT,
+  toDateTimeInputValue,
+} from '../../shared/date-format';
 import { AuthService } from '../../services/auth.service';
 import { SightingService } from '../../services/sighting.service';
 
@@ -48,9 +52,7 @@ export class AnnouncementDetails {
     const announcement = this.announcement();
     const user = this.authService.user();
 
-    return announcement !== null &&
-      user !== null &&
-      announcement.ownerId === user.id;
+    return announcement !== null && user !== null && announcement.ownerId === user.id;
   });
 
   protected readonly selectedPhotoIndex = signal(0);
@@ -73,9 +75,7 @@ export class AnnouncementDetails {
   protected readonly heading = computed(() => {
     const announcement = this.announcement();
 
-    return announcement
-      ? (announcement.petName ?? SPECIES_LABELS[announcement.species])
-      : '';
+    return announcement ? (announcement.petName ?? SPECIES_LABELS[announcement.species]) : '';
   });
 
   protected readonly subtitle = computed(() => {
@@ -95,9 +95,7 @@ export class AnnouncementDetails {
   protected readonly posterUrl = computed(() => {
     const announcement = this.announcement();
 
-    return announcement
-      ? this.announcementService.posterUrl(announcement.id)
-      : null;
+    return announcement ? this.announcementService.posterUrl(announcement.id) : null;
   });
 
   /** The trail is for lost pets: a found pet is already with someone. */
@@ -134,9 +132,7 @@ export class AnnouncementDetails {
   });
 
   /** The limits of the date picker: from the day the pet was lost until now. */
-  protected readonly seenAtMin = computed(
-    () => this.announcement()?.eventDate.slice(0, 16) ?? '',
-  );
+  protected readonly seenAtMin = computed(() => this.announcement()?.eventDate.slice(0, 16) ?? '');
   protected seenAtMax = '';
 
   /** The sightings in the order the pet was seen. */
@@ -217,8 +213,7 @@ export class AnnouncementDetails {
         this.loadSightings(announcement);
       },
       error: (error: unknown) => {
-        const notFound =
-          error instanceof HttpErrorResponse && error.status === 404;
+        const notFound = error instanceof HttpErrorResponse && error.status === 404;
 
         this.state.set(notFound ? 'not-found' : 'error');
       },
@@ -236,8 +231,7 @@ export class AnnouncementDetails {
       return;
     }
 
-    const status =
-      announcement.status === 'ACTIVE' ? 'RESOLVED' : 'ACTIVE';
+    const status = announcement.status === 'ACTIVE' ? 'RESOLVED' : 'ACTIVE';
 
     this.updatingStatus.set(true);
     this.statusError.set(false);

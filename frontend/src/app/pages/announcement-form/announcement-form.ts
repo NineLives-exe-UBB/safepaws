@@ -89,10 +89,7 @@ export class AnnouncementForm implements OnInit, OnDestroy {
 
     contactName: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
 
-    contactPhone: [
-  '',
-  [Validators.maxLength(20), Validators.pattern(/^(\+?[0-9]{7,15})?$/)],
-],
+    contactPhone: ['', [Validators.maxLength(20), Validators.pattern(/^(\+?[0-9]{7,15})?$/)]],
   });
 
   private readonly selectedType = toSignal(this.form.controls.type.valueChanges, {
@@ -159,7 +156,6 @@ export class AnnouncementForm implements OnInit, OnDestroy {
           this.form.controls.latitude.setValue(location.latitude);
           this.form.controls.longitude.setValue(location.longitude);
         }
-
       },
       error: (error: unknown) => {
         this.loadingAnnouncement.set(false);
@@ -387,7 +383,9 @@ export class AnnouncementForm implements OnInit, OnDestroy {
         this.submitting.set(false);
 
         this.errorMessage.set(
-          (this.editId !== undefined ? 'Your changes were saved' : 'Your announcement was created') +
+          (this.editId !== undefined
+            ? 'Your changes were saved'
+            : 'Your announcement was created') +
             ', but the photos could not be uploaded. Check the photos and submit again to retry, or remove them to continue without photos.',
         );
       },
