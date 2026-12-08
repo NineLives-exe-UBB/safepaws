@@ -47,6 +47,16 @@ Decisions and team messages for the frontend cards "Announcements list", "Leafle
 - **The expiry is read from the token:** `expiresAt` in the login answer has no time zone, so a browser in another time zone would read it wrong. The `exp` inside the token is an exact moment, so that is used, and `expiresAt` only when the token cannot be read.
 - **Not part of the service:** the login and register pages, the header, the guard for `/announcements/new` and the "Mark as resolved" check of `ownerId`. These are Victor's.
 
+### Sightings on the map (details page of a lost pet)
+
+- **The trail:** the map shows where the pet was lost and every sighting (`SIGHTING` pins), joined by a dashed line (`[trail]` on `<app-map>`) in the order the pet was seen. The sightings are sorted by `seenAt` (then by id) on the page too, so a new sighting lands in the right place without asking the backend again.
+- **Only for lost pets:** a found animal has no trail and the page does not ask for its sightings. A resolved lost pet keeps its trail, but new sightings can only be added while it is active, like in the backend.
+- **The map zooms to the whole trail:** with sightings, the map has no `center` and fits all the points (`fitToPins`). The temporary point of a new sighting (`DRAFT`) does not count, so the map does not move while the user picks the place.
+- **Adding:** a logged-in user clicks the map, which opens the "I saw it here" form with the time set to now. The date picker cannot go before the pet was lost or into the future, and the form checks it too. An empty note is not sent.
+- **Without an account:** "I saw it here" is a link to `/login` with `returnUrl`, so the user comes back to the announcement, and clicking the map does nothing.
+- **Popup of a sighting:** the date and the time on separate lines (`DAY_FORMAT`, `TIME_FORMAT`), the note when there is one, and "Added by <name>.". "Delete" is shown to the person who added it and to the owner of the announcement, like the rule in the backend.
+- **Errors from the backend:** the messages of the backend are shown under the form with a full stop added (`withFullStop`). A sighting that somebody else already deleted (`404`) is simply taken off the map.
+
 ## Messages
 
 ### Antonia
