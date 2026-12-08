@@ -15,6 +15,7 @@ import {
 export class MessageService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
+
   private readonly conversationOpened = new Subject<void>();
 
   /** Emits after a conversation was loaded: the backend has then marked its messages as read. */

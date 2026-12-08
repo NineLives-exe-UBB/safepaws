@@ -1,5 +1,4 @@
 import { DatePipe } from '@angular/common';
-import { DATE_FORMAT } from '../../shared/date-format';
 import {
   Component,
   DestroyRef,
@@ -14,12 +13,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
+import { Announcement, SPECIES_LABELS } from '../../models/announcement.model';
 import { MessageResponse } from '../../models/message.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
-
-import { Announcement, SPECIES_LABELS } from '../../models/announcement.model';
+import { DATE_FORMAT } from '../../shared/date-format';
 
 @Component({
   selector: 'app-conversation',

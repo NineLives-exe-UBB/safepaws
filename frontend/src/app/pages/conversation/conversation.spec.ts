@@ -234,6 +234,16 @@ describe('ConversationPage', () => {
       expect(bubbles()).toEqual(['Hello', 'Hi', 'Thanks']);
     });
 
+    it('should say so when the conversation cannot be reloaded after sending', async () => {
+      await render();
+      getConversation.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+      await send('Hello');
+
+      expect(sendMessage).toHaveBeenCalled();
+      expect(text('.error-message')).toBe('Could not refresh the conversation.');
+    });
+
     it('should keep the message and say so when sending fails', async () => {
       sendMessage.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
       await render();
