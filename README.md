@@ -29,7 +29,7 @@ SafePaws is a collaborative web platform designed to help communities report, tr
 - **Database & Migrations:** PostgreSQL 17, Flyway
 - **Docker:** Docker Compose runs the local PostgreSQL database; Testcontainers starts a PostgreSQL container for the backend tests
 - **Testing & Quality:** JUnit 5, Mockito, Testcontainers, JaCoCo (backend); Vitest with jsdom (frontend). Both fail under 70% coverage. GitHub Actions runs the tests on every pull request.
-- **Tooling:** IntelliJ IDEA (Backend), VS Code (Frontend), Git, Trello
+- **Tooling:** IntelliJ IDEA (Backend), VS Code (Frontend), Prettier (frontend formatting), Git, Trello
 
 ---
 
@@ -45,7 +45,7 @@ SafePaws is a collaborative web platform designed to help communities report, tr
 2. **Backend:**
    ```bash
    cd backend
-   ./mvnw clean spring-boot:run
+   ./mvnw spring-boot:run
    ```
    *(Flyway runs automatically to create tables and load seed data).*
 

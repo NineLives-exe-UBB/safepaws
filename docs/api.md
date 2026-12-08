@@ -8,9 +8,6 @@ SafePaws exposes a RESTful web API for lost and found pets, photo attachments, p
 
 | Method | Endpoint | Description | Auth | Implemented by | Used by (frontend) |
 |---|---|---|---|---|---|
-| `POST` | `/announcements/{id}/sightings` | Reports a lost-pet sighting | Token | Patrick | Details page, sighting form |
-| `GET` | `/announcements/{id}/sightings` | Lists sightings chronologically | Public | Patrick | Details page, map |
-| `DELETE` | `/sightings/{id}` | Deletes a sighting | Token; reporter or announcement owner | Patrick | Details page |
 | `POST` | `/auth/register` | Creates a user account | Public | Antonia | Register page |
 | `POST` | `/auth/login` | Logs in, returns a JWT valid for 24 hours | Public | Alexandru | Login page (and right after registering) |
 | `GET` | `/auth/me` | Returns the logged-in user | Token | Alexandru | — |
@@ -22,17 +19,20 @@ SafePaws exposes a RESTful web API for lost and found pets, photo attachments, p
 | `POST` | `/announcements/{id}/photos` | Uploads photos to an announcement (multipart) | Token; owner only | Patrick | Announcement form and edit page |
 | `GET` | `/photos/{id}` | Returns raw image stream (JPG/PNG) | Public | Patrick | Announcement cards, map popups, details page |
 | `GET` | `/announcements/{id}/poster` | Downloads announcement poster as PDF | Public | Alexandru | `Download poster` on each card and on the details page |
-| `POST` | `/announcements/{id}/messages` | Sends a message about an announcement | Token | Antonia | Conversation page, `Send message` on the details page |
+| `POST` | `/announcements/{id}/messages` | Sends a message about an announcement | Token | Antonia | Conversation page, `Send a message` on the details page |
 | `GET` | `/announcements/{id}/messages` | Returns one conversation, oldest first, and marks it as read | Token; only the two people in it | Antonia | Conversation page |
 | `GET` | `/conversations` | Returns all my conversations, newest first | Token | Antonia | Messages page |
-| `GET` | `/messages/unread-count` | Returns how many messages I have not read | Token | Antonia | Header badge (every 30 seconds) |
-| `GET` | `/notifications/area` | Returns my notification area | Token | Crișan | No UI yet (API only) |
-| `PUT` | `/notifications/area` | Saves or updates my notification area | Token | Crișan | No UI yet (API only) |
-| `DELETE` | `/notifications/area` | Removes my notification area | Token | Crișan | No UI yet (API only) |
-| `GET` | `/notifications` | Returns my notifications (newest first) | Token | Crișan | No UI yet (API only) |
-| `GET` | `/notifications/unread-count` | Returns how many notifications I have not read | Token | Crișan | No UI yet (API only) |
-| `PATCH` | `/notifications/{id}/read` | Marks one notification as read | Token | Crișan | No UI yet (API only) |
-| `PATCH` | `/notifications/read-all` | Marks all my notifications as read | Token | Crișan | No UI yet (API only) |
+| `GET` | `/messages/unread-count` | Returns how many messages I have not read | Token | Antonia | Header badge (every 30 seconds, and right after a conversation is opened) |
+| `POST` | `/announcements/{id}/sightings` | Reports a lost-pet sighting | Token | Patrick | Details page, sighting form |
+| `GET` | `/announcements/{id}/sightings` | Lists sightings chronologically | Public | Patrick | Details page, map |
+| `DELETE` | `/sightings/{id}` | Deletes a sighting | Token; reporter or announcement owner | Patrick | Details page |
+| `GET` | `/notifications/area` | Returns my notification area | Token | Alexandru | No UI yet (API only) |
+| `PUT` | `/notifications/area` | Saves or updates my notification area | Token | Alexandru | No UI yet (API only) |
+| `DELETE` | `/notifications/area` | Removes my notification area | Token | Alexandru | No UI yet (API only) |
+| `GET` | `/notifications` | Returns my notifications (newest first) | Token | Alexandru | No UI yet (API only) |
+| `GET` | `/notifications/unread-count` | Returns how many notifications I have not read | Token | Alexandru | No UI yet (API only) |
+| `PATCH` | `/notifications/{id}/read` | Marks one notification as read | Token | Alexandru | No UI yet (API only) |
+| `PATCH` | `/notifications/read-all` | Marks all my notifications as read | Token | Alexandru | No UI yet (API only) |
 
 ### Authentication & Permissions
 
@@ -500,7 +500,6 @@ Returns the currently logged-in user. Token required (`Authorization: Bearer <to
 ##### Error Responses
 - `401 Unauthorized` (`Authentication is required`), with `"fieldErrors": []`: the token is missing, invalid or expired, or its user no longer exists.
 
-
 ---
 
 ### 3.5 Messages
@@ -526,7 +525,7 @@ Sends a message about the announcement.
 | Field | Type | Required | Constraints |
 |---|---|---|---|
 | `body` | `string` | Yes | Not blank, max 1000 characters. Spaces at the start and end are removed. |
-| `recipientId` | `number` | Owner only | The id of someone who has written about this announcement. Left out (or `null`) by everyone else. |
+| `recipientId` | `number` | Owner only | A whole number: the id of someone who has written about this announcement. Left out (or `null`) by everyone else. |
 
 ##### Response (`201 Created`)
 ```json
@@ -543,7 +542,7 @@ Sends a message about the announcement.
 ##### Error Responses
 - `400 Bad Request` (`Some fields are invalid`):
   - `body`: `Message is required`, `Message must be at most 1000 characters`
-  - `recipientId`: `Recipient is required` (the owner did not give one), `Recipient has not written about this announcement` (also when the owner names themselves)
+  - `recipientId`: `Recipient is required` (the owner did not give one), `Recipient has not written about this announcement` (also when the owner names themselves); `recipientId: Invalid value '2.5'` (not a whole number)
 - `401 Unauthorized`: `Authentication is required` (no token, or an invalid or expired one)
 - `403 Forbidden`: `You can only write in your own conversations` (someone who is not the owner names a `recipientId` other than the owner)
 - `404 Not Found`: `Announcement not found with id: {id}`
@@ -600,7 +599,7 @@ Returns all my conversations, as owner and as writer, **the one with the newest 
 ---
 
 #### `GET /messages/unread-count`
-How many messages I have received and not opened, in all conversations. The header calls it every 30 seconds.
+How many messages I have received and not opened, in all conversations. The header calls it every 30 seconds, and right after a conversation is opened.
 
 ##### Response (`200 OK`)
 ```json
@@ -734,7 +733,6 @@ Marks all of the user's notifications as read. Token required.
 
 ---
 
-
 ### 3.7 Sightings
 
 Sightings allow users to report where and when they saw a lost pet. On the details page they form a trail from the place where the pet was lost, in the order it was seen. Times are `YYYY-MM-DDTHH:mm:ss`, without fractions of a second.
@@ -865,6 +863,7 @@ The table below catalogs the exact HTTP status codes, reason phrases, triggers, 
 |---|---|---|---|---|
 | `400 Bad Request` | `Bad Request` | Validation failure (`MethodArgumentNotValidException`) | `Some fields are invalid` | Array of `{field, message}` (e.g., `type: "Type is required"`, `species: "Species is required"`, `petName: "Pet name must be at most 50 characters"`, `eventDate: "Event date cannot be in the future"`, `area: "Area is required"`, `contactName: "Contact name is required"`, `contactPhone: "Contact phone must be a valid phone number"`, `coordinates: "Latitude and longitude must be provided together"`, `status: "Status is required"`, `email: "Email must be a valid email address"`, `password: "Password must have at least 8 characters, one uppercase letter, one digit and one special character"`), sorted alphabetically by field name |
 | `400 Bad Request` | `Bad Request` | Invalid enum value (`HttpMessageNotReadableException`) | `Some fields are invalid` | `[{"field": "<fieldName>", "message": "Invalid value '<val>', allowed values: <ALLOWED_VALUES>"}]` |
+| `400 Bad Request` | `Bad Request` | A number with decimals for a whole-number field (`HttpMessageNotReadableException`, e.g. `"recipientId": 2.5`); it is never cut to `2` | `Some fields are invalid` | `[{"field": "recipientId", "message": "Invalid value '2.5'"}]` |
 | `400 Bad Request` | `Bad Request` | Malformed JSON request body (`HttpMessageNotReadableException`) | `Malformed request body` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Path or query parameter type mismatch (`MethodArgumentTypeMismatchException`, e.g. `/announcements/abc` or `?species=cat`) | `Some fields are invalid` | `[{"field": "id", "message": "Invalid value 'abc'"}]` (for enums followed by `, allowed values: ...`) |
 | `400 Bad Request` | `Bad Request` | Invalid `GET /announcements` filter combination (`InvalidFilterException`) | `Some fields are invalid` | Array of `{field, message}`, see `GET /announcements` above |

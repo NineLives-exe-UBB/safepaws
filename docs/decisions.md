@@ -26,7 +26,7 @@ This document records the architectural, technological, and procedural decisions
 - **Decision:** Use PostgreSQL 17 as the relational database engine, with the schema managed by Flyway migrations (`backend/src/main/resources/db/migration`). The schema has two tables:
   - `announcement` — one lost or found report. The location is stored as columns on this table: `area` (required text, "Neighborhood, City") and the optional `latitude` / `longitude` pair, which must be set together. The reporter's contact details (`contact_name`, `contact_phone`) are also columns here; there is no users table.
   - `photo` — the images of an announcement (`announcement_id` foreign key with `ON DELETE CASCADE`), at most one with `is_main = true` per announcement. See ADR 007.
-- **Consequences:** Solid transaction guarantees, performant indexing, and native compatibility with Spring Data JPA and Hibernate. Users or separate locations would need new tables in a new migration.
+- **Consequences:** Solid transaction guarantees, performant indexing, and native compatibility with Spring Data JPA and Hibernate. Users or separate locations would need new tables in a new migration. *(Since DEMO 2 the schema also has `users` (V6, ADR 014), `message` and `sighting` (V7) and `notification` (V9); see `database.md`.)*
 
 ---
 
@@ -36,7 +36,7 @@ This document records the architectural, technological, and procedural decisions
 - **Decision:**
   - Backend: IntelliJ IDEA
   - Frontend: Visual Studio Code
-- **Consequences:** Standardized formatting: `Ctrl+Alt+L` / `Cmd+Option+L` in IntelliJ for the backend, and Prettier (`frontend/.prettierrc`, checked with `npx prettier --check src`) for the frontend. See `workflow.md`.
+- **Consequences:** Standardized formatting: `Ctrl+Alt+L` / `Cmd+Option+L` in IntelliJ for the backend, and Prettier (`frontend/.prettierrc`, `'npm run format` and `npm run format:check`) for the frontend. See `workflow.md`.
 
 ---
 
@@ -44,7 +44,7 @@ This document records the architectural, technological, and procedural decisions
 - **Status:** Accepted
 - **Context:** Ensure code reliability and prevent regressions across sprint deliverables.
 - **Decision:** Enforce a minimum 70% automated test coverage requirement on PRs (JUnit 5, Mockito and Testcontainers with JaCoCo for the backend, Vitest for the frontend), checked by GitHub Actions on every pull request.
-- **Consequences:** PRs that lower test coverage below the threshold will not be merged.
+- **Consequences:** PRs that lower test coverage below the threshold will not be merged. The frontend report includes every file in `src/app`, so a page without tests counts as 0% instead of being left out.
 
 ---
 
@@ -124,10 +124,9 @@ This document records the architectural, technological, and procedural decisions
 - **Status:** Accepted
 - **Context:** The app has to run on every team member's laptop, and during the demo it has to be opened from a phone on the same Wi-Fi (to scan a poster and call a contact).
 - **Decision:**
-  - Everything that differs between machines is read from `.env` (ignored by Git, with a template in `.env.example`): the database settings, `CORS_ALLOWED_ORIGINS` (the frontend addresses allowed to call the API) and `FRONTEND_URL` (the address in the poster QR code). Both default to `http://localhost:4200`.
+  - Everything that differs between machines is read from `.env` (ignored by Git, with a template in `.env.example`): the database settings, `JWT_SECRET` (required, at least 32 characters, ADR 014), `CORS_ALLOWED_ORIGINS` (the frontend addresses allowed to call the API) and `FRONTEND_URL` (the address in the poster QR code). The last two default to `http://localhost:4200`.
   - The frontend calls the backend on port 8080 of the host it was opened from (`window.location.hostname`), so the same build works from `localhost` and from the laptop IP.
 - **Consequences:** Opening the app from a phone only needs the laptop IP in `.env` and `npm start -- --host 0.0.0.0` (see `usage-guide.md`). Browsers only give the location on HTTPS or `localhost`, so the distance filters only work on the laptop.
-
 
 ---
 
@@ -135,11 +134,11 @@ This document records the architectural, technological, and procedural decisions
 - **Status:** Accepted
 - **Context:** DEMO 2 adds user accounts (ADR 010 ends here): only the author of an announcement may edit it or change its status, and the next features (messages, notifications, sightings) need to know who the user is. The frontend (Angular) and the backend (Spring Boot) run on different ports and are also opened from a phone, so the login has to work across origins.
 - **Decision:**
-  - Users log in with email and password and receive a **JWT**, signed with HS256 using the secret from `JWT_SECRET` (`.env`). The frontend sends it in the `Authorization: Bearer <token>` header. The token is valid for **24 hours**; there is no refresh token, so after it expires the user logs in again.
+  - Users log in with email and password and receive a **JWT**, signed with HS256 using the secret from `JWT_SECRET` (`.env`), at least 32 characters (the backend does not start with a shorter one). The frontend sends it in the `Authorization: Bearer <token>` header. The token is valid for **24 hours**; there is no refresh token, so after it expires the user logs in again.
   - Passwords are stored only as BCrypt hashes. A password needs **at least 8 characters, one uppercase letter, one digit and one special character**, and at most 72 characters (the BCrypt limit).
   - Reading stays public: the list, the map, the details page, photos and posters work without an account. Registering and logging in are public too. Posting, editing, uploading photos and changing the status need a token, and only the owner of an announcement may change it.
   - Every announcement belongs to a user. The existing announcements are given to three demo accounts (`V6`), and after that the owner is required (`V8`).
-- **Consequences:** The server keeps no sessions, so restarting the backend does not log anyone out. A token cannot be revoked before it expires: logging out only deletes it from the browser. Changing `JWT_SECRET` logs everyone out. The contact name and phone stay on the announcement for now; messages without a public phone number come later in DEMO 2. The endpoints and errors are listed in `decisions/vanessza-decisions.md`.
+- **Consequences:** The server keeps no sessions, so restarting the backend does not log anyone out. A token cannot be revoked before it expires: logging out only deletes it from the browser. Changing `JWT_SECRET` logs everyone out. The contact name and phone stay on the announcement; since `V9` the phone is optional, so an owner can be reached only through messages (ADR 015). The endpoints and errors are listed in `decisions/vanessza-decisions.md`.
 
 ---
 
@@ -148,6 +147,6 @@ This document records the architectural, technological, and procedural decisions
 - **Context:** Users can now write to each other about an announcement without sharing a phone number, and get notified when a new announcement is posted in their area. The frontend has to find out about new messages and notifications while the user has the app open.
 - **Decision:**
   - Messages and notifications exist only in the app. There are no emails and no push notifications.
-  - The frontend asks the backend for the number of unread messages and notifications every **30 seconds** (polling), and an open conversation reloads its messages at the same interval.
+  - The frontend asks the backend for the number of unread messages every **30 seconds** (polling), and right after a conversation is opened; an open conversation reloads its messages at the same interval. Notifications have the same endpoints for polling, but no page in the frontend yet.
   - We do not use WebSockets: polling needs no extra library or server configuration, and works with the JWT login from ADR 014 as it is.
 - **Consequences:** A new message or notification can appear up to 30 seconds late, which is acceptable for lost and found pets. Every open tab sends a few small requests per minute. Users only find out about new messages when they open the app. If faster delivery is needed later, the polling can be replaced with WebSockets without changing the endpoints.

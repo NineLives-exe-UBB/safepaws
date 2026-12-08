@@ -4,12 +4,12 @@ This guide has two parts: how to use the app (section 0), and how to set it up a
 
 ## 0. Using SafePaws
 
-Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements** and **Map**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), **Post announcement**, your display name and **Log out** instead.
+Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements** and **Map**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), **Post announcement**, your display name and **Log out** instead.  On a phone the header takes two rows: the brand and **Log out** on top, the links below (**Post** instead of **Post announcement**, and without your display name).
 
 Reading is public: the list, the map, an announcement's page, its sightings and the posters work without an account. Posting, editing and resolving an announcement, sending messages and adding sightings need you to be logged in. For a local demo you can use the demo accounts in the root `README.md` (for example `ana@safepaws.dev` / `SafePaws1!`).
 
 ### Creating an account (`/register`)
-1. Click **Register** in the header (or **Create an account.** on the login page).
+1. Click **Register** in the header (or **Create an account** on the login page).
 2. Enter your **email address**, a **display name** (shown in the header) and a **password**. The password needs at least 8 characters, one uppercase letter, one digit and one special character (anything that is not a letter or a digit); the checklist under the field ticks each rule as you type. The maximum is 72 bytes, so about 72 characters without diacritics.
 3. Enter the password again in **Confirm password**. If they differ, the form says `Passwords do not match.`
 4. Click **Create account**. You are logged in straight away and taken back to the page you came from (or to the announcements list).
@@ -27,7 +27,7 @@ Reading is public: the list, the map, an announcement's page, its sightings and 
 
 ### Your announcements
 - An announcement you post is yours.
-- Only you can edit it, mark it resolved or active and add photos to it. **Edit** and **Mark as resolved** / **Mark as active** are shown only to the owner; everyone else sees **Send message** instead.
+- Only you can edit it, mark it resolved or active and add photos to it. **Edit** and **Mark as resolved** / **Mark as active** are shown only to the owner; everyone else sees **Send a message** instead.
 
 ### Browse announcements (`/announcements`)
 - Each card shows the main photo (or `No photo`), a LOST or FOUND label, the species, the pet name when there is one, the area and the date.
@@ -62,7 +62,7 @@ You need to be logged in: the **Post announcement** link only appears in the hea
 - Opened by clicking a card in the list, **View details** on a map pin, or the QR code on a poster.
 - Shows the photos (click a thumbnail to see another one), the details that were filled in, the date it was lost or found, the area and when it was posted.
 - **Contact:** the name and the phone number, when there is one. On a phone, tap the number to call.
-- **Send message:** shown to everyone except the owner; see **Sending a message** below.
+- **Send a message:** shown to everyone except the owner; see **Sending a message** below.
 - **Location:** a small map with the pin, when the announcement has one. For a lost pet it also shows the sightings (see **Adding a sighting** below).
 - **Download poster:** the printable PDF poster.
 - **Edit:** only for the owner; see **Editing an announcement** below.
@@ -83,14 +83,14 @@ Only the owner can edit an announcement.
 ### Sending a message
 Messages let people talk about an announcement without a public phone number. A conversation is always between the owner of the announcement and one other person.
 
-1. On an announcement that is not yours, click **Send message**. If you are not logged in, this takes you to the login page; after logging in, open the announcement again.
-2. The conversation page opens (`Conversation about Mitzi`, or `this pet` when the announcement has no name). Type your message (up to 1000 characters; the counter shows how many you used) and click **Send message**.
-3. Your messages are on one side, the other person's on the other, oldest first. The page checks for new messages every 30 seconds, so an answer can take up to half a minute to appear.
+1. On an announcement that is not yours, click **Send a message**. If you are not logged in, this takes you to the login page, and after logging in the conversation opens.
+2. The conversation page opens (`Conversation about Mitzi`, or the species, `Conversation about Cat`, when the announcement has no name). Type your message (up to 1000 characters; the counter shows how many you used) and click **Send message**. It is sent exactly as you wrote it.
+3. Your messages are on one side, the other person's on the other, oldest at the top. The page opens at the newest message and moves to a new one when it arrives, but stays where you are while you read older ones. It checks for new messages every 30 seconds, so an answer can take up to half a minute to appear.
 
 The owner cannot start a conversation: they answer the people who wrote to them, from the **Messages** page.
 
-- **Messages** (`/messages`, in the header): all your conversations, the one with the newest message first. Each one shows the pet name (or `Pet announcement`), the other person, the last message (`You: ` when you sent it), its date and how many new messages it has (`1 new message`). Click a conversation to open it. With no conversations, the page says `No conversations yet.`
-- The number next to **Messages** in the header is how many messages you have not read yet. It is updated every 30 seconds, and opening a conversation marks its messages as read.
+- **Messages** (`/messages`, in the header): all your conversations, the one with the newest message first. Each one shows the pet name (or the species), the other person, the last message (`You: ` when you sent it), its date and how many new messages it has (`1 new message`). Click a conversation to open it. With no conversations, the page says `No conversations yet.`
+- The number next to **Messages** in the header is how many messages you have not read yet. It is updated every 30 seconds, and right away when you open a conversation, which marks its messages as read.
 - If sending fails, the page says `Could not send your message. Please try again.` and keeps your text.
 
 ### Adding a sighting ("I saw it here")

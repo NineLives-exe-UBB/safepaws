@@ -208,7 +208,7 @@ safepaws/
 │       │   ├── components/               # header, announcement-card, announcement-popup, filter-bar, map
 │       │   ├── services/                 # AnnouncementService, AuthService, MessageService, SightingService (HTTP), auth guards and interceptor, LocationService (browser location), AnnouncementSearch
 │       │   ├── models/                   # Types: Announcement, Photo, User, Message, Sighting, filters and labels, MapPin, Coordinates
-│       │   └── shared/                   # Leaflet icon helper, DATE_FORMAT (one date format for the app)
+│       │   └── shared/                   # Leaflet icon helper, DATE_FORMAT and toDateTimeInputValue (dates), withFullStop (backend messages)
 │       ├── environments/                 # Backend API base URL (same host the page was opened from, port 8080)
 │       └── styles.css                    # Global styles and the CSS variables (colors, shadows, corners)
 ├── docs/                                 # Project documentation
@@ -223,10 +223,10 @@ safepaws/
 ### Frontend Styling
 - Every color, shadow and corner radius is a CSS variable in `frontend/src/styles.css`, named by its role (`--color-primary`, `--color-text-muted`, `--color-error`, `--radius-control`...). Components use them with `var(--name)`, never hex codes (ADR 012 in `decisions.md`).
 - Dates are shown with `DATE_FORMAT` (`shared/date-format.ts`), and types and species with `TYPE_LABELS` and `SPECIES_LABELS`.
-- Below 600px wide the layout switches to one column (header tabs on one row, filters in two columns).
+- Below 600px wide the layout switches to one column (filters in two columns). The header has its own breakpoint: below 960px it takes two rows (the brand and the account on top, the links below), and below 600px it hides the display name and shortens "Post announcement" to "Post".
 
 ### Configuration & Phone Access
-- Values that differ between machines come from `.env` (ADR 013): the database settings, `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` (the address in the poster QR code).
+- Values that differ between machines come from `.env` (ADR 013): `the database settings, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS and `FRONTEND_URL` (the address in the poster QR code).
 - The frontend calls the backend on port 8080 of the host it was opened from, so the app also works from a phone on the same Wi-Fi when opened at the laptop's IP.
 
 ### Cross-Origin Resource Sharing (CORS)
@@ -257,7 +257,7 @@ User accounts with JWT login (ADR 014 in `decisions.md`; endpoints and errors in
 - **Rules (`SecurityConfig`):** public are `POST /auth/register` and `/auth/login`, and `GET` on announcements, photos, posters and an announcement's sightings (also Swagger UI and `/v3/api-docs`). Everything else needs a valid token, otherwise `401 Authentication is required`: `GET /auth/me`, creating and changing announcements and photos, messages and conversations, adding and deleting sightings, and notifications. CSRF is disabled (no cookies are used) and CORS uses `CorsConfig`.
 - **Frontend:** `AuthService` keeps the token, its expiry and the user in the browser's local storage, and logs the user out when the token expires. `authInterceptor` adds the `Authorization` header to every backend request; when the backend answers `401` to a request that had a token, the user is sent to `/login` with the page they were on as `returnUrl`. The header shows **Messages** (with the unread count), **Post announcement**, the display name and **Log out** only when logged in. Route guards (`auth.guards.ts`): `loggedInGuard` sends a guest who opens `/announcements/new`, `/announcements/:id/edit`, `/messages` or a conversation to `/login` with that page as `returnUrl`; `guestGuard` sends a logged-in user who opens `/login` or `/register` to `/announcements`.
 - **Owner check:** `CurrentUserService.requireOwner()` lets only the owner edit an announcement, change its status or add photos; another user gets `403 Forbidden` (`You can only change your own announcements`). Checks run in the order `401`, `400`, `404`, `403`. `POST /announcements` saves the logged-in user as the owner, and `V8` makes `owner_id` required.
-- **`ownerId`** is in the responses of `GET /announcements/{id}`, `POST`, `PUT` and `PATCH` (not in the list), so the details page shows **Edit** and **Mark as resolved** / **Mark as active** only to the owner, and **Send message** to everyone else. The edit page checks it too, and shows `You can only change your own announcements.` to anyone else.
+- **`ownerId`** is in the responses of `GET /announcements/{id}`, `POST`, `PUT` and `PATCH` (not in the list), so the details page shows **Edit** and **Mark as resolved** / **Mark as active** only to the owner, and **Send a message** to everyone else. The edit page checks it too, and shows `You can only change your own announcements.` to anyone else.
 - **Messages and sightings:** `MessageService` lets a non-owner write only to the owner, and the owner answer only someone who wrote; only the two people in a conversation can read it. `SightingService` lets the reporter or the announcement owner delete a sighting. Both answer `403` otherwise (the exact errors are in `api.md`, sections 3.5 and 3.7).
 - The reporter's contact details (`contact_name`, `contact_phone`) are still stored on the announcement and returned by `GET /announcements/{id}`. Since `V9` the phone is optional, so the owner can be reached only through messages.
 

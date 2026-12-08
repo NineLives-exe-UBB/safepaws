@@ -2,7 +2,7 @@
 
 This folder contains the frontend of SafePaws, built with Angular.
 
-It handles the user interface: posting announcements, viewing them in a list, on the map and on their own page, marking them as resolved, and downloading the printable posters that the backend generates.
+It handles the user interface: accounts, posting and editing announcements, viewing them in a list, on the map and on their own page, marking them as resolved, messages between users, "I saw it here" sightings, and downloading the printable posters that the backend generates.
 
 ## How to run
 
@@ -61,9 +61,11 @@ Then open `http://<laptop IP>:4200` on the phone. The backend also needs the lap
 ```bash
 npm test                # run the tests in watch mode
 npm run test:coverage   # run the tests once, with the coverage report
+npm run format          # format src with Prettier
+npm run format:check    # check the formatting without changing anything
 ```
 
-`npm run test:coverage` fails if the coverage is under 70% (statements, branches, functions or lines). The report is printed in the terminal, and the detailed version is in `coverage/index.html`.
+`npm run test:coverage` fails if the coverage is under 70% (statements, branches, functions or lines). The report includes every file in `src/app` (except the tests, `auth.testing.ts` and `app.config.ts`), so a page without tests shows up with 0% instead of being left out. It is printed in the terminal, and the detailed version is in `coverage/index.html`.
 
 ### Build
 
@@ -79,7 +81,7 @@ The result is in `dist/frontend`.
 
 - **Gallery:** the main photo first, shown whole (portrait and landscape photos are not cropped), and the other photos as thumbnails.
 - **Details:** only the fields that are filled in, the contact with a `tel:` link (when there is a phone), a small map with the pin, and "Download poster".
-- **Owner:** when `ownerId` is the logged-in user, the page shows "Edit" (to `/announcements/:id/edit`) and "Mark as resolved" / "Mark as active", which call `PATCH /announcements/{id}/status` and show the announcement that the backend returns. Everyone else sees "Send message", which opens `/messages/:id/:ownerId` (or `/login` for a guest).
+- **Owner:** when `ownerId` is the logged-in user, the page shows "Edit" (to `/announcements/:id/edit`) and "Mark as resolved" / "Mark as active", which call `PATCH /announcements/{id}/status` and show the announcement that the backend returns. Everyone else sees "Send a message", which opens `/messages/:id/:ownerId`; a guest is sent to the login page by `loggedInGuard` and comes back to the conversation after logging in.
 - **Sightings (lost pets only):** `SightingService` loads `GET /announcements/{id}/sightings`. The map shows the place where the pet was lost and every sighting (`SIGHTING` pins), joined by the `trail` line in the order it was seen. On an active lost pet, a logged-in user clicks the map to open the "I saw it here" form (a `DRAFT` pin, the date and time, an optional note); a guest gets an "I saw it here" link to `/login` with a `returnUrl`. A sighting's popup has "Delete" for its reporter and for the owner.
 - **Not found:** an id that is not a positive whole number, or a 404 from the backend, shows "Announcement not found" with a link back to the list.
 
@@ -113,10 +115,16 @@ The list page has a filter bar (`<app-filter-bar>`, in `components/filter-bar`) 
 ## Messages
 
 - `MessageService` (`services/message.service.ts`) calls the messages endpoints.
-- **Header:** when logged in, "Messages" shows the number of unread messages, from `GET /messages/unread-count`, asked when the header loads and then every 30 seconds (ADR 015).
-- **`/messages`:** the list of conversations from `GET /conversations`, each linking to `/messages/:announcementId/:withUserId`.
-- **Conversation page:** loads the announcement and `GET /announcements/{id}/messages?with=<user>`, and reloads the messages every 30 seconds. Sending posts the text (max 1000 characters); when the logged-in user is the owner, it also sends `recipientId`, the other user.
+- **Header:** when logged in, "Messages" shows the number of unread messages, from `GET /messages/unread-count`, asked when the header loads, every 30 seconds (ADR 015), and right after a conversation is loaded (`conversationOpened$`), because the backend then marks its messages as read.
+- **`/messages`:** the list of conversations from `GET /conversations`, each linking to `/messages/:announcementId/:withUserId`. A pet without a name shows its species, like on the details page.
+- **Conversation page:** loads the announcement and `GET /announcements/{id}/messages?with=<user>`, and reloads the messages every 30 seconds. It opens at the newest message and scrolls to a new one, but does not move while the user reads older messages. Sending posts the text exactly as written, only without spaces at the start and end (max 1000 characters); when the logged-in user is the owner, it also sends `recipientId`, the other user.
 - Notifications have no page and no badge yet; the backend endpoints exist (see `docs/api.md`).
+
+## Header
+
+- **Over 960px:** the brand, the links, the user name and "Log out" on one row.
+- **600 to 960px:** two rows: the brand, the user name and "Log out" on top, the links below.
+- **Under 600px:** the same two rows, without the user name, and "Post" instead of "Post announcement", so the links fit on one line.
 
 ## Accounts
 
@@ -148,7 +156,7 @@ src/
 │   ├── components/   reusable pieces (header, announcement card, map popup, filter bar, map)
 │   ├── services/     calls to the backend (announcements, accounts, messages, sightings), route guards, the token interceptor, browser location, AnnouncementSearch
 │   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, filters, MapPin, Coordinates)
-│   └── shared/       Leaflet icon helper, DATE_FORMAT
+│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), withFullStopDATE_FORMAT
 ├── environments/     backend URL
 └── styles.css        global styles and the CSS variables
 ```
@@ -158,9 +166,9 @@ src/
 - **Colors, shadows and corners:** only the CSS variables from `src/styles.css` (`var(--color-primary)`, `var(--color-text-muted)`, `var(--radius-control)`...), never hex codes. A new color is first added there as a variable, named by its role.
 - **Dates:** the `date` pipe with `DATE_FORMAT` from `shared/date-format.ts` ("30 Oct 2026, 18:00").
 - **Types and species:** `TYPE_LABELS` and `SPECIES_LABELS` ("Lost", "Cat"), never the raw `LOST` or `CAT`.
-- **Wording:** "lost pet" for LOST, "found animal" for FOUND, "animal" when a text is about both, and a full stop at the end of every message.
-- **Formatting:** Prettier (`.prettierrc`). Before a pull request: `npm run test:coverage`, `npm run build` (no warnings) and `npx prettier --check src`.
-- **Phone screens:** below 600px every page has a one-column layout; check new pages in DevTools with a phone size.
+- **Wording:** "lost pet" for LOST, "found animal" for FOUND, "animal" when a text is about both. Every message of the app ends with a full stop; the messages of the backend have none, so they go through `withFullStop` (`shared/messages.ts`). What users write is never changed. Headings, buttons and links have no full stop.
+- **Formatting:** Prettier (`.prettierrc`). Before a pull request: `npm run test:coverage`, `npm run build` (no warnings) and `npm run format:check` (`npm run format` fixes it).
+- **Phone screens:** below 600px every page has a one-column layout; check new pages in DevTools with a phone size.  The header has its own breakpoint at 960px (see Header).
 
 ## Map component
 

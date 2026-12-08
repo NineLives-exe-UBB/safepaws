@@ -17,7 +17,7 @@ cp ../.env.example ../.env
 ```
 Ensure the database variables (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) match your local setup. The backend reads `.env` from `backend/` or from the repository root.
 
-**`JWT_SECRET` (required):** the secret that signs the login tokens (HS256). `.env.example` contains a placeholder, so a fresh `cp .env.example .env` starts. If you created your `.env` before the login was added, add the line yourself, otherwise the backend does not start (the placeholder `${JWT_SECRET}` cannot be resolved, and a blank or shorter value fails with `JWT_SECRET must be at least 32 characters`):
+**`JWT_SECRET` (required):** the secret that signs the login tokens (HS256). `.env.example` contains a placeholder, so a fresh `cp .env.example .env` starts. If you created your `.env` before the login was added, add the line yourself, otherwise the backend does not start (the placeholder `${JWT_SECRET}` cannot be resolved):
 ```bash
 JWT_SECRET=change-me-to-a-random-256-bit-secret-at-least-32-chars
 ```

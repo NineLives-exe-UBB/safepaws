@@ -27,7 +27,7 @@ We follow a feature-branch workflow derived from `main`:
 - **Sync before PR:** Pull the latest changes from `main` into your local branch before opening a PR.
 - **Run tests before opening PR:** Always run all test suites locally to ensure zero regressions:
   - Backend: `cd backend && ./mvnw verify` (Docker must be running, because the tests start PostgreSQL with Testcontainers)
-  - Frontend: `cd frontend && npm run test:coverage`, `npm run build` (no warnings) and `npx prettier --check src`
+  - Frontend: `cd frontend && npm run test:coverage`, `npm run build` (no warnings) and `npm run format:check`
 - **PR Description:** Clearly describe what was changed, why, and how to verify it.
 - **Review Requirements:**
   - Minimum of 1 peer approval required.
@@ -48,22 +48,22 @@ We follow a feature-branch workflow derived from `main`:
   - **No Build Artifacts in Git:** Never commit build artifacts, compiled binaries, or temporary directories (`target/`, `node_modules/`, `dist/`, `coverage/`, `.class`). Verify with `git status` that only intended source files are staged.
   - **Zero Credentials Policy:** Never hardcode passwords, API tokens, database credentials, or secret keys. Put them in `.env`, which is excluded via `.gitignore`, and read them in `application.properties` with `${NAME:default}`. Every new variable is also added to `.env.example`, with a safe local value (never a real password or your own IP address).
 - **Formatting:** Format all modified files before committing:
-  - **IntelliJ IDEA (Backend):** `Ctrl + Alt + L` (Windows/Linux) or `Cmd + Option + L` (macOS). Use single imports, never `import java.awt.*`.
-  - **VS Code (Frontend):** Prettier, with the settings in `frontend/.prettierrc`. Set Prettier as the default formatter and turn on **Format On Save**, or run `npx prettier --write src` before committing.
+  - **IntelliJ IDEA (Backend):** `Ctrl + Alt + L` (Windows/Linux) or `Cmd + Option + L` (macOS). Use single imports, never `import java.awt.*`. When reformatting a whole folder, choose only `src/main/java` and `src/test/java`: never reformat the SQL migrations (it changes their Flyway checksum and breaks every database that already ran them), `application.properties` or other resources.
+  - **VS Code (Frontend):** Prettier, with the settings in `frontend/.prettierrc`. Set Prettier as the default formatter and turn on **Format On Save**, or run `npm run format` before committing (`npm run format:check` only checks).
 
 ---
 
 ## 5. Project Conventions
 
 ### Database
-- **Migrations are never edited once merged.** A fix goes in a new migration. The next free version is in the last database decision (`V6` after DEMO 1).
+- **Migrations are never edited once merged.** A fix goes in a new migration. The next free version is V10 (kept up to date indatabase.md)
 - SQL and Java migrations share version numbers, and the CI guard only checks the SQL ones, so check `backend/src/main/java/db/migration/` too before choosing a number.
 
 ### Frontend
 - **Colors, shadows and corners** come only from the CSS variables in `frontend/src/styles.css` (`var(--color-primary)`, `var(--radius-control)`...). A new color is first added there as a variable, named by its role.
 - **Dates** are shown with `DATE_FORMAT` from `shared/date-format.ts` ("30 Oct 2026, 18:00").
 - **Types and species** are shown with `TYPE_LABELS` and `SPECIES_LABELS` ("Lost", "Cat"), never the raw `LOST` or `CAT`.
-- **Wording:** "lost pet" for LOST, "found animal" for FOUND, "animal" when a text is about both, "Area" for the area field, and a full stop at the end of every message.
+- **Wording:** "lost pet" for LOST, "found animal" for FOUND, "animal" when a text is about both, "Area" for the area field. Every message of the app ends with a full stop (backend messages go through `withFullStop`); headings, buttons and links have none, and what users write is never changed.
 
 ---
 
