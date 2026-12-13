@@ -35,7 +35,7 @@ Where the tests live:
 
 The frontend calls the backend on port 8080 of the host it was opened from (`http://localhost:8080` on the laptop). To test from a phone, follow "Opening the app from a phone" in `usage-guide.md`. If port 8080 is taken, start the backend with `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8099` for API testing only; UI testing needs the backend on 8080.
 
-Test data comes from the Flyway migrations (`V2` to `V9`, see `database.md`): 22 announcements (12 LOST, 10 FOUND; 18 ACTIVE, 4 RESOLVED; 10 without a pet name; all with coordinates) in 8 cities (Cluj-Napoca and nearby, Brașov, Timișoara, Iași, Sibiu, Oradea), and 25 photos. Every announcement has exactly one main photo; Mitzi and Rex keep photo ids 1 and 2, and announcements 9, 13 and 21 have 2 photos each (gallery). `Iosefin, Timisoara` and `Tatarasi, Iasi` are written without diacritics on purpose, for the search. The dates of the announcements added in `V3` depend on when the migration ran, so scenarios don't use exact dates. To test an announcement without photos or without coordinates, create one through the API (with a token, see section M).
+Test data comes from the Flyway migrations (`V2` to `V10`, see `database.md`): 22 announcements (12 LOST, 10 FOUND; 17 ACTIVE, 5 RESOLVED; 10 without a pet name; all with coordinates) in 8 cities (Cluj-Napoca and nearby, Brașov, Timișoara, Iași, Sibiu, Oradea), and 25 photos. Every announcement has exactly one main photo; Mitzi and Rex keep photo ids 1 and 2, and announcements 9, 13 and 21 have 2 photos each (gallery). `Iosefin, Timisoara` and `Tatarasi, Iasi` are written without diacritics on purpose, for the search. The dates of the announcements added in `V3` depend on when the migration ran, so scenarios don't use exact dates. To test an announcement without photos or without coordinates, create one through the API (with a token, see section M).
 
 Accounts (`V6`): `ana@safepaws.dev`, `mihai@safepaws.dev` and `elena@safepaws.dev`, password `SafePaws1!` (user ids 1, 2 and 3). Every announcement has an owner (`V8`): of the 22 demo announcements Ana owns 8 (1, 4, 7, 10, 13, 16, 19, 22), Mihai 7 (2, 8, 9, 11, 12, 17, 20) and Elena 7 (3, 5, 6, 14, 15, 18, 21). Ready-made requests with these accounts are in `backend/auth.http`. The frontend keeps the session in local storage under `safepaws.session`. To reset the data: `docker compose down -v`, then start again.
 
@@ -93,7 +93,7 @@ Page `/announcements` (`/` redirects there), endpoints `GET /announcements`, `GE
 
 | ID | Scenario | Steps | Expected | Status |
 |---|---|---|---|---|
-| C1 | list with data | open `/announcements` on a fresh database | 18 cards (only ACTIVE by default), newest event date first, so the order matches the date on each card; each card shows the main photo, LOST or FOUND label, species, pet name when there is one, area, date (`30 Oct 2026, 18:00`), `Download poster`; a card without photos (create one through the API) shows `No photo` | ready |
+| C1 | list with data | open `/announcements` on a fresh database | 17 cards (only ACTIVE by default), newest event date first, so the order matches the date on each card; each card shows the main photo, LOST or FOUND label, species, pet name when there is one, area, date (`30 Oct 2026, 18:00`), `Download poster`; a card without photos (create one through the API) shows `No photo` | ready |
 | C2 | empty list | `DELETE FROM announcement` in psql, reload | API returns `[]`, page shows `There are no announcements yet.` (reset data afterwards) | ready |
 | C3 | backend down | stop the backend, reload | page shows `Could not load the announcements. Please try again later.` | ready |
 | C4 | one announcement | `GET /announcements/1` | `200`, all fields of Mitzi, `status: ACTIVE` | ready |
@@ -133,7 +133,7 @@ Endpoint `GET /announcements/{id}/poster` (file `announcement-{id}-poster.pdf`),
 | E1 | default | no parameters | only ACTIVE, newest event date first | ready |
 | E2 | type | `type=LOST`, then `type=FOUND` | only that type; the two together give the full active list | ready |
 | E3 | species | `species=CAT`, `DOG`, `OTHER` | only that species, each one not empty | ready |
-| E4 | status | choose `Resolved` in the status dropdown | only the 4 resolved announcements, the URL has `?status=RESOLVED` | ready |
+| E4 | status | choose `Resolved` in the status dropdown | only the 5 resolved announcements, the URL has `?status=RESOLVED` | ready |
 | E5 | combination | `type=LOST&species=CAT&area=cluj` | every result matches all three | ready |
 | E6 | invalid value | `type=lost`, `species=HAMSTER`, `status=DELETED` | `400` with the allowed values (enum values are case sensitive) | ready |
 | E7 | filter bar | pick Type, Species, Status in the bar | list updates, URL gets the parameters | ready |
