@@ -1,6 +1,6 @@
 # Matei's decisions and messages
 
-Decisions and team messages for the database cards "Search support & demo data", "Complete & presentable demo data", and, in the sections at the end, "Users table & announcement owners" (DEMO 2) and "Notifications and optional phone in the database" (DEMO 2).
+Decisions and team messages for the database cards "Search support & demo data", "Complete & presentable demo data", and, in the sections at the end, "Users table & announcement owners" (DEMO 2), "Notifications and optional phone in the database" (DEMO 2) and "Migration V10 and demo data" (DEMO 3).
 
 ## Decisions
 
@@ -164,3 +164,48 @@ Migration `V9__notifications_and_optional_phone.sql`. The columns, indexes and d
 #### Tudor
 
 > For `architecture.md`: `V9` adds the `notification` table, the notification area on `users` and the optional `contact_phone`, plus demo messages and sightings. The details are in `database.md`, and the ER diagram has the new table and columns.
+
+---
+
+## DEMO 3: rewards, boosts, demo payments and SafePaws Tag orders
+
+Migration `V10__payments_tags_and_rewards.sql`. The columns, indexes, test cards and rewards are in `database.md`.
+
+### Decisions
+
+- **Money is `NUMERIC(10,2)`:** `reward`, `balance`, `amount` and every price on `tag_order`. Map them to `BigDecimal`, never `double`.
+- **Whole numbers are `INTEGER`:** `exp_month`, `exp_year` and `quantity`, so they map to `Integer` with `ddl-auto=validate` (a `SMALLINT` column would need `Short`).
+- **The declined card is a column:** `demo_card.always_declined` is `true` only for `4000 0000 0000 0002`, so the payment service doesn't need a card number in the code. The holder name is not checked.
+- **Only the last 4 digits are kept:** `payment.card_last4`. The CVC is in `demo_card` only because the test cards are public.
+- **A payment is for a boost or for a tag order, never both** (`ck_payment_one_purpose`). Cash on delivery orders have no payment. Deleting a boosted announcement keeps its payment and only empties `announcement_id`.
+- **Order numbers come from the database:** when `order_number` is left out of the insert, it gets `SP-<year>-<number>` from `tag_order_number_seq` (`SP-2026-0001`, `SP-2026-0002`, ...). The numbering does not restart each year.
+- **The prices on an order must add up:** `subtotal = unit_price × quantity` and `total = subtotal + shipping + cod_fee`, and `cod_fee` is `0` for `CARD`. The price list itself is only in the backend.
+- **The reward is only checked to be positive in the database.** LOST only, whole number and at most 10000 are backend rules, so editing an announcement's type can't fail with a database error.
+- **Rocky (17, Mihai's) is resolved in `V10`,** so a fresh database has 5 resolved announcements and the About page doesn't show zeros.
+- **Next migration is `V11`.**
+
+### Messages
+
+#### Patrick
+
+> `V10` is on main. Test cards are in `demo_card` (`card_number`, `holder_name`, `exp_month`, `exp_year`, `cvc`, `balance`, `always_declined`); the 4 cards are in `database.md`. Suggested order of checks: unknown number or wrong CVC (400), expired: `exp_year`/`exp_month` before the current month (400), `always_declined` (402), `balance < amount` (402). Lower the balance with `UPDATE ... SET balance = balance - ? WHERE id = ? AND balance >= ?` and treat 0 updated rows as "Insufficient funds", so two payments at the same time can't overdraw; the database also rejects a negative balance. For the boost, save a `payment` with `user_id`, `announcement_id`, `amount` 9.99 and `card_last4`, and set `announcement.boosted_until`. Nothing in the demo data is boosted.
+
+#### Antonia
+
+> `tag_order` has the same columns as your card. `order_number` is filled in by the database when it's not in the insert, so in the entity use `@Column(insertable = false, updatable = false)` with Hibernate's `@Generated` (event `INSERT`), and the saved entity will have it. `status` defaults to `PLACED`, `cod_fee` to `0`. The database rejects an order whose amounts don't add up, a `cod_fee` on a card order, a phone that isn't `07` + 8 digits and a postal code that isn't 6 digits, but give your own 400 first. For a card order, save a `payment` with `tag_order_id` and no `announcement_id`.
+
+#### Alexandru
+
+> `announcement.reward` is `NUMERIC(10,2)`, nullable, so map it to `BigDecimal`; the database only rejects 0 and negative values. For `/api/stats` on a fresh database: `reunited` 5, `activeLost` 7, `activeFound` 9, `sightings` 4, `users` 3.
+
+#### Luca and Vanessza
+
+> The 4 test cards for the "Demo mode" box: `4242 4242 4242 4242` paid, `4000 0000 0000 0002` declined, `4000 0000 0000 9995` insufficient funds (balance 5 lei), `4000 0000 0000 0069` expired (12/2025). All have CVC `123`, and the first three expire 12/2030. Every lost pet in the demo data has a reward (100 to 500 lei); the found ones have none.
+
+#### Jessica
+
+> After `docker compose down -v`: 17 active and 5 resolved announcements (Rocky, 17, is now resolved), a reward on all 12 LOST ones, the 4 test cards with their full balances, and no boosts, tag orders or payments. Each payment lowers the card's balance, so the 4242 card runs out after about 100 boosts; a reset restores it. `testing.md` lines 38, 96 and 136 already have the new counts.
+
+#### Tudor
+
+> For `architecture.md`: `V10` adds `reward` and `boosted_until` on `announcement` and the `demo_card`, `tag_order` and `payment` tables. The details are in `database.md`, and the ER diagram has the new tables and columns.
