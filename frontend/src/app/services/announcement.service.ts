@@ -17,6 +17,7 @@ import {
   toQueryParams,
 } from '../models/announcement-filters.model';
 import { Photo } from '../models/photo.model';
+import { BoostRequest, BoostResponse } from '../models/boost.model';
 
 @Injectable({
   providedIn: 'root',
@@ -59,6 +60,14 @@ export class AnnouncementService {
 
   updateStatus(id: number, status: AnnouncementStatus): Observable<Announcement> {
     return this.http.patch<Announcement>(`${this.announcementsUrl}/${id}/status`, { status });
+  }
+
+  /** Pays for a boost with a demo card. The endpoint is under /api, unlike the older ones. */
+  boost(id: number, payment: BoostRequest): Observable<BoostResponse> {
+    return this.http.post<BoostResponse>(
+      `${environment.apiUrl}/api/announcements/${id}/boost`,
+      payment,
+    );
   }
 
   /** The photo marked as main, or the first one; null when there are no photos. */

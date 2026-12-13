@@ -5,9 +5,10 @@ import { AnnouncementService } from '../../services/announcement.service';
 import { RouterLink } from '@angular/router';
 import { TYPE_LABELS } from '../../models/announcement-filters.model';
 import { DATE_FORMAT } from '../../shared/date-format';
+import { AnnouncementBadges } from '../announcement-badges/announcement-badges';
 
 @Component({
-  imports: [DatePipe, RouterLink],
+  imports: [AnnouncementBadges, DatePipe, RouterLink],
   selector: 'app-announcement-card',
   styleUrl: './announcement-card.css',
   templateUrl: './announcement-card.html',
