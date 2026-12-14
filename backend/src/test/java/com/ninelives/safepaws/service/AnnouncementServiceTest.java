@@ -562,4 +562,105 @@ class AnnouncementServiceTest {
         verify(currentUserService).requireOwner(announcement);
         verify(announcementRepository, never()).save(any(Announcement.class));
     }
+
+
+        @Test
+        void boostedAnnouncementsComeFirstWithNewestSorting() {
+        LocalDateTime now = LocalDateTime.now();
+
+        Announcement regular = storedAnnouncement(1L, Species.CAT, "Regular");
+        Announcement boostedNewer = storedAnnouncement(2L, Species.DOG, "Boosted Newer");
+        Announcement expired = storedAnnouncement(3L, Species.CAT, "Expired");
+        Announcement boostedOlder = storedAnnouncement(4L, Species.DOG, "Boosted Older");
+
+        boostedNewer.setBoostedUntil(now.plusDays(2));
+        boostedOlder.setBoostedUntil(now.plusDays(1));
+        expired.setBoostedUntil(now.minusDays(1));
+
+        // Repository already returns announcements in newest-first order
+        when(announcementRepository.findAll(anySpecification(), any(Sort.class)))
+                .thenReturn(List.of(regular, boostedNewer, expired, boostedOlder));
+
+        List<AnnouncementSummaryResponse> result =
+                announcementService.findAll(AnnouncementFilter.none());
+
+        // Active boosts first, preserving order inside both groups
+        assertThat(result)
+                .extracting(AnnouncementSummaryResponse::id)
+                .containsExactly(2L, 4L, 1L, 3L);
+
+        assertThat(result.get(0).boostedUntil()).isNotNull();
+        assertThat(result.get(2).boostedUntil()).isNull();
+        }
+
+        @Test
+        void boostedAnnouncementsComeFirstWithOldestSorting() {
+        LocalDateTime now = LocalDateTime.now();
+
+        Announcement regularOldest = storedAnnouncement(1L, Species.CAT, "Regular Oldest");
+        Announcement boostedOldest = storedAnnouncement(2L, Species.DOG, "Boosted Oldest");
+        Announcement boostedNewer = storedAnnouncement(3L, Species.CAT, "Boosted Newer");
+        Announcement regularNewest = storedAnnouncement(4L, Species.DOG, "Regular Newest");
+
+        boostedOldest.setBoostedUntil(now.plusDays(1));
+        boostedNewer.setBoostedUntil(now.plusDays(2));
+
+        when(announcementRepository.findAll(anySpecification(), any(Sort.class)))
+                .thenReturn(List.of(
+                        regularOldest, boostedOldest, boostedNewer, regularNewest
+                ));
+
+        AnnouncementFilter filter = new AnnouncementFilter(
+                null, null, null, null, null, null,
+                null, null, null, "oldest"
+        );
+
+        List<AnnouncementSummaryResponse> result =
+                announcementService.findAll(filter);
+
+        assertThat(result)
+                .extracting(AnnouncementSummaryResponse::id)
+                .containsExactly(2L, 3L, 1L, 4L);
+        }
+
+        @Test
+        void boostedAnnouncementsComeFirstWithClosestSorting() {
+        LocalDateTime now = LocalDateTime.now();
+
+        Announcement regularNear = at(
+                storedAnnouncement(1L, Species.CAT, "Regular Near"),
+                46.7690, 23.5900
+        );
+
+        Announcement boostedFar = at(
+                storedAnnouncement(2L, Species.DOG, "Boosted Far"),
+                46.7880, 23.6510
+        );
+
+        Announcement boostedNear = at(
+                storedAnnouncement(3L, Species.CAT, "Boosted Near"),
+                46.7730, 23.5900
+        );
+
+        Announcement regularFar = at(
+                storedAnnouncement(4L, Species.DOG, "Regular Far"),
+                46.7740, 23.5900
+        );
+
+        boostedFar.setBoostedUntil(now.plusDays(1));
+        boostedNear.setBoostedUntil(now.plusDays(1));
+
+        when(announcementRepository.findAll(anySpecification(), any(Sort.class)))
+                .thenReturn(List.of(
+                        regularNear, boostedFar, boostedNear, regularFar
+                ));
+
+        List<AnnouncementSummaryResponse> result =
+                announcementService.findAll(locationFilter(null, "closest"));
+
+        assertThat(result)
+                .extracting(AnnouncementSummaryResponse::id)
+                .containsExactly(3L, 2L, 1L, 4L);
+        }
+
 }

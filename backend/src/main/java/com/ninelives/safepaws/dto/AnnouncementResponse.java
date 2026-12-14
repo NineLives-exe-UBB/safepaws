@@ -24,6 +24,7 @@ public record AnnouncementResponse(
         String contactPhone,
         Integer reward,
         AnnouncementStatus status,
+        LocalDateTime boostedUntil,
         LocalDateTime createdAt,
         List<PhotoResponse> photos
 ) {

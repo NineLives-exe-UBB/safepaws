@@ -104,7 +104,7 @@ class AnnouncementControllerTest {
                 LocalDateTime.of(2026, 11, 1, 9, 15),
                 46.7712, 23.6236, "Mărăști, Cluj-Napoca",
                 "Ion Radu", "0740123456",
-                null, status, LocalDateTime.of(2026, 11, 1, 10, 0), List.of()
+                null, status, null, LocalDateTime.of(2026, 11, 1, 10, 0), List.of()
         );
     }
 
@@ -319,11 +319,11 @@ class AnnouncementControllerTest {
             when(announcementService.findAll(any())).thenReturn(List.of(
                     new AnnouncementSummaryResponse(13L, AnnouncementType.LOST, "Max", Species.DOG,
                             "Someșeni, Cluj-Napoca", 46.788, 23.651, null, LocalDateTime.of(2026, 11, 2, 7, 0),
-                            AnnouncementStatus.ACTIVE, null,
+                            AnnouncementStatus.ACTIVE, null, null,
                             List.of(new AnnouncementSummaryResponse.PhotoSummary(3L, "/photos/3", true))),
                     new AnnouncementSummaryResponse(11L, AnnouncementType.FOUND, null, Species.CAT,
                             "Între Lacuri, Cluj-Napoca", null, null, null, LocalDateTime.of(2026, 11, 1, 17, 0),
-                            AnnouncementStatus.RESOLVED, null, List.of())));
+                            AnnouncementStatus.RESOLVED, null, null,List.of())));
 
             mockMvc.perform(get("/announcements"))
                     .andExpect(status().isOk())
@@ -385,7 +385,7 @@ class AnnouncementControllerTest {
             when(announcementService.findAll(any())).thenReturn(List.of(
                     new AnnouncementSummaryResponse(6L, AnnouncementType.FOUND, null, Species.DOG,
                             "Centru, Cluj-Napoca", 46.769, 23.59, 0.1, LocalDateTime.of(2026, 11, 2, 7, 0),
-                            AnnouncementStatus.ACTIVE, null, List.of())));
+                            AnnouncementStatus.ACTIVE, null, null,List.of())));
 
             mockMvc.perform(get("/announcements").param("lat", "46.77").param("lng", "23.59"))
                     .andExpect(status().isOk())
@@ -685,7 +685,7 @@ class AnnouncementControllerTest {
                     1L, 5L, AnnouncementType.LOST, Species.DOG, "Oscar",
                     null, null, null, LocalDateTime.of(2026, 11, 1, 9, 15),
                     null, null, "Mărăști, Cluj-Napoca", "Ion Radu", null, 200,
-                    AnnouncementStatus.ACTIVE, LocalDateTime.of(2026, 11, 1, 10, 0), List.of());
+                    AnnouncementStatus.ACTIVE, null, LocalDateTime.of(2026, 11, 1, 10, 0), List.of());
             when(announcementService.create(any())).thenReturn(withReward);
 
             postJson(jsonWithReward("LOST", "200"))
