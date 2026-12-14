@@ -180,3 +180,18 @@
     font-size: 0.875rem;
   }
 }
+
+.profile-link {
+  padding: 6px 8px;
+  border-radius: var(--radius-control);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.profile-link:hover,
+.profile-link.active {
+  background: var(--color-on-primary-hover);
+  text-decoration: underline;
+}

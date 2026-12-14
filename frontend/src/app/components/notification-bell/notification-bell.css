@@ -160,3 +160,18 @@
     width: min(360px, calc(100% - 24px));
   }
 }
+
+.see-all-link {
+  display: block;
+  padding: 12px 14px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.see-all-link:hover {
+  background: var(--color-primary-light);
+}

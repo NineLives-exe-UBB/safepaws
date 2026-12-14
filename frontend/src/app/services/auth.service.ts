@@ -134,6 +134,23 @@ export class AuthService {
       // nothing to do: the user stays logged in until the page is closed
     }
   }
+
+  /**
+   * Updates the user stored in the current session.
+   * The header reads from this signal, so it updates immediately.
+   */
+  updateCurrentUser(user: User): void {
+    const currentSession = this.session();
+
+    if (!currentSession) {
+      return;
+    }
+
+    this.start({
+      ...currentSession,
+      user,
+    });
+  }
 }
 
 /**
