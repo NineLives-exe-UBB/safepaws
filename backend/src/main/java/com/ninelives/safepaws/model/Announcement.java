@@ -65,6 +65,9 @@ public class Announcement {
     @Column(name = "reward", precision = 10, scale = 2)
     private BigDecimal reward;
 
+    @Column(name = "boosted_until")
+    private LocalDateTime boostedUntil;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 10)
     private AnnouncementStatus status = AnnouncementStatus.ACTIVE;
@@ -207,4 +210,13 @@ public class Announcement {
     public void setOwner(User owner) {
         this.owner = owner;
     }
+
+    public LocalDateTime getBoostedUntil() {
+        return boostedUntil;
+    }
+
+    public void setBoostedUntil(LocalDateTime boostedUntil) {
+        this.boostedUntil = boostedUntil;
+    }
+
 }

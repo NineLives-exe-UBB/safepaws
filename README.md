@@ -22,6 +22,25 @@ SafePaws is a collaborative web platform designed to help communities report, tr
 
 ---
 
+
+## 💳 Announcement Boosts (DEMO 2)
+
+Announcement owners can pay **9.99 lei** to boost an active announcement using the demo payment system.
+
+- **7-day visibility:** Boosted announcements appear before regular announcements for 7 days.
+- **Existing sorting preserved:** `newest`, `oldest`, and `closest` still apply within boosted and regular groups.
+- **Repeat purchases:** Buying another boost resets the expiration to 7 days from the new payment date.
+- **Secure demo payments:** Card details are validated, and payment history stores only the last four card digits.
+- **Atomic transactions:** The card deduction, payment record, and boost update are committed or rolled back together.
+- **Optional confirmation:** A payment confirmation email can be requested during checkout.
+- **Owner-only:** Only the announcement owner can boost an `ACTIVE` announcement.
+
+**API:** `POST /api/announcements/{id}/boost`
+
+See [API Specification](./docs/api.md) for request fields, responses, and error codes.
+
+---
+
 ## 🛠️ Tech Stack
 
 - **Backend:** Java 21, Spring Boot 4.1 (Spring Web, Spring Data JPA, Bean Validation, Spring Security with JWT login), SpringDoc OpenAPI (Swagger UI), OpenPDF (posters), ZXing (QR codes)

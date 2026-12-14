@@ -33,6 +33,7 @@ SafePaws exposes a RESTful web API for lost and found pets, photo attachments, p
 | `GET` | `/notifications/unread-count` | Returns how many notifications I have not read | Token | Alexandru | Number on the bell (every 30 seconds) |
 | `PATCH` | `/notifications/{id}/read` | Marks one notification as read | Token | Alexandru | Clicking a notification |
 | `PATCH` | `/notifications/read-all` | Marks all my notifications as read | Token | Alexandru | `Mark all as read` under the bell |
+| `POST` | `/api/announcements/{id}/boost` | Boosts an active announcement for 7 days after a 9.99 lei payment | Token; owner only | Patrick | Boost checkout page |
 
 ### Authentication & Permissions
 
@@ -159,6 +160,10 @@ Creates a new lost or found announcement.
 ---
 
 #### `GET /announcements`
+Announcements with an active boost (`boostedUntil` in the future) appear first. Within boosted and regular groups, the selected sorting (`newest`, `oldest`, or `closest`) is preserved.
+
+Each announcement summary includes `boostedUntil`, which is `null` for announcements that have never been boosted. Expired boosts retain their expiration date but no longer receive priority.
+
 Returns the announcements that match the optional query parameters, as a lightweight summary projection (`AnnouncementSummaryResponse`) without detailed descriptions or contact information. All parameters combine with AND.
 
 **Without any parameter:** only `ACTIVE` announcements, newest `eventDate` first (ties by `id`, highest first).
@@ -222,6 +227,8 @@ Blank text parameters are ignored. In `color`, `breed` and `area`, `%` and `_` a
 ---
 
 #### `GET /announcements/{id}`
+The response includes `boostedUntil`, an ISO 8601 datetime indicating when the announcement's boost expires, or `null` if the announcement has never been boosted.
+
 Returns a single announcement by its unique identifier, including full details, coordinates, reporter contact info, and all associated photo metadata. Public.
 
 The response also has `"ownerId"` (the id of the user who posted it), so the frontend can show the owner's actions only to the owner.
@@ -324,6 +331,65 @@ The whole updated announcement, in the same format as `GET /announcements/{id}`,
 - `403 Forbidden` (`You can only change your own announcements`): the user is not the owner. Checked last.
 
 ---
+
+#### `POST /api/announcements/{id}/boost`
+
+Boosts an announcement for 7 days using the demo payment system.
+
+**Authentication:** JWT token required. Only the announcement owner can purchase a boost.
+
+**Requirements:**
+- The announcement must have `ACTIVE` status.
+- Each boost costs 9.99 lei.
+- Purchasing another boost resets the expiration to 7 days from the new payment date.
+
+##### Request Body
+
+```json
+{
+  "cardNumber": "4242424242424242",
+  "holderName": "SafePaws Demo",
+  "expMonth": 12,
+  "expYear": 2030,
+  "cvc": "123",
+  "email": "customer@example.com"
+}
+```
+
+The `email` field is optional. When provided, a payment confirmation email is sent after the transaction commits successfully.
+
+Card details are validated by `DemoPaymentService`. The full card number and CVC are never stored in the payment history.
+
+##### Response — `200 OK`
+
+Returns the updated announcement, including the `boostedUntil` field.
+
+Example (relevant field only):
+
+```json
+{
+  "boostedUntil": "2026-12-21T10:00:00"
+}
+```
+
+##### Boost Behavior
+
+- An active boost lasts exactly 7 days from purchase.
+- Boosted announcements appear before regular announcements.
+- Existing sorting (`newest`, `oldest`, `closest`) is preserved within each group.
+- Expired boosts automatically lose priority.
+- The card deduction, payment record, and announcement update execute in a single database transaction.
+- Payment history records the user, announcement, amount, and last four card digits.
+
+##### Error Responses
+
+| Status | Description |
+|--------|-------------|
+| `400 Bad Request` | Invalid card details, expired card, invalid email, or announcement not ACTIVE |
+| `401 Unauthorized` | Missing or invalid authentication token |
+| `402 Payment Required` | Payment declined or insufficient demo card balance |
+| `403 Forbidden` | The authenticated user does not own the announcement |
+| `404 Not Found` | Announcement does not exist |
 
 ### 3.2 Photos & Media
 

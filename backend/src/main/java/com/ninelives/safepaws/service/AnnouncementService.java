@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.service;
 
+import java.time.LocalDateTime;
 import com.ninelives.safepaws.dto.AnnouncementFilter;
 import com.ninelives.safepaws.dto.AnnouncementRequest;
 import com.ninelives.safepaws.dto.AnnouncementResponse;
@@ -79,6 +80,18 @@ public class AnnouncementService {
             // a stable sort: equal distances keep the database order, newest event first
             matches = matches.stream().sorted(Comparator.comparingDouble(Match::distanceKm)).toList();
         }
+
+
+        LocalDateTime now = LocalDateTime.now();
+
+        matches = matches.stream()
+                .sorted(Comparator.comparing((Match match) -> {
+                    LocalDateTime boostedUntil = match.announcement().getBoostedUntil();
+                    return boostedUntil == null || !boostedUntil.isAfter(now);
+                }))
+                .toList();
+
+
         if (matches.isEmpty()) {
             return List.of();
         }
@@ -195,6 +208,7 @@ public class AnnouncementService {
                 announcement.getContactPhone(),
                 toRewardInt(announcement.getReward()),
                 announcement.getStatus(),
+                ApiTime.toSeconds(announcement.getBoostedUntil()),
                 ApiTime.toSeconds(announcement.getCreatedAt()),
                 photos.stream()
                         .map(photo -> new PhotoResponse(
@@ -228,6 +242,7 @@ public class AnnouncementService {
                 distanceKm,
                 ApiTime.toSeconds(announcement.getEventDate()),
                 announcement.getStatus(),
+                ApiTime.toSeconds(announcement.getBoostedUntil()),
                 toRewardInt(announcement.getReward()),
                 photos.stream()
                         .map(photo -> new AnnouncementSummaryResponse.PhotoSummary(
