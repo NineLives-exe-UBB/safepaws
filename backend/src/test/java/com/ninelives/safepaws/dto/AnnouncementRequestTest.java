@@ -15,7 +15,7 @@ class AnnouncementRequestTest {
     private static AnnouncementRequest request(String petName, String breed, String area,
                                                String contactName, String contactPhone) {
         return new AnnouncementRequest(AnnouncementType.LOST, Species.CAT, petName, breed, null, null,
-                EVENT_DATE, null, null, area, contactName, contactPhone);
+                EVENT_DATE, null, null, area, contactName, contactPhone, null);
     }
 
     @Test

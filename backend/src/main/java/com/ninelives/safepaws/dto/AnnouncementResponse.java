@@ -22,6 +22,7 @@ public record AnnouncementResponse(
         String area,
         String contactName,
         String contactPhone,
+        Integer reward,
         AnnouncementStatus status,
         LocalDateTime createdAt,
         List<PhotoResponse> photos

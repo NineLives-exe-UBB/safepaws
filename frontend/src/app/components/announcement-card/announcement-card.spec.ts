@@ -52,6 +52,20 @@ describe('AnnouncementCard', () => {
     expect(compiled.querySelector('.pet-name')?.textContent).toContain('Misi');
   });
 
+  it('should show the reward and the boost badges only when they apply', async () => {
+    const plain = await render(announcement);
+    expect(plain.querySelector('.badge')).toBeNull();
+
+    const badges = await render({
+      ...announcement,
+      reward: 200,
+      boostedUntil: '2099-01-01T00:00:00',
+    });
+
+    expect(badges.querySelector('.reward')?.textContent).toBe('Reward: 200 lei');
+    expect(badges.querySelector('.boosted')?.textContent).toBe('Boosted');
+  });
+
   it('should not show a pet name when there is none', async () => {
     const compiled = await render({ ...announcement, petName: null });
 

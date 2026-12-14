@@ -25,6 +25,10 @@
     @if (announcement().petName) {
       <p class="pet-name">{{ announcement().petName }}</p>
     }
+    <app-announcement-badges
+      [reward]="announcement().reward"
+      [boostedUntil]="announcement().boostedUntil"
+    />
     <p class="area">{{ announcement().area }}</p>
     @if (distanceText(); as distance) {
       <p class="distance">{{ distance }}</p>

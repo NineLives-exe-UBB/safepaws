@@ -66,6 +66,12 @@
 
           <p class="subtitle">{{ subtitle() }}</p>
 
+          <app-announcement-badges
+            class="badges"
+            [reward]="announcement.reward"
+            [boostedUntil]="announcement.boostedUntil"
+          />
+
           <dl class="facts">
             @if (announcement.breed) {
               <dt>Breed</dt>
@@ -119,6 +125,12 @@
               >
                 {{ announcement.status === 'ACTIVE' ? 'Mark as resolved' : 'Mark as active' }}
               </button>
+
+              @if (announcement.status === 'ACTIVE') {
+                <a class="button boost" [routerLink]="['/announcements', announcement.id, 'boost']">
+                  Boost for {{ boostDays }} days · {{ boostPrice }} lei
+                </a>
+              }
             } @else if (announcement.ownerId != null) {
               <a
                 class="button message-link"

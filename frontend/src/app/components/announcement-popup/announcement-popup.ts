@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { AnnouncementSummary, SPECIES_LABELS } from '../../models/announcement.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { DATE_FORMAT } from '../../shared/date-format';
+import { AnnouncementBadges } from '../announcement-badges/announcement-badges';
 
 /** What the map shows when a pin is clicked. */
 @Component({
-  imports: [DatePipe, RouterLink],
+  imports: [AnnouncementBadges, DatePipe, RouterLink],
   selector: 'app-announcement-popup',
   styleUrl: './announcement-popup.css',
   templateUrl: './announcement-popup.html',

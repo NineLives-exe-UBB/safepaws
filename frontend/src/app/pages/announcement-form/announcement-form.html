@@ -119,6 +119,24 @@
             <small class="field-error">{{ message }}</small>
           }
         </div>
+
+        @if (form.controls.type.value === 'LOST') {
+          <div class="form-group">
+            <label for="reward">Reward (lei)</label>
+
+            <input id="reward" type="text" inputmode="numeric" formControlName="reward" />
+
+            <small class="field-hint">Optional. A whole number from 1 to 10000.</small>
+
+            @if (form.controls.reward.hasError('reward') && form.controls.reward.touched) {
+              <small class="field-error">Enter a whole number from 1 to 10000.</small>
+            }
+
+            @if (serverError('reward'); as message) {
+              <small class="field-error">{{ message }}</small>
+            }
+          </div>
+        }
       </div>
     </fieldset>
 

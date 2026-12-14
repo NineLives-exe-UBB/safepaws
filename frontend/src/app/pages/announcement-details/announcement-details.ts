@@ -26,11 +26,13 @@ import {
 import { AuthService } from '../../services/auth.service';
 import { SightingService } from '../../services/sighting.service';
 import { withFullStop } from '../../shared/messages';
+import { AnnouncementBadges } from '../../components/announcement-badges/announcement-badges';
+import { BOOST_DAYS, BOOST_PRICE_LEI } from '../../models/boost.model';
 
 type PageState = 'loading' | 'loaded' | 'not-found' | 'error';
 
 @Component({
-  imports: [DatePipe, MapView, ReactiveFormsModule, RouterLink],
+  imports: [AnnouncementBadges, DatePipe, MapView, ReactiveFormsModule, RouterLink],
   selector: 'app-announcement-details',
   styleUrl: './announcement-details.css',
   templateUrl: './announcement-details.html',
@@ -45,6 +47,8 @@ export class AnnouncementDetails {
   protected readonly dateFormat = DATE_FORMAT;
   protected readonly dayFormat = DAY_FORMAT;
   protected readonly timeFormat = TIME_FORMAT;
+  protected readonly boostDays = BOOST_DAYS;
+  protected readonly boostPrice = BOOST_PRICE_LEI;
 
   protected readonly state = signal<PageState>('loading');
   protected readonly announcement = signal<Announcement | null>(null);

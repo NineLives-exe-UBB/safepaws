@@ -22,6 +22,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -245,6 +246,44 @@ class PosterServiceTest {
                     .doesNotContain("Scan for updates")
                     .doesNotContain("please call")
                     .contains("Ion Radu");
+        }
+    }
+
+    @Test
+    void generatePosterWithRewardShowsRewardUnderTitle() throws Exception {
+        Announcement announcement = storedAnnouncement(8L, AnnouncementType.LOST, Species.CAT, "Mitzi");
+        announcement.setReward(new BigDecimal("200.00"));
+
+        when(announcementRepository.findById(8L)).thenReturn(Optional.of(announcement));
+        when(photoRepository.findMetadataByAnnouncementIds(List.of(8L))).thenReturn(List.of());
+
+        byte[] pdfBytes = posterService.generatePoster(8L);
+
+        assertThat(pdfBytes).isNotEmpty();
+        try (PdfReader reader = new PdfReader(pdfBytes)) {
+            assertThat(reader.getNumberOfPages()).isEqualTo(1);
+            String text = new PdfTextExtractor(reader).getTextFromPage(1);
+            assertThat(text)
+                    .contains("Have you seen Mitzi?")
+                    .contains("Reward: 200 lei");
+        }
+    }
+
+    @Test
+    void generatePosterWithoutRewardDoesNotShowReward() throws Exception {
+        Announcement announcement = storedAnnouncement(9L, AnnouncementType.LOST, Species.CAT, "Mitzi");
+        announcement.setReward(null);
+
+        when(announcementRepository.findById(9L)).thenReturn(Optional.of(announcement));
+        when(photoRepository.findMetadataByAnnouncementIds(List.of(9L))).thenReturn(List.of());
+
+        byte[] pdfBytes = posterService.generatePoster(9L);
+
+        assertThat(pdfBytes).isNotEmpty();
+        try (PdfReader reader = new PdfReader(pdfBytes)) {
+            assertThat(reader.getNumberOfPages()).isEqualTo(1);
+            assertThat(new PdfTextExtractor(reader).getTextFromPage(1))
+                    .doesNotContain("Reward:");
         }
     }
 

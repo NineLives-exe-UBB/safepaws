@@ -21,6 +21,7 @@ public record AnnouncementSummaryResponse(
         Double distanceKm,
         LocalDateTime eventDate,
         AnnouncementStatus status,
+        Integer reward,
         List<PhotoSummary> photos
 ) {
     public record PhotoSummary(

@@ -23,6 +23,8 @@ export interface AnnouncementRequest {
   area: string;
   contactName: string;
   contactPhone?: string | null;
+  /** In lei, only for a lost pet; null when there is none. */
+  reward?: number | null;
 }
 
 export interface AnnouncementSummary {
@@ -37,6 +39,9 @@ export interface AnnouncementSummary {
   status: AnnouncementStatus;
   photos: Photo[];
   distanceKm?: number | null;
+  reward?: number | null;
+  /** While this is in the future, the announcement is at the top of the list. */
+  boostedUntil?: string | null;
 }
 
 export interface Announcement extends AnnouncementSummary {

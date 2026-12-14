@@ -19,6 +19,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -173,6 +174,7 @@ public class AnnouncementService {
         announcement.setArea(request.area());
         announcement.setContactName(request.contactName());
         announcement.setContactPhone(request.contactPhone());
+        announcement.setReward(request.reward());
     }
 
     private AnnouncementResponse toResponse(Announcement announcement, List<PhotoMetadata> photos) {
@@ -191,6 +193,7 @@ public class AnnouncementService {
                 announcement.getArea(),
                 announcement.getContactName(),
                 announcement.getContactPhone(),
+                toRewardInt(announcement.getReward()),
                 announcement.getStatus(),
                 ApiTime.toSeconds(announcement.getCreatedAt()),
                 photos.stream()
@@ -225,10 +228,15 @@ public class AnnouncementService {
                 distanceKm,
                 ApiTime.toSeconds(announcement.getEventDate()),
                 announcement.getStatus(),
+                toRewardInt(announcement.getReward()),
                 photos.stream()
                         .map(photo -> new AnnouncementSummaryResponse.PhotoSummary(
                                 photo.id(), PhotoResponse.urlFor(photo.id()), photo.isMain()))
                         .toList()
         );
+    }
+
+    private static Integer toRewardInt(BigDecimal reward) {
+        return reward == null ? null : reward.intValue();
     }
 }

@@ -28,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -100,7 +101,7 @@ class AnnouncementServiceTest {
     void createCopiesEveryRequestFieldIntoTheSavedEntity() {
         AnnouncementRequest request = new AnnouncementRequest(AnnouncementType.LOST, Species.DOG, "Oscar",
                 "Golden Retriever", "Golden", "Red nylon collar with bell", EVENT_DATE, 46.7712, 23.6236,
-                "Mărăști, Cluj-Napoca", "Ion Radu", "0740123456");
+                "Mărăști, Cluj-Napoca", "Ion Radu", "0740123456", new BigDecimal("200"));
         User owner = testUser();
         when(currentUserService.currentUser()).thenReturn(owner);
         when(announcementRepository.save(any())).thenReturn(storedAnnouncement(15L, Species.DOG, "Oscar"));
@@ -123,6 +124,7 @@ class AnnouncementServiceTest {
         assertThat(saved.getArea()).isEqualTo("Mărăști, Cluj-Napoca");
         assertThat(saved.getContactName()).isEqualTo("Ion Radu");
         assertThat(saved.getContactPhone()).isEqualTo("0740123456");
+        assertThat(saved.getReward()).isEqualByComparingTo("200");
         assertThat(saved.getStatus()).isEqualTo(AnnouncementStatus.ACTIVE);
         assertThat(saved.getOwner()).isSameAs(owner);
     }
@@ -130,7 +132,7 @@ class AnnouncementServiceTest {
     @Test
     void createReturnsTheSavedAnnouncement() {
         AnnouncementRequest request = new AnnouncementRequest(AnnouncementType.LOST, Species.DOG, "Oscar",
-                null, null, null, EVENT_DATE, null, null, "Mărăști, Cluj-Napoca", "Ion Radu", "0740123456");
+                null, null, null, EVENT_DATE, null, null, "Mărăști, Cluj-Napoca", "Ion Radu", "0740123456", null);
 
         User owner = testUser();
         Announcement savedAnnouncement = storedAnnouncement(15L, Species.DOG, "Oscar");
@@ -167,7 +169,19 @@ class AnnouncementServiceTest {
         assertThat(first.longitude()).isEqualTo(23.6236);
         assertThat(first.eventDate()).isEqualTo(EVENT_DATE);
         assertThat(first.status()).isEqualTo(AnnouncementStatus.ACTIVE);
+        assertThat(first.reward()).isNull();
         assertThat(first.photos()).isEmpty();
+    }
+
+    @Test
+    void findAllIncludesRewardWhenPresent() {
+        Announcement withReward = storedAnnouncement(13L, Species.DOG, "Max");
+        withReward.setReward(new BigDecimal("250.00"));
+        when(announcementRepository.findAll(anySpecification(), any(Sort.class))).thenReturn(List.of(withReward));
+
+        AnnouncementSummaryResponse result = announcementService.findAll(AnnouncementFilter.none()).getFirst();
+
+        assertThat(result.reward()).isEqualTo(250);
     }
 
     @Test
@@ -447,7 +461,7 @@ class AnnouncementServiceTest {
     private static AnnouncementRequest editedRequest() {
         return new AnnouncementRequest(AnnouncementType.FOUND, Species.CAT, null, "European", "Black",
                 "White patch on the chest", LocalDateTime.of(2026, 10, 30, 8, 0), null, null,
-                "Gheorgheni, Cluj-Napoca", "Maria Pop", "+40721000111");
+                "Gheorgheni, Cluj-Napoca", "Maria Pop", "+40721000111", null);
     }
 
     @Test
