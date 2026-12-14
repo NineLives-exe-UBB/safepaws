@@ -13,7 +13,7 @@ import { Coordinates, MapPin } from '../../models/map.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { LocationService } from '../../services/location.service';
 import { MapView } from '../../components/map/map';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 import { withFullStop } from '../../shared/messages';
@@ -21,6 +21,8 @@ import { toDateTimeInputValue } from '../../shared/date-format';
 
 /** Long enough to read the success message before the details page opens. */
 const REDIRECT_DELAY_MS = 1500;
+
+const MAX_REWARD_LEI = 10_000;
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink, MapView],
@@ -63,6 +65,21 @@ export class AnnouncementForm implements OnInit, OnDestroy {
   ): ValidationErrors | null =>
     control.value && new Date(control.value).getTime() > Date.now() ? { futureDate: true } : null;
 
+  /** Optional, a whole number of lei. A found animal has no reward, so nothing is checked then. */
+  private readonly rewardValidator: ValidatorFn = (
+    control: AbstractControl,
+  ): ValidationErrors | null => {
+    const value: string = control.value?.trim() ?? '';
+
+    if (!value || control.parent?.get('type')?.value !== 'LOST') {
+      return null;
+    }
+
+    const reward = Number(value);
+
+    return /^\d+$/.test(value) && reward >= 1 && reward <= MAX_REWARD_LEI ? null : { reward: true };
+  };
+
   protected readonly form = this.formBuilder.group({
     type: ['LOST' as 'LOST' | 'FOUND', Validators.required],
     species: ['' as Species | '', Validators.required],
@@ -92,11 +109,19 @@ export class AnnouncementForm implements OnInit, OnDestroy {
     contactName: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
 
     contactPhone: ['', [Validators.maxLength(20), Validators.pattern(/^(\+?[0-9]{7,15})?$/)]],
+
+    reward: ['', this.rewardValidator],
   });
 
   private readonly selectedType = toSignal(this.form.controls.type.valueChanges, {
     initialValue: this.form.controls.type.value,
   });
+
+  constructor() {
+    this.form.controls.type.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.form.controls.reward.updateValueAndValidity());
+  }
 
   ngOnInit(): void {
     if (this.editId !== undefined) {
@@ -149,6 +174,7 @@ export class AnnouncementForm implements OnInit, OnDestroy {
           area: announcement.area,
           contactName: announcement.contactName,
           contactPhone: announcement.contactPhone ?? '',
+          reward: announcement.reward?.toString() ?? '',
         });
 
         if (announcement.latitude !== null && announcement.longitude !== null) {
@@ -306,6 +332,7 @@ export class AnnouncementForm implements OnInit, OnDestroy {
       area: values.area!.trim(),
       contactName: values.contactName!.trim(),
       contactPhone: values.contactPhone?.trim() || undefined,
+      reward: values.type === 'LOST' && values.reward?.trim() ? Number(values.reward) : null,
     };
 
     if (this.editId !== undefined) {

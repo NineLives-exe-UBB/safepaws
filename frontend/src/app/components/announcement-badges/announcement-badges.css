@@ -1,0 +1,27 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* no empty gap on a card without badges */
+:host:not(:has(.badge)) {
+  display: none;
+}
+
+.badge {
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.reward {
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.boosted {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}

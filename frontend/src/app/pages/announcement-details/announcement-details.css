@@ -135,6 +135,10 @@
   color: var(--color-text-muted);
 }
 
+.badges {
+  margin-bottom: 16px;
+}
+
 .facts {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

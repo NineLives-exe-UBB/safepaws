@@ -52,6 +52,19 @@ describe('AnnouncementPopup', () => {
     expect(element.querySelector('img')).toBeNull();
   });
 
+  it('should show the reward, but not the boost', async () => {
+    await render({ ...announcement, reward: 200, boostedUntil: '2099-01-01T00:00:00' });
+
+    expect(element.querySelector('.reward')?.textContent).toBe('Reward: 200 lei');
+    expect(element.querySelector('.boosted')).toBeNull();
+  });
+
+  it('should show no reward badge without a reward', async () => {
+    await render(announcement);
+
+    expect(element.querySelector('.badge')).toBeNull();
+  });
+
   it('should show the pet name when there is one', async () => {
     await render(announcement);
 

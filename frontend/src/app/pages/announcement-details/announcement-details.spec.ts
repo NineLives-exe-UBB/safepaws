@@ -415,6 +415,50 @@ describe('AnnouncementDetails', () => {
     });
   });
 
+  describe('reward and boost', () => {
+    const boostLink = () => element.querySelector('.actions a.boost');
+
+    it('should show the badges when they apply', async () => {
+      getById.mockReturnValue(
+        of({ ...announcement, reward: 200, boostedUntil: '2099-01-01T00:00:00' }),
+      );
+      await render();
+
+      expect(text('.badge.reward')).toBe('Reward: 200 lei');
+      expect(text('.badge.boosted')).toBe('Boosted');
+    });
+
+    it('should show no badges without a reward or a boost', async () => {
+      await render();
+
+      expect(element.querySelector('.badge')).toBeNull();
+    });
+
+    it('should offer the boost to the owner of an active announcement', async () => {
+      await render();
+
+      expect(boostLink()?.textContent?.trim()).toBe('Boost for 7 days · 9.99 lei');
+      expect(boostLink()?.getAttribute('href')).toBe('/announcements/9/boost');
+    });
+
+    it('should not offer it for a resolved announcement', async () => {
+      getById.mockReturnValue(of({ ...announcement, status: 'RESOLVED' }));
+      await render();
+
+      expect(boostLink()).toBeNull();
+    });
+
+    it('should not offer it to another user or to a visitor', async () => {
+      currentUser.set({ id: 8, email: 'other@example.com', displayName: 'Other User' });
+      await render();
+      expect(boostLink()).toBeNull();
+
+      currentUser.set(null);
+      await fixture.whenStable();
+      expect(boostLink()).toBeNull();
+    });
+  });
+
   describe('location', () => {
     it('should show the location on a map', async () => {
       await render();
