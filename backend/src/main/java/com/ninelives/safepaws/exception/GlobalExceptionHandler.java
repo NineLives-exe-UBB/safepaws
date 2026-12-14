@@ -83,6 +83,13 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), ex.getFieldErrors());
     }
 
+
+    @ExceptionHandler(PaymentException.class)
+    public ResponseEntity<ErrorResponse> handlePayment(PaymentException ex) {
+        return build(ex.getStatus(), ex.getMessage(), List.of());
+    }
+
+
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
     public ResponseEntity<ErrorResponse> handleEmailTaken(EmailAlreadyRegisteredException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), List.of());
