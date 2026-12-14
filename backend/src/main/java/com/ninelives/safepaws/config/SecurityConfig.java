@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/announcements", "/announcements/*", "/announcements/*/poster").permitAll()
                         .requestMatchers(HttpMethod.GET, "/announcements/*/sightings").permitAll()
                         .requestMatchers(HttpMethod.GET, "/photos/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/stats").permitAll()
                         .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
                         // everything else needs a logged-in user
                         .anyRequest().authenticated()

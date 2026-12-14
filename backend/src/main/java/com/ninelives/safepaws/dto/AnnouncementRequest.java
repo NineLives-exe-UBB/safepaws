@@ -3,6 +3,7 @@ package com.ninelives.safepaws.dto;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.ninelives.safepaws.model.AnnouncementType;
 import com.ninelives.safepaws.model.Species;
+import com.ninelives.safepaws.validation.WholeNumber;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -12,6 +13,7 @@ import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -61,7 +63,13 @@ public record AnnouncementRequest(
         // optional since V9: people can be reached through messages instead
         @Size(max = 20, message = "Contact phone must be at most 20 characters")
         @Pattern(regexp = "^(\\+?[0-9]{7,15})?$", message = "Contact phone must be a valid phone number")
-        String contactPhone
+        String contactPhone,
+
+        // optional since V10: whole number of lei from 1 to 10000, only for LOST announcements
+        @DecimalMin(value = "1", message = "Reward must be between 1 and 10000 lei")
+        @DecimalMax(value = "10000", message = "Reward must be between 1 and 10000 lei")
+        @WholeNumber(message = "Reward must be a whole number")
+        BigDecimal reward
 ) {
     public AnnouncementRequest {
         // spaces around a text are not part of it, and an empty optional field means "not filled in";
@@ -86,5 +94,14 @@ public record AnnouncementRequest(
     @AssertTrue(message = "Latitude and longitude must be provided together")
     public boolean isCoordinates() {
         return (latitude == null) == (longitude == null);
+    }
+
+    /**
+     * A reward is only allowed on LOST announcements.
+     */
+    @JsonIgnore
+    @AssertTrue(message = "Reward can only be set for lost announcements")
+    public boolean isRewardAllowed() {
+        return reward == null || type != AnnouncementType.FOUND;
     }
 }

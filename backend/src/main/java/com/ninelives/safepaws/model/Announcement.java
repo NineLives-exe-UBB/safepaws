@@ -13,6 +13,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -60,6 +61,9 @@ public class Announcement {
 
     @Column(name = "contact_phone", length = 20)
     private String contactPhone;
+
+    @Column(name = "reward", precision = 10, scale = 2)
+    private BigDecimal reward;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 10)
@@ -174,6 +178,14 @@ public class Announcement {
 
     public void setContactPhone(String contactPhone) {
         this.contactPhone = contactPhone;
+    }
+
+    public BigDecimal getReward() {
+        return reward;
+    }
+
+    public void setReward(BigDecimal reward) {
+        this.reward = reward;
     }
 
     public AnnouncementStatus getStatus() {

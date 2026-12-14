@@ -17,5 +17,13 @@ services:
       retries: 10
     restart: unless-stopped
 
+  mailpit:
+    image: axllent/mailpit
+    container_name: safepaws-mailpit
+    ports:
+      - "${MAIL_PORT:-1025}:1025"
+      - "8025:8025"
+    restart: unless-stopped
+
 volumes:
   postgres-data:

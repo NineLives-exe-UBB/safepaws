@@ -3,10 +3,18 @@ package com.ninelives.safepaws.validation;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-public class WholeNumberValidator implements ConstraintValidator<WholeNumber, Double> {
+import java.math.BigDecimal;
+
+public class WholeNumberValidator implements ConstraintValidator<WholeNumber, Number> {
 
     @Override
-    public boolean isValid(Double value, ConstraintValidatorContext context) {
-        return value == null || value % 1 == 0;
+    public boolean isValid(Number value, ConstraintValidatorContext context) {
+        if (value == null) {
+            return true;
+        }
+        if (value instanceof BigDecimal decimal) {
+            return decimal.stripTrailingZeros().scale() <= 0;
+        }
+        return value.doubleValue() % 1 == 0;
     }
 }

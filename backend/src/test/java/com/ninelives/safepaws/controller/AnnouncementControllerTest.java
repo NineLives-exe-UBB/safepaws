@@ -104,7 +104,7 @@ class AnnouncementControllerTest {
                 LocalDateTime.of(2026, 11, 1, 9, 15),
                 46.7712, 23.6236, "Mărăști, Cluj-Napoca",
                 "Ion Radu", "0740123456",
-                status, LocalDateTime.of(2026, 11, 1, 10, 0), List.of()
+                null, status, LocalDateTime.of(2026, 11, 1, 10, 0), List.of()
         );
     }
 
@@ -319,11 +319,11 @@ class AnnouncementControllerTest {
             when(announcementService.findAll(any())).thenReturn(List.of(
                     new AnnouncementSummaryResponse(13L, AnnouncementType.LOST, "Max", Species.DOG,
                             "Someșeni, Cluj-Napoca", 46.788, 23.651, null, LocalDateTime.of(2026, 11, 2, 7, 0),
-                            AnnouncementStatus.ACTIVE,
+                            AnnouncementStatus.ACTIVE, null,
                             List.of(new AnnouncementSummaryResponse.PhotoSummary(3L, "/photos/3", true))),
                     new AnnouncementSummaryResponse(11L, AnnouncementType.FOUND, null, Species.CAT,
                             "Între Lacuri, Cluj-Napoca", null, null, null, LocalDateTime.of(2026, 11, 1, 17, 0),
-                            AnnouncementStatus.RESOLVED, List.of())));
+                            AnnouncementStatus.RESOLVED, null, List.of())));
 
             mockMvc.perform(get("/announcements"))
                     .andExpect(status().isOk())
@@ -385,7 +385,7 @@ class AnnouncementControllerTest {
             when(announcementService.findAll(any())).thenReturn(List.of(
                     new AnnouncementSummaryResponse(6L, AnnouncementType.FOUND, null, Species.DOG,
                             "Centru, Cluj-Napoca", 46.769, 23.59, 0.1, LocalDateTime.of(2026, 11, 2, 7, 0),
-                            AnnouncementStatus.ACTIVE, List.of())));
+                            AnnouncementStatus.ACTIVE, null, List.of())));
 
             mockMvc.perform(get("/announcements").param("lat", "46.77").param("lng", "23.59"))
                     .andExpect(status().isOk())
@@ -660,6 +660,83 @@ class AnnouncementControllerTest {
                     .andExpect(jsonPath("$.status").value(403))
                     .andExpect(jsonPath("$.error").value("Forbidden"))
                     .andExpect(jsonPath("$.message").value("You can only change your own announcements"));
+        }
+    }
+
+    @Nested
+    class RewardValidation {
+        private String jsonWithReward(String type, String rewardValue) {
+            return """
+                    {
+                       "type": "%s",
+                       "species": "DOG",
+                       "petName": "Oscar",
+                       "eventDate": "2026-11-01T09:15:00",
+                       "area": "Mărăști, Cluj-Napoca",
+                       "contactName": "Ion Radu",
+                       "reward": %s
+                    }
+                    """.formatted(type, rewardValue);
+        }
+
+        @Test
+        void rewardOnLostAnnouncementIsAcceptedAndReturned() throws Exception {
+            AnnouncementResponse withReward = new AnnouncementResponse(
+                    1L, 5L, AnnouncementType.LOST, Species.DOG, "Oscar",
+                    null, null, null, LocalDateTime.of(2026, 11, 1, 9, 15),
+                    null, null, "Mărăști, Cluj-Napoca", "Ion Radu", null, 200,
+                    AnnouncementStatus.ACTIVE, LocalDateTime.of(2026, 11, 1, 10, 0), List.of());
+            when(announcementService.create(any())).thenReturn(withReward);
+
+            postJson(jsonWithReward("LOST", "200"))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.reward").value(200));
+        }
+
+        @Test
+        void rewardOnFoundAnnouncementReturns400() throws Exception {
+            postJson(jsonWithReward("FOUND", "200"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("rewardAllowed"))
+                    .andExpect(jsonPath("$.fieldErrors[0].message")
+                            .value("Reward can only be set for lost announcements"));
+            verify(announcementService, never()).create(any());
+        }
+
+        @Test
+        void zeroRewardReturns400() throws Exception {
+            postJson(jsonWithReward("LOST", "0"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("reward"))
+                    .andExpect(jsonPath("$.fieldErrors[0].message")
+                            .value("Reward must be between 1 and 10000 lei"));
+        }
+
+        @Test
+        void negativeRewardReturns400() throws Exception {
+            postJson(jsonWithReward("LOST", "-50"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("reward"))
+                    .andExpect(jsonPath("$.fieldErrors[0].message")
+                            .value("Reward must be between 1 and 10000 lei"));
+        }
+
+        @Test
+        void decimalRewardReturns400() throws Exception {
+            postJson(jsonWithReward("LOST", "200.5"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("reward"))
+                    .andExpect(jsonPath("$.fieldErrors[0].message")
+                            .value("Reward must be a whole number"));
+        }
+
+        @Test
+        void rewardAbove10000Returns400() throws Exception {
+            postJson(jsonWithReward("LOST", "10001"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("reward"))
+                    .andExpect(jsonPath("$.fieldErrors[0].message")
+                            .value("Reward must be between 1 and 10000 lei"));
         }
     }
 }
