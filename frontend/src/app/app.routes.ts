@@ -41,6 +41,13 @@ export const routes: Routes = [
     title: 'Edit announcement | SafePaws',
   },
   {
+    path: 'announcements/:id/boost',
+    canActivate: [loggedInGuard],
+    loadComponent: () =>
+      import('./pages/boost-checkout/boost-checkout').then((module) => module.BoostCheckout),
+    title: 'Boost announcement | SafePaws',
+  },
+  {
     path: 'announcements/:id',
     // a notification can open another announcement from this page
     data: { reloadOnParamChange: true },

@@ -1,0 +1,144 @@
+@switch (state()) {
+  @case ('loading') {
+    <p class="panel message">Loading announcement...</p>
+  }
+
+  @case ('unavailable') {
+    <div class="panel message">
+      <p class="error-text">{{ unavailableMessage() }}</p>
+      <a class="button" routerLink="/announcements">See all announcements</a>
+    </div>
+  }
+
+  @case ('paid') {
+    <div class="panel message confirmation" role="status">
+      <h1>Payment successful</h1>
+      <p class="until">Boosted until {{ boostedUntil() | date: dateFormat }}.</p>
+
+      @if (confirmationEmail()) {
+        <p class="sent">A confirmation was sent to {{ confirmationEmail() }}.</p>
+      }
+
+      <a class="button" [routerLink]="['/announcements', announcementId]">Back to announcement</a>
+    </div>
+  }
+
+  @case ('form') {
+    <h1>Boost your announcement</h1>
+
+    <div class="checkout">
+      <aside class="panel summary">
+        <div class="photo">
+          @if (photoUrl(); as url) {
+            <img [src]="url" [alt]="title() + ' photo'" />
+          } @else {
+            <span>No photo</span>
+          }
+        </div>
+        <h2>{{ title() }}</h2>
+        <p class="offer">{{ days }} days at the top of the list</p>
+        <p class="price">{{ price }} lei</p>
+      </aside>
+
+      <div class="payment">
+        <div class="demo">
+          <h2>Demo mode — no real payment</h2>
+          <p>Use one of these test cards, with any holder name and the CVC 123.</p>
+          <ul>
+            <li><code>4242 4242 4242 4242</code>, 12/30: the payment goes through.</li>
+            <li><code>4000 0000 0000 0002</code>, 12/30: the card is declined.</li>
+            <li><code>4000 0000 0000 9995</code>, 12/30: not enough funds.</li>
+            <li><code>4000 0000 0000 0069</code>, 12/25: the card has expired.</li>
+          </ul>
+        </div>
+
+        <form class="panel" [formGroup]="form" (ngSubmit)="pay()" novalidate>
+          <label for="holderName">Holder name</label>
+          <input id="holderName" type="text" formControlName="holderName" autocomplete="off" />
+          @if (showError('holderName')) {
+            <p class="field-error">Enter the name on the card.</p>
+          }
+
+          <label for="cardNumber">Card number</label>
+          <input
+            #cardNumber
+            id="cardNumber"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="0000 0000 0000 0000"
+            formControlName="cardNumber"
+            (input)="formatCardNumber(cardNumber)"
+          />
+          @if (showError('cardNumber')) {
+            <p class="field-error">
+              {{
+                form.controls.cardNumber.hasError('required')
+                  ? 'Enter the card number.'
+                  : 'The card number must have 16 digits.'
+              }}
+            </p>
+          }
+
+          <div class="row">
+            <div>
+              <label for="expiry">Expiry (MM/YY)</label>
+              <input
+                #expiry
+                id="expiry"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="MM/YY"
+                formControlName="expiry"
+                (input)="formatExpiry(expiry)"
+              />
+              @if (showError('expiry')) {
+                <p class="field-error">
+                  {{
+                    form.controls.expiry.hasError('required')
+                      ? 'Enter the expiry date.'
+                      : 'Enter a month from 01 to 12 and a year, as MM/YY.'
+                  }}
+                </p>
+              }
+            </div>
+
+            <div>
+              <label for="cvc">CVC</label>
+              <input
+                id="cvc"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="3"
+                formControlName="cvc"
+              />
+              @if (showError('cvc')) {
+                <p class="field-error">
+                  {{
+                    form.controls.cvc.hasError('required')
+                      ? 'Enter the CVC.'
+                      : 'The CVC must have 3 digits.'
+                  }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <label for="email">Email (optional, for receiving a confirmation only)</label>
+          <input id="email" type="email" formControlName="email" />
+          @if (showError('email')) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+
+          <button type="submit" class="button" [disabled]="paying()">Pay {{ price }} lei</button>
+
+          @if (errorMessage()) {
+            <p class="payment-error" role="alert">{{ errorMessage() }}</p>
+          }
+        </form>
+      </div>
+    </div>
+  }
+}

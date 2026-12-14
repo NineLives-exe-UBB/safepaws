@@ -232,4 +232,21 @@ describe('AnnouncementService', () => {
     expect((req.request.body as FormData).getAll('files')).toEqual([file]);
     req.flush([{ id: 3, url: '/photos/3', isMain: true }]);
   });
+
+  it('should pay for a boost under /api', () => {
+    const payment = {
+      cardNumber: '4242424242424242',
+      holderName: 'SafePaws Demo',
+      expMonth: 12,
+      expYear: 2030,
+      cvc: '123',
+      email: null,
+    };
+    service.boost(15, payment).subscribe();
+
+    const req = httpController.expectOne(`${environment.apiUrl}/api/announcements/15/boost`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(payment);
+    req.flush({ boostedUntil: '2026-12-19T18:00:00' });
+  });
 });
