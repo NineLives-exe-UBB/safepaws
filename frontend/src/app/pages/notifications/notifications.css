@@ -1,0 +1,190 @@
+:host {
+  display: block;
+}
+
+.notifications-page {
+  width: min(900px, calc(100% - 40px));
+  margin: 32px auto 64px;
+}
+
+.page-heading {
+  margin-bottom: 24px;
+}
+
+.page-heading h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+}
+
+.page-heading p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.notifications-panel {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filter-bar button {
+  min-width: 88px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.filter-bar button.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+.notification-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.notification-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.notification-item:hover,
+.notification-item.unread {
+  background: var(--color-primary-light);
+}
+
+.notification-indicator {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.notification-item.unread .notification-indicator {
+  background: var(--color-primary);
+}
+
+.notification-content {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.notification-content strong,
+.notification-area {
+  overflow-wrap: anywhere;
+}
+
+.notification-area,
+.notification-content time {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.notification-status {
+  flex: 0 0 auto;
+  color: var(--color-text-subtle);
+  font-size: 0.85rem;
+}
+
+.state-message,
+.empty-state {
+  padding: 28px 18px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.feedback {
+  margin: 12px 18px 0;
+}
+
+.feedback.error {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.empty-state button {
+  margin-top: 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.back-link {
+  margin-top: 20px;
+}
+
+.back-link a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .notifications-page {
+    width: min(100% - 32px, 760px);
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .notifications-page {
+    width: calc(100% - 24px);
+    margin: 18px auto 40px;
+  }
+
+  .page-heading h1 {
+    font-size: 1.65rem;
+  }
+
+  .notification-item {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .notification-status {
+    font-size: 0.75rem;
+  }
+}

@@ -49,7 +49,7 @@ export const routes: Routes = [
   },
   {
     path: 'announcements/:id',
-    // a notification can open another announcement from this page
+    // A notification can open another announcement from this page.
     data: { reloadOnParamChange: true },
     loadComponent: () =>
       import('./pages/announcement-details/announcement-details').then(
@@ -80,9 +80,23 @@ export const routes: Routes = [
     title: 'Notification settings | SafePaws',
   },
   {
+    path: 'notifications',
+    canActivate: [loggedInGuard],
+    loadComponent: () =>
+      import('./pages/notifications/notifications').then((module) => module.Notifications),
+    title: 'Notifications | SafePaws',
+  },
+  {
+    path: 'profile',
+    canActivate: [loggedInGuard],
+    loadComponent: () => import('./pages/profile/profile').then((module) => module.Profile),
+    title: 'My profile | SafePaws',
+  },
+  {
     path: 'map',
     loadComponent: () => import('./pages/map-page/map-page').then((module) => module.MapPage),
     title: 'Map | SafePaws',
   },
+
   { path: '**', redirectTo: 'announcements' },
 ];

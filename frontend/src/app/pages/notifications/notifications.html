@@ -1,0 +1,92 @@
+<main class="notifications-page">
+  <header class="page-heading">
+    <div>
+      <h1>Notifications</h1>
+      <p>Updates about announcements near your selected area.</p>
+    </div>
+  </header>
+
+  <section class="notifications-panel" aria-label="Your notifications">
+    <div class="filter-bar" role="group" aria-label="Filter notifications">
+      <button
+        type="button"
+        [class.selected]="filter() === 'all'"
+        [attr.aria-pressed]="filter() === 'all'"
+        (click)="setFilter('all')"
+      >
+        All
+      </button>
+
+      <button
+        type="button"
+        [class.selected]="filter() === 'unread'"
+        [attr.aria-pressed]="filter() === 'unread'"
+        (click)="setFilter('unread')"
+      >
+        Unread
+      </button>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="feedback error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    @switch (state()) {
+      @case ('loading') {
+        <p class="state-message">Loading notifications...</p>
+      }
+
+      @case ('error') {
+        <div class="empty-state">
+          <p>We couldn't load your notifications.</p>
+          <button type="button" (click)="retry()">Try again</button>
+        </div>
+      }
+
+      @case ('loaded') {
+        @if (notifications().length === 0) {
+          <div class="empty-state">
+            <p>No notifications yet.</p>
+          </div>
+        } @else if (visibleNotifications().length === 0) {
+          <div class="empty-state">
+            <p>No unread notifications.</p>
+          </div>
+        } @else {
+          <ul class="notification-list">
+            @for (notification of visibleNotifications(); track notification.id) {
+              <li>
+                <button
+                  type="button"
+                  class="notification-item"
+                  [class.unread]="!notification.read"
+                  (click)="openNotification(notification)"
+                >
+                  <span class="notification-indicator" aria-hidden="true"></span>
+
+                  <span class="notification-content">
+                    <strong>{{ title(notification) }}</strong>
+                    <span class="notification-area">
+                      {{ notification.announcement.area }}
+                    </span>
+                    <time [attr.datetime]="notification.createdAt">
+                      {{ notification.createdAt | date: dateFormat }}
+                    </time>
+                  </span>
+
+                  <span class="notification-status">
+                    {{ notification.read ? 'Read' : 'Unread' }}
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  </section>
+
+  <p class="back-link">
+    <a routerLink="/announcements">Back to announcements</a>
+  </p>
+</main>

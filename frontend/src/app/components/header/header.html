@@ -35,6 +35,7 @@
   @if (auth.isLoggedIn()) {
     <div class="account">
       <span class="user-name">{{ auth.user()?.displayName }}</span>
+      <a class="profile-link" routerLink="/profile" routerLinkActive="active"> Profile </a>
       <button type="button" class="logout-button" (click)="logout()">Log out</button>
     </div>
   }
