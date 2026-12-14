@@ -29,6 +29,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +62,7 @@ public class PosterService {
     private static final float BADGE_GAP = 12f;
     private static final float HEADLINE_SIZE = 30f;
     private static final float SUBLINE_SIZE = 14f;
+    private static final float REWARD_SIZE = 16f;
     private static final float TITLE_GAP = 16f;
     private static final float LINE_SPACING = 1.2f;
     private static final float GAP = 18f;
@@ -198,6 +200,10 @@ public class PosterService {
 
             List<String> headlineLines = wrap(headline, bold, HEADLINE_SIZE, width);
             List<String> sublineLines = wrap(subline, regular, SUBLINE_SIZE, width);
+            String rewardLine = announcement.getReward() != null
+                    && announcement.getReward().compareTo(BigDecimal.ZERO) > 0
+                    ? "Reward: " + announcement.getReward().intValue() + " lei"
+                    : null;
 
             // Everything except the photo has a known height, so the photo gets the space that is left.
             float top = PageSize.A4.getHeight() - MARGIN;
@@ -205,8 +211,12 @@ public class PosterService {
             float cardTop = cardBottom + CARD_HEIGHT;
             float titleHeight = BADGE_HEIGHT
                     + TITLE_GAP + linesHeight(headlineLines, bold, HEADLINE_SIZE)
-                    + TITLE_GAP + linesHeight(sublineLines, regular, SUBLINE_SIZE)
-                    + descent(regular, SUBLINE_SIZE);
+                    + TITLE_GAP + linesHeight(sublineLines, regular, SUBLINE_SIZE);
+            if (rewardLine != null) {
+                titleHeight += TITLE_GAP + capHeight(bold, REWARD_SIZE) + descent(bold, REWARD_SIZE);
+            } else {
+                titleHeight += descent(regular, SUBLINE_SIZE);
+            }
             float detailsHeight = drawDetails(details, 0, true);
             float photoSpace = top - titleHeight - GAP - GAP - detailsHeight - GAP - cardTop;
             float photoHeight = Math.max(MIN_PHOTO_HEIGHT, Math.min(MAX_PHOTO_HEIGHT, photoSpace));
@@ -218,7 +228,13 @@ public class PosterService {
             y = drawCenteredLines(headlineLines, bold, HEADLINE_SIZE, TEXT, y);
             y -= TITLE_GAP;
             y = drawCenteredLines(sublineLines, regular, SUBLINE_SIZE, TEXT_MUTED, y);
-            y -= descent(regular, SUBLINE_SIZE) + GAP;
+            if (rewardLine != null) {
+                y -= TITLE_GAP;
+                y = drawCenteredLines(List.of(rewardLine), bold, REWARD_SIZE, LOST, y);
+                y -= descent(bold, REWARD_SIZE) + GAP;
+            } else {
+                y -= descent(regular, SUBLINE_SIZE) + GAP;
+            }
             drawPhotoOrPlaceholder(photoBytes, isResolved, y, photoHeight);
             y -= photoHeight + GAP;
             drawDetails(details, y, false);
