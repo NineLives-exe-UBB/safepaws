@@ -112,6 +112,10 @@
           <div class="actions">
             <a class="button" [href]="posterUrl()" download> Download poster </a>
 
+            @if (announcement.status === 'ACTIVE') {
+              <app-share-button [announcement]="announcement" />
+            }
+
             @if (isOwner()) {
               <a class="button" [routerLink]="['/announcements', announcement.id, 'edit']">
                 Edit
