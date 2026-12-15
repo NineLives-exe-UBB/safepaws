@@ -1,0 +1,17 @@
+<aside class="banners left" aria-label="Partners">
+  @for (partner of left; track partner.name) {
+    <figure class="banner">
+      <figcaption>Partner</figcaption>
+      <img [src]="partner.image" [alt]="partner.name" width="110" height="200" />
+    </figure>
+  }
+</aside>
+
+<aside class="banners right" aria-label="More partners">
+  @for (partner of right; track partner.name) {
+    <figure class="banner">
+      <figcaption>Partner</figcaption>
+      <img [src]="partner.image" [alt]="partner.name" width="110" height="200" />
+    </figure>
+  }
+</aside>
