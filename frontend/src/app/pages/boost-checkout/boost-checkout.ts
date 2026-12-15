@@ -1,11 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Announcement, SPECIES_LABELS } from '../../models/announcement.model';
@@ -14,7 +10,12 @@ import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
 import { DATE_FORMAT } from '../../shared/date-format';
 import { backendErrorMessage } from '../../shared/messages';
-import { CARD_DIGITS, cardNumberValidator, emailValidator, onlyDigits } from '../../shared/card-form';
+import {
+  CARD_DIGITS,
+  cardNumberValidator,
+  emailValidator,
+  onlyDigits,
+} from '../../shared/card-form';
 
 type PageState = 'loading' | 'form' | 'paid' | 'unavailable';
 

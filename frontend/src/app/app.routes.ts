@@ -103,6 +103,13 @@ export const routes: Routes = [
     title: 'Support our platform | SafePaws',
   },
   {
+    path: 'tag/checkout',
+    canActivate: [loggedInGuard],
+    loadComponent: () =>
+      import('./pages/tag-checkout/tag-checkout').then((module) => module.TagCheckout),
+    title: 'Checkout | SafePaws',
+  },
+  {
     path: 'tag',
     loadComponent: () => import('./pages/tag/tag').then((module) => module.TagPage),
     title: 'SafePaws Tag | SafePaws',

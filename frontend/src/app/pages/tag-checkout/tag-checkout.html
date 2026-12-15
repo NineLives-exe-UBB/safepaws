@@ -1,0 +1,287 @@
+@if (choices; as choices) {
+  @if (order(); as order) {
+    <div class="panel confirmation" role="status">
+      <h1>Order {{ order.orderNumber }} placed</h1>
+
+      <app-tag-preview [name]="order.petName" [shape]="order.shape" [color]="order.color" />
+
+      <p class="what">
+        {{ shapeLabels[order.shape] }} · {{ colorLabels[order.color] }} · "{{ order.petName }}" ×
+        {{ order.quantity }}
+      </p>
+      <p class="total">Total: {{ order.total }} lei</p>
+      <p class="payment">
+        {{
+          order.paymentMethod === 'CARD'
+            ? 'Paid by card.'
+            : 'Cash on delivery: please have ' + order.total + ' lei ready for the courier.'
+        }}
+      </p>
+      <p>Estimated delivery: {{ order.estimatedDelivery }}.</p>
+
+      @if (confirmationEmail()) {
+        <p class="sent">A confirmation was sent to {{ confirmationEmail() }}.</p>
+      }
+
+      <a class="button" routerLink="/announcements">Back to announcements</a>
+    </div>
+  } @else {
+    <h1>Checkout</h1>
+
+    <div class="checkout">
+      <form class="panel details" [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+        <h2>Delivery</h2>
+
+        <label for="fullName">Full name</label>
+        <input
+          id="fullName"
+          type="text"
+          formControlName="fullName"
+          maxlength="100"
+          autocomplete="name"
+        />
+        @if (showError('fullName')) {
+          <p class="field-error">Enter your full name.</p>
+        }
+
+        <label for="email">Email (optional, for receiving a confirmation only)</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          maxlength="255"
+          autocomplete="email"
+        />
+        @if (showError('email')) {
+          <p class="field-error">Enter a valid email address.</p>
+        }
+
+        <label for="phone">Phone</label>
+        <input
+          id="phone"
+          type="tel"
+          inputmode="numeric"
+          placeholder="07xxxxxxxx"
+          formControlName="phone"
+          maxlength="10"
+          autocomplete="tel"
+        />
+        @if (showError('phone')) {
+          <p class="field-error">
+            {{
+              form.controls.phone.hasError('required')
+                ? 'Enter your phone number.'
+                : 'Enter a mobile number like 0712345678.'
+            }}
+          </p>
+        }
+
+        <label for="address">Address</label>
+        <input
+          id="address"
+          type="text"
+          placeholder="Street, number, building, apartment"
+          formControlName="address"
+          maxlength="200"
+          autocomplete="street-address"
+        />
+        @if (showError('address')) {
+          <p class="field-error">Enter the street and the number.</p>
+        }
+
+        <div class="row">
+          <div>
+            <label for="city">City</label>
+            <input
+              id="city"
+              type="text"
+              formControlName="city"
+              maxlength="100"
+              autocomplete="address-level2"
+            />
+            @if (showError('city')) {
+              <p class="field-error">Enter the city.</p>
+            }
+          </div>
+
+          <div>
+            <label for="county">County</label>
+            <select id="county" formControlName="county">
+              <option value="" disabled>Choose...</option>
+              @for (county of counties; track county) {
+                <option [value]="county">{{ county }}</option>
+              }
+            </select>
+            @if (showError('county')) {
+              <p class="field-error">Choose the county.</p>
+            }
+          </div>
+        </div>
+
+        <label for="postalCode">Postal code</label>
+        <input
+          id="postalCode"
+          type="text"
+          inputmode="numeric"
+          formControlName="postalCode"
+          maxlength="6"
+          autocomplete="postal-code"
+        />
+        @if (showError('postalCode')) {
+          <p class="field-error">
+            {{
+              form.controls.postalCode.hasError('required')
+                ? 'Enter the postal code.'
+                : 'The postal code has 6 digits.'
+            }}
+          </p>
+        }
+
+        <h2>Payment</h2>
+
+        <div class="methods">
+          <label class="method" [class.selected]="paymentMethod() === 'CARD'">
+            <input id="pay-card" type="radio" formControlName="paymentMethod" value="CARD" />
+            Card
+          </label>
+          <label class="method" [class.selected]="paymentMethod() === 'CASH_ON_DELIVERY'">
+            <input
+              id="pay-cash"
+              type="radio"
+              formControlName="paymentMethod"
+              value="CASH_ON_DELIVERY"
+            />
+            Cash on delivery <span class="extra">+{{ codFee }} lei</span>
+          </label>
+        </div>
+
+        @if (paymentMethod() === 'CARD') {
+          <div class="demo">
+            <h3>Demo mode — no real payment</h3>
+            <p>Use one of these test cards, with any holder name and the CVC 123.</p>
+            <ul>
+              <li><code>4242 4242 4242 4242</code>, 12/30: the payment goes through.</li>
+              <li><code>4000 0000 0000 0002</code>, 12/30: the card is declined.</li>
+              <li><code>4000 0000 0000 9995</code>, 12/30: not enough funds.</li>
+              <li><code>4000 0000 0000 0069</code>, 12/25: the card has expired.</li>
+            </ul>
+          </div>
+
+          <label for="holderName">Holder name</label>
+          <input id="holderName" type="text" formControlName="holderName" autocomplete="off" />
+          @if (showError('holderName')) {
+            <p class="field-error">Enter the name on the card.</p>
+          }
+
+          <label for="cardNumber">Card number</label>
+          <input
+            #cardNumber
+            id="cardNumber"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="0000 0000 0000 0000"
+            formControlName="cardNumber"
+            (input)="formatCardNumber(cardNumber)"
+          />
+          @if (showError('cardNumber')) {
+            <p class="field-error">
+              {{
+                form.controls.cardNumber.hasError('required')
+                  ? 'Enter the card number.'
+                  : 'The card number must have 16 digits.'
+              }}
+            </p>
+          }
+
+          <div class="row">
+            <div>
+              <label for="expiry">Expiry (MM/YY)</label>
+              <input
+                #expiry
+                id="expiry"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="MM/YY"
+                formControlName="expiry"
+                (input)="formatExpiry(expiry)"
+              />
+              @if (showError('expiry')) {
+                <p class="field-error">
+                  {{
+                    form.controls.expiry.hasError('required')
+                      ? 'Enter the expiry date.'
+                      : 'Enter a month from 01 to 12 and a year, as MM/YY.'
+                  }}
+                </p>
+              }
+            </div>
+
+            <div>
+              <label for="cvc">CVC</label>
+              <input
+                id="cvc"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="3"
+                formControlName="cvc"
+              />
+              @if (showError('cvc')) {
+                <p class="field-error">
+                  {{
+                    form.controls.cvc.hasError('required')
+                      ? 'Enter the CVC.'
+                      : 'The CVC must have 3 digits.'
+                  }}
+                </p>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="cash-note">You pay the courier when the tag arrives.</p>
+        }
+
+        @if (totals(); as totals) {
+          <button type="submit" class="place" [disabled]="placing()">
+            Place order · {{ totals.total }} lei
+          </button>
+        }
+
+        @if (errorMessage()) {
+          <p class="order-error" role="alert">{{ errorMessage() }}</p>
+        }
+      </form>
+
+      <aside class="panel summary">
+        <app-tag-preview [name]="choices.petName" [shape]="choices.shape" [color]="choices.color" />
+
+        <p class="summary-title">
+          "{{ choices.petName }}" · {{ shapeLabels[choices.shape] }} ·
+          {{ colorLabels[choices.color] }}
+        </p>
+        <a class="change" routerLink="/tag" [queryParams]="queryParams">Change</a>
+
+        @if (totals(); as totals) {
+          <dl>
+            <dt>Price per tag</dt>
+            <dd>{{ totals.unitPrice }} lei</dd>
+            <dt>Quantity</dt>
+            <dd>{{ choices.quantity }}</dd>
+            <dt>Subtotal</dt>
+            <dd>{{ totals.subtotal }} lei</dd>
+            <dt>Shipping</dt>
+            <dd>{{ totals.shipping }} lei</dd>
+            @if (totals.codFee > 0) {
+              <dt>Cash on delivery fee</dt>
+              <dd>{{ totals.codFee }} lei</dd>
+            }
+            <dt class="total">Total</dt>
+            <dd class="total">{{ totals.total }} lei</dd>
+          </dl>
+        }
+      </aside>
+    </div>
+  }
+}
