@@ -97,7 +97,7 @@ class DemoPaymentServiceTest {
     }
 
     @Test
-    void wrongHolderNameIsRejected() {
+    void anyHolderNameIsAccepted() {
         String number = "4242424242424242";
 
         when(demoCardRepository.findByCardNumberForUpdate(number))
@@ -105,12 +105,12 @@ class DemoPaymentServiceTest {
                         storedCard(number, 2030, "1000.00", false)
                 ));
 
-        CardDetails wrong = new CardDetails(
-                number, "Wrong Name", 12, 2030, "123"
+        CardDetails anyName = new CardDetails(
+                number, "Ana Pop", 12, 2030, "123"
         );
 
-        expectError(wrong, new BigDecimal("9.99"),
-                HttpStatus.BAD_REQUEST, "Card details are invalid");
+        assertThat(paymentService.charge(anyName, new BigDecimal("9.99")))
+                .isEqualTo("4242");
     }
 
     @Test
