@@ -103,6 +103,11 @@ export const routes: Routes = [
     title: 'Support our platform | SafePaws',
   },
   {
+    path: 'tag',
+    loadComponent: () => import('./pages/tag/tag').then((module) => module.TagPage),
+    title: 'SafePaws Tag | SafePaws',
+  },
+  {
     path: 'map',
     loadComponent: () => import('./pages/map-page/map-page').then((module) => module.MapPage),
     title: 'Map | SafePaws',
