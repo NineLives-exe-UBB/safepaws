@@ -20,7 +20,7 @@ export interface ChangePasswordRequest {
 })
 export class UserService {
   private readonly http = inject(HttpClient);
-  private readonly usersUrl = `${environment.apiUrl}/users`;
+  private readonly usersUrl = `${environment.apiUrl}/api/users`;
 
   updateProfile(request: UpdateProfileRequest): Observable<User> {
     return this.http.put<User>(`${this.usersUrl}/me`, request);

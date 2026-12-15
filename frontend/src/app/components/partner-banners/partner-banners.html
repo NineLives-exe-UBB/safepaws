@@ -1,0 +1,17 @@
+<aside class="banners left" aria-label="Partners">
+  @for (partner of left; track partner.name; let index = $index) {
+    <figure class="banner" [class.shown]="index === shown()" [attr.aria-hidden]="index !== shown()">
+      <figcaption>Partner</figcaption>
+      <img [src]="partner.image" [alt]="partner.name" width="330" height="900" />
+    </figure>
+  }
+</aside>
+
+<aside class="banners right" aria-label="More partners">
+  @for (partner of right; track partner.name; let index = $index) {
+    <figure class="banner" [class.shown]="index === shown()" [attr.aria-hidden]="index !== shown()">
+      <figcaption>Partner</figcaption>
+      <img [src]="partner.image" [alt]="partner.name" width="330" height="900" />
+    </figure>
+  }
+</aside>

@@ -61,6 +61,7 @@ describe('Header', () => {
           { path: 'announcements/new', component: Page },
           { path: 'announcements', component: Page },
           { path: 'map', component: Page },
+          { path: 'about', component: Page },
           { path: 'messages', component: Page },
           { path: 'login', component: Page },
           { path: 'register', component: Page },
@@ -97,7 +98,7 @@ describe('Header', () => {
       link.getAttribute('href'),
     );
 
-    expect(hrefs).toEqual(['/announcements', '/map', '/login', '/register']);
+    expect(hrefs).toEqual(['/announcements', '/map', '/about', '/login', '/register']);
   });
 
   it('should show the Messages link when logged in', () => {
@@ -179,6 +180,10 @@ describe('Header', () => {
 
   it('should highlight only the map link on the map page', async () => {
     expect(await activeLinks('/map')).toEqual(['/map']);
+  });
+
+  it('should highlight the About link on the About page', async () => {
+    expect(await activeLinks('/about')).toEqual(['/about']);
   });
 
   it('should highlight the Messages link on the messages page', async () => {

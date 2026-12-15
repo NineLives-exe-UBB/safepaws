@@ -178,50 +178,50 @@ describe('Profile', () => {
   });
 
   it('should display an error when the profile update fails', () => {
-  userServiceMock.updateProfile.mockReturnValue(
-    throwError(
-      () =>
-        new HttpErrorResponse({
-          status: 500,
-          error: {
-            message: 'Profile update failed',
-          },
-        }),
-    ),
-  );
+    userServiceMock.updateProfile.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+            error: {
+              message: 'Profile update failed',
+            },
+          }),
+      ),
+    );
 
-  setInputValue('#display-name', 'Ana Maria');
+    setInputValue('#display-name', 'Ana Maria');
 
-  const form = compiled.querySelector('form') as HTMLFormElement;
-  form.dispatchEvent(new Event('submit'));
-  fixture.detectChanges();
+    const form = compiled.querySelector('form') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
 
-  expect(compiled.textContent).toContain('Profile update failed.');
-});
+    expect(compiled.textContent).toContain('Profile update failed.');
+  });
 
   it('should display an error when changing the password fails', () => {
-  userServiceMock.changePassword.mockReturnValue(
-    throwError(
-      () =>
-        new HttpErrorResponse({
-          status: 400,
-          error: {
-            message: 'Password change failed',
-          },
-        }),
-    ),
-  );
+    userServiceMock.changePassword.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            error: {
+              message: 'Password change failed',
+            },
+          }),
+      ),
+    );
 
-  setInputValue('#current-password', 'OldPassword1!');
-  setInputValue('#new-password', 'NewPassword1!');
-  setInputValue('#confirm-password', 'NewPassword1!');
+    setInputValue('#current-password', 'OldPassword1!');
+    setInputValue('#new-password', 'NewPassword1!');
+    setInputValue('#confirm-password', 'NewPassword1!');
 
-  const forms = compiled.querySelectorAll('form');
-  const passwordForm = forms[1] as HTMLFormElement;
+    const forms = compiled.querySelectorAll('form');
+    const passwordForm = forms[1] as HTMLFormElement;
 
-  passwordForm.dispatchEvent(new Event('submit'));
-  fixture.detectChanges();
+    passwordForm.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
 
-  expect(compiled.textContent).toContain('Password change failed.');
-});
+    expect(compiled.textContent).toContain('Password change failed.');
+  });
 });

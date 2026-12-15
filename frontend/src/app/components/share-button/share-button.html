@@ -1,0 +1,27 @@
+<div class="share">
+  <button
+    type="button"
+    class="share-button"
+    [attr.aria-expanded]="menuOpen()"
+    aria-haspopup="true"
+    (click)="share()"
+  >
+    Share
+  </button>
+
+  @if (menuOpen()) {
+    <div class="menu" role="menu">
+      <a role="menuitem" [href]="whatsappUrl" target="_blank" rel="noopener" (click)="closeMenu()">
+        WhatsApp
+      </a>
+      <a role="menuitem" [href]="facebookUrl" target="_blank" rel="noopener" (click)="closeMenu()">
+        Facebook
+      </a>
+      <button type="button" role="menuitem" (click)="copyLink()">Copy link</button>
+    </div>
+  }
+
+  @if (copyMessage()) {
+    <p class="copy-message" role="status">{{ copyMessage() }}</p>
+  }
+</div>

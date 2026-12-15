@@ -53,8 +53,6 @@ public class DemoPaymentService {
 
         // Verify the card details
         if (!demoCard.getCvc().equals(card.cvc())
-                || !demoCard.getHolderName()
-                        .equalsIgnoreCase(card.holderName().trim())
                 || demoCard.getExpMonth() != card.expMonth()
                 || demoCard.getExpYear() != card.expYear()) {
             throw invalidCard();

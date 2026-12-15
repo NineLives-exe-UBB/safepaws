@@ -1,0 +1,55 @@
+<svg
+  [class]="'tag tag-' + color().toLowerCase()"
+  viewBox="0 0 200 200"
+  role="img"
+  [attr.aria-label]="label()"
+>
+  <circle class="ring" cx="100" [attr.cy]="layout().ringY" r="9" />
+
+  @switch (shape()) {
+    @case ('ROUND') {
+      <circle class="body" cx="100" cy="108" r="78" />
+    }
+    @case ('BONE') {
+      <g class="body">
+        <rect x="40" y="82" width="120" height="52" />
+        <circle cx="40" cy="82" r="24" />
+        <circle cx="40" cy="134" r="24" />
+        <circle cx="160" cy="82" r="24" />
+        <circle cx="160" cy="134" r="24" />
+      </g>
+    }
+    @case ('HEART') {
+      <path
+        class="body"
+        d="M100 178 C 40 135, 12 100, 12 70 C 12 42, 34 24, 58 24 C 76 24, 92 34, 100 50 C 108 34, 124 24, 142 24 C 166 24, 188 42, 188 70 C 188 100, 160 135, 100 178 Z"
+      />
+    }
+  }
+
+  <text
+    class="name"
+    x="100"
+    text-anchor="middle"
+    [attr.y]="layout().nameY"
+    [attr.font-size]="fontSize()"
+  >
+    {{ displayName() }}
+  </text>
+
+  @if (layout().qr; as qr) {
+    @for (cell of qrCells; track $index) {
+      <rect
+        class="qr"
+        [attr.x]="qr.x + (cell.col * qr.size) / 7"
+        [attr.y]="qr.y + (cell.row * qr.size) / 7"
+        [attr.width]="qr.size / 7"
+        [attr.height]="qr.size / 7"
+      />
+    }
+  }
+
+  @if (layout().brandY; as brandY) {
+    <text class="brand" x="100" text-anchor="middle" [attr.y]="brandY">safepaws</text>
+  }
+</svg>

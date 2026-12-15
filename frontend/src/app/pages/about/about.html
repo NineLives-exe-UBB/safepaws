@@ -1,0 +1,61 @@
+<section class="intro">
+  <h1>About SafePaws</h1>
+  <p>
+    SafePaws brings every lost and found pet in your area to one place. Instead of posters lost
+    among other posters and posts scattered across groups, owners and neighbours see the same
+    announcements, on a list and on a map, and can help right away.
+  </p>
+</section>
+
+@if (statsState() !== 'failed') {
+  <section class="stats" aria-label="SafePaws in numbers">
+    @if (stats(); as stats) {
+      @for (card of statCards; track card.key) {
+        <div class="stat">
+          <span class="value">{{ stats[card.key] }}</span>
+          <span class="label">{{ card.label }}</span>
+        </div>
+      }
+    } @else {
+      <p class="loading">Loading the numbers...</p>
+    }
+  </section>
+}
+
+<section class="how">
+  <h2>How it works</h2>
+
+  <ol class="steps">
+    <li>
+      <h3>Post</h3>
+      <p>
+        Lost your pet, or found one? Post an announcement with photos and the place on the map, and
+        print a poster with a QR code in one click.
+      </p>
+    </li>
+    <li>
+      <h3>Neighbours help</h3>
+      <p>
+        Everyone within 5 km gets a notification. Whoever sees the pet marks the spot, and the
+        sightings draw its trail on the map.
+      </p>
+    </li>
+    <li>
+      <h3>Reunited</h3>
+      <p>
+        People write to the owner through SafePaws, without seeing their phone number. Once the pet
+        is home, the announcement is marked as resolved.
+      </p>
+    </li>
+  </ol>
+</section>
+
+<section class="team">
+  <h2>The team</h2>
+  <p>
+    SafePaws is built by <strong>NineLives.exe</strong>, a team of nine Software Engineering
+    students at Babeș-Bolyai University, Cluj-Napoca. Nine people, one cat, and the wish that no pet
+    stays lost for long.
+  </p>
+  <a class="button" routerLink="/announcements">See the announcements</a>
+</section>

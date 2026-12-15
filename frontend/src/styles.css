@@ -37,6 +37,15 @@
   /* Shapes */
   --radius-control: 6px;
   --radius-card: 8px;
+
+  /* SafePaws Tag */
+  --color-tag-silver: #c9cfd3;
+  --color-tag-pink: #f4b6c8;
+  --color-tag-turquoise: #5ec8c4;
+  --color-tag-gold: #e3bb55;
+  --color-tag-engraving: #2b3236;
+  --color-tag-ring: #9aa3a8;
+  --shadow-tag: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
 }
 
 body {

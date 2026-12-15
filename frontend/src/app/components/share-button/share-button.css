@@ -1,0 +1,73 @@
+.share {
+  position: relative;
+  display: inline-block;
+}
+
+.share-button {
+  padding: 10px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.share-button:hover {
+  background-color: var(--color-primary-light);
+}
+
+.menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 4px 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.menu a,
+.menu button {
+  padding: 8px 14px;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu a:hover,
+.menu button:hover {
+  background-color: var(--color-primary-light);
+}
+
+.copy-message {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  :host {
+    flex: 1;
+  }
+
+  .share,
+  .share-button {
+    width: 100%;
+  }
+}
