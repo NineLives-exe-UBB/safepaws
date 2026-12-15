@@ -1,0 +1,50 @@
+<section class="intro">
+  <h1>Support our platform</h1>
+  <p>
+    SafePaws is free for everyone, and it stays free. If it helped you or a neighbour, you can help
+    us keep it running.
+  </p>
+</section>
+
+<section class="costs">
+  <h2>Where the money goes</h2>
+
+  <ul>
+    @for (cost of costs; track cost.title) {
+      <li>
+        <h3>{{ cost.title }}</h3>
+        <p>{{ cost.description }}</p>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="donate">
+  <h2>Choose an amount</h2>
+
+  <div class="amounts">
+    @for (amount of amounts; track amount) {
+      <button
+        type="button"
+        class="amount"
+        [class.selected]="chosenAmount() === amount"
+        [attr.aria-pressed]="chosenAmount() === amount"
+        (click)="donate(amount)"
+      >
+        {{ amount }} lei
+      </button>
+    }
+  </div>
+
+  @if (chosenAmount() !== null) {
+    <p class="thanks" role="status">Thank you! This is a demo.</p>
+  }
+</section>
+
+<a class="tag-card" routerLink="/tag">
+  <span class="tag-title">Get a SafePaws Tag</span>
+  <span class="tag-text">
+    A collar tag with a QR code: whoever finds your pet can reach you, without seeing your phone
+    number. From 29 lei.
+  </span>
+</a>
