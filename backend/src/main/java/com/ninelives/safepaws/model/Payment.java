@@ -22,6 +22,13 @@ public class Payment {
     @JoinColumn(name = "announcement_id")
     private Announcement announcement;
 
+    /**
+     * Set for a tag order payment; a payment is for a boost or a tag order, never both (V10).
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tag_order_id")
+    private TagOrder tagOrder;
+
     @Column(name = "amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
 
@@ -43,6 +50,16 @@ public class Payment {
         this.cardLast4 = cardLast4;
     }
 
+    /**
+     * A card payment for a SafePaws Tag order.
+     */
+    public Payment(User user, TagOrder tagOrder, BigDecimal amount, String cardLast4) {
+        this.user = user;
+        this.tagOrder = tagOrder;
+        this.amount = amount;
+        this.cardLast4 = cardLast4;
+    }
+
     public Long getId() {
         return id;
     }
@@ -53,6 +70,10 @@ public class Payment {
 
     public Announcement getAnnouncement() {
         return announcement;
+    }
+
+    public TagOrder getTagOrder() {
+        return tagOrder;
     }
 
     public BigDecimal getAmount() {

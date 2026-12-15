@@ -34,6 +34,11 @@ SafePaws exposes a RESTful web API for lost and found pets, photo attachments, p
 | `PATCH` | `/notifications/{id}/read` | Marks one notification as read | Token | Alexandru | Clicking a notification |
 | `PATCH` | `/notifications/read-all` | Marks all my notifications as read | Token | Alexandru | `Mark all as read` under the bell |
 | `POST` | `/api/announcements/{id}/boost` | Boosts an active announcement for 7 days after a 9.99 lei payment | Token; owner only | Patrick | Boost checkout page |
+| `GET` | `/api/users/me` | Returns my profile, with the account's creation time | Token | Antonia | Profile page |
+| `PUT` | `/api/users/me` | Changes my display name | Token | Antonia | Profile page |
+| `PUT` | `/api/users/me/password` | Changes my password | Token | Antonia | Profile page |
+| `GET` | `/api/users/me/announcements` | Returns all my announcements, active and resolved | Token | Antonia | Profile page |
+| `POST` | `/api/tag-orders` | Orders SafePaws Tags; prices are calculated by the backend | Token | Antonia | Tag checkout page |
 
 ### Authentication & Permissions
 
@@ -59,6 +64,8 @@ User accounts follow ADR 014 (`decisions.md`); the agreed DEMO 2 contract is in 
 | `DELETE /sightings/{id}` | 401 | ✅ own sightings; 403 for anyone else's | ✅ any sighting on the announcement |
 | `GET /notifications/area`, `PUT /notifications/area`, `DELETE /notifications/area` | 401 | ✅ | ✅ |
 | `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `PATCH /notifications/read-all` | 401 | ✅ | ✅ |
+| `GET /api/users/me`, `PUT /api/users/me`, `PUT /api/users/me/password`, `GET /api/users/me/announcements` | 401 | ✅ (own account only) | ✅ |
+| `POST /api/tag-orders` | 401 | ✅ | ✅ |
 
 > **Owner check:**
 > - Only the owner may edit an announcement, change its status or add photos (`CurrentUserService.requireOwner`). Another logged-in user gets `403 Forbidden` with `You can only change your own announcements`. The checks run in this order: `401`, then `400` (validation), then `404`, then `403`.
@@ -890,6 +897,172 @@ No response body.
 - `401 Unauthorized` (`Authentication is required`): no token, or an invalid or expired one.
 - `404 Not Found` (`Sighting not found with id: {id}`).
 - `403 Forbidden` (`You can only delete your own sightings or sightings on your announcements`): the user is neither the reporter nor the announcement owner.
+
+---
+
+### 3.8 Profile
+
+The logged-in user's own account. Every endpoint needs a token (`401` without one) and works only on that user's account. Passwords and their hashes are never returned or logged.
+
+#### `GET /api/users/me`
+
+##### Response (`200 OK`)
+```json
+{
+  "id": 1,
+  "email": "ana@safepaws.dev",
+  "displayName": "Ana Pop",
+  "createdAt": "2026-11-15T18:20:18"
+}
+```
+
+---
+
+#### `PUT /api/users/me`
+Changes the display name.
+
+##### Request Body (`application/json`)
+```json
+{ "displayName": "Ana Maria Pop" }
+```
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `displayName` | `string` | Yes | 2 to 50 characters after removing the spaces at the start and end. |
+
+##### Response (`200 OK`)
+The updated user, in the same shape as `GET /api/users/me`.
+
+##### Error Responses
+- `400 Bad Request`: `displayName: Display name is required` (missing or only spaces), `displayName: Display name must be between 2 and 50 characters`
+
+---
+
+#### `PUT /api/users/me/password`
+Changes the password. The new password follows the same rules as at register.
+
+##### Request Body (`application/json`)
+```json
+{ "currentPassword": "SafePaws1!", "newPassword": "NewPaws2?" }
+```
+
+##### Response (`204 No Content`)
+No body. The token keeps working; the next login uses the new password.
+
+##### Error Responses
+`400 Bad Request` (`Some fields are invalid`), checked in this order:
+1. Validation: `currentPassword: Current password is required`; `newPassword: New password is required`, `newPassword: Password must have at least 8 characters, one uppercase letter, one digit and one special character`, `newPassword: Password must be at most 72 characters`
+2. `currentPassword: Current password is incorrect`
+3. `newPassword: New password must be different from the current password`
+
+---
+
+#### `GET /api/users/me/announcements`
+All my announcements, `ACTIVE` and `RESOLVED`, newest `eventDate` first (equal dates: highest id first), in the same format as `GET /announcements`, without `distanceKm`. Boosted ones are not moved to the top here.
+
+##### Response (`200 OK`)
+A list in the format of `GET /announcements`; `[]` when I have none.
+
+---
+
+### 3.9 SafePaws Tag Orders
+
+#### `POST /api/tag-orders`
+Orders SafePaws Tags. **Prices are always calculated by the backend**: any price sent in the body is ignored.
+
+##### Request Body (`application/json`)
+```json
+{
+  "petName": "Mira",
+  "shape": "HEART",
+  "color": "GOLD",
+  "quantity": 2,
+  "fullName": "Ana Pop",
+  "email": "ana@example.com",
+  "phone": "0712345678",
+  "address": "Str. Lalelelor 5",
+  "city": "Cluj-Napoca",
+  "county": "Cluj",
+  "postalCode": "400001",
+  "paymentMethod": "CARD",
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "SafePaws Demo",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  }
+}
+```
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `petName` | `string` | Yes | 1 to 12 characters. |
+| `shape` | `string` | Yes | `ROUND`, `BONE` or `HEART`. |
+| `color` | `string` | Yes | `SILVER`, `PINK`, `TURQUOISE` or `GOLD`. |
+| `quantity` | `number` | Yes | Whole number from 1 to 5. |
+| `fullName` | `string` | Yes | Max 100 characters. |
+| `email` | `string` | No | A valid email address, max 255 characters. Only for the confirmation email; empty means no email. |
+| `phone` | `string` | Yes | A Romanian mobile number: `07` followed by 8 digits, without spaces (`0712345678`). |
+| `address` | `string` | Yes | Max 200 characters. |
+| `city` | `string` | Yes | Max 100 characters. |
+| `county` | `string` | Yes | One of the 41 Romanian counties or `București`. Case and diacritics are ignored (`iasi` is accepted) and it is saved with the official spelling (`Iași`). |
+| `postalCode` | `string` | Yes | 6 digits. |
+| `paymentMethod` | `string` | Yes | `CARD` or `CASH_ON_DELIVERY`. |
+| `card` | `object` | For `CARD` | `{ cardNumber, holderName, expMonth, expYear, cvc }`, checked by the demo payment service (test cards in `database.md`). Ignored for `CASH_ON_DELIVERY`. |
+
+Spaces at the start and end of every text are removed.
+
+##### Prices (lei)
+
+| Item | Price |
+|---|---|
+| Base price per tag (pet name, round shape and silver color included) | 29 |
+| Shape | `ROUND` +0, `BONE` +5, `HEART` +5 |
+| Color | `SILVER` +0, `PINK` +4, `TURQUOISE` +4, `GOLD` +8 |
+| Shipping, per order | 15 |
+| Cash on delivery fee, per order | 5 (only for `CASH_ON_DELIVERY`) |
+
+`unitPrice = 29 + shape + color`, `subtotal = unitPrice × quantity`, `total = subtotal + shipping + codFee`.
+
+`CARD` orders are charged `total` before the order is saved; if the payment fails, nothing is saved. `CASH_ON_DELIVERY` orders are not charged.
+
+##### Response (`201 Created`)
+```json
+{
+  "orderNumber": "SP-2026-0001",
+  "petName": "Mira",
+  "shape": "HEART",
+  "color": "GOLD",
+  "quantity": 2,
+  "unitPrice": 42.00,
+  "subtotal": 84.00,
+  "shipping": 15.00,
+  "codFee": 0.00,
+  "total": 99.00,
+  "paymentMethod": "CARD",
+  "estimatedDelivery": "3–5 working days"
+}
+```
+
+The order is saved with status `PLACED` and the next order number. Card details are never returned or stored; a card payment keeps only the last 4 digits (`payment.card_last4`).
+
+##### Confirmation email
+Only when `email` is set, after the order is saved, with the subject `Order SP-2026-0001 confirmed – Mira's SafePaws Tag`. It greets the `fullName`, lists the tags, the price per tag, subtotal, shipping, the cash on delivery fee (only when there is one) and the total, then the payment (`Paid by card ending in 4242` or `Cash on delivery: please have 104 lei ready for the courier`), the delivery address and the estimated delivery. Everything the user typed is HTML-escaped. This email is separate from the boost email.
+
+##### Error Responses
+- `400 Bad Request` (`Some fields are invalid`), one `fieldErrors` entry per broken rule:
+  - `petName`: `Pet name is required`, `Pet name must be at most 12 characters`
+  - `shape`, `color`, `paymentMethod`: `... is required`, or `Invalid value 'STAR', allowed values: ROUND, BONE, HEART`
+  - `quantity`: `Quantity is required`, `Quantity must be between 1 and 5`
+  - `fullName`: `Full name is required`, `Full name must be at most 100 characters`
+  - `email`: `Email must be a valid email address`, `Email must be at most 255 characters`
+  - `phone`: `Phone is required`, `Phone must be a Romanian mobile number: 07 followed by 8 digits`
+  - `address`, `city`: `... is required`, `... must be at most 200/100 characters`
+  - `county`: `County is required`, `County must be a Romanian county`
+  - `postalCode`: `Postal code is required`, `Postal code must have 6 digits`
+  - `card`: `Card details are required for a card payment` (checked after the fields above)
+- Errors of the demo payment service, returned unchanged: `400` `Card details are invalid`, `400` `The card has expired`, `402` `The card was declined`, `402` `Insufficient funds`.
 
 ---
 
