@@ -23,10 +23,8 @@ public record RegisterRequest(
         // Blank passes the pattern, so an empty password only gets "Password is required".
         // A special character is anything that is not a letter or a digit.
         @NotBlank(message = "Password is required")
-        @Pattern(regexp = "^\\s*$|^(?=.*\\p{Lu})(?=.*\\p{Nd})(?=.*[^\\p{L}\\p{Nd}]).{8,}$",
-                message = "Password must have at least 8 characters, one uppercase letter, one digit "
-                        + "and one special character")
-        @MaxUtf8Bytes(value = 72, message = "Password must be at most 72 characters")
+        @Pattern(regexp = PasswordRules.PATTERN, message = PasswordRules.PATTERN_MESSAGE)
+        @MaxUtf8Bytes(value = PasswordRules.MAX_BYTES, message = PasswordRules.MAX_BYTES_MESSAGE)
         String password,
 
         @NotBlank(message = "Display name is required")

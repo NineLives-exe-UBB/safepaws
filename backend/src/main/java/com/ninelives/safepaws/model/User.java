@@ -76,8 +76,19 @@ public class User {
         return passwordHash;
     }
 
+    /**
+     * Pass a BCrypt hash, never the password itself.
+     */
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     public String getDisplayName() {
         return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
     }
 
     public LocalDateTime getCreatedAt() {
