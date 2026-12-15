@@ -8,25 +8,36 @@
     position: fixed;
     z-index: 1;
     top: 50%;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    display: grid;
+    justify-items: center;
+    /* the free space on one side of the content; the banner is centered in it */
+    width: calc((100vw - 960px) / 2);
     transform: translateY(-50%);
   }
 
-  /* In the middle of the free space on each side, never closer than 8px to the edge */
   .left {
-    left: max(8px, calc((100vw - 960px) / 4 - 55px));
+    left: 0;
   }
 
   .right {
-    right: max(8px, calc((100vw - 960px) / 4 - 55px));
+    right: 0;
   }
 }
 
+/* The banners of one side lie on top of each other; only the one shown is visible. */
 .banner {
-  width: 110px;
+  grid-area: 1 / 1;
+  /* as wide as the free space allows, up to 200px, and as tall as the window allows */
+  width: min(200px, calc((100vw - 960px) / 2 - 24px), calc((100vh - 200px) * 0.36));
   margin: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.banner.shown {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 figcaption {
@@ -40,8 +51,14 @@ figcaption {
 
 .banner img {
   display: block;
-  width: 110px;
-  height: 200px;
+  width: 100%;
+  height: auto;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    transition: none;
+  }
 }
