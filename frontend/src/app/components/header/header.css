@@ -156,6 +156,9 @@
 }
 
 @media (max-width: 420px) {
+  .about-link {
+    display: none;
+  }
   .nav a {
     font-size: 0.875rem;
   }
