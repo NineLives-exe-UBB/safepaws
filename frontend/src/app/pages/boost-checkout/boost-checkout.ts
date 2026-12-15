@@ -2,10 +2,8 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
-  AbstractControl,
   FormBuilder,
   ReactiveFormsModule,
-  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -16,10 +14,10 @@ import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
 import { DATE_FORMAT } from '../../shared/date-format';
 import { backendErrorMessage } from '../../shared/messages';
+import { CARD_DIGITS, cardNumberValidator, emailValidator, onlyDigits } from '../../shared/card-form';
 
 type PageState = 'loading' | 'form' | 'paid' | 'unavailable';
 
-const CARD_DIGITS = 16;
 const MAX_EMAIL_LENGTH = 255;
 
 @Component({
@@ -173,20 +171,4 @@ export class BoostCheckout {
     this.unavailableMessage.set(message);
     this.state.set('unavailable');
   }
-}
-
-function onlyDigits(value: string): string {
-  return value.replace(/\D/g, '');
-}
-
-/** 16 digits; the spaces of the groups do not count. */
-function cardNumberValidator({ value }: AbstractControl<string>): ValidationErrors | null {
-  return !value || onlyDigits(value).length === CARD_DIGITS ? null : { cardNumber: true };
-}
-
-/** The email is optional, but what is typed has to look like an address. */
-function emailValidator({ value }: AbstractControl<string>): ValidationErrors | null {
-  const email = value?.trim();
-
-  return !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : { email: true };
 }
