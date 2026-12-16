@@ -23,20 +23,28 @@ JWT_SECRET=change-me-to-a-random-256-bit-secret-at-least-32-chars
 ```
 For your own machine, replace it with a random value of at least 32 characters, for example the output of `openssl rand -base64 48`. A shorter value stops the backend at startup with `JWT_SECRET must be at least 32 characters`. Never commit a real secret: it only goes in `.env`. Changing it logs everyone out, because existing tokens no longer verify.
 
-Two optional variables, both with the default `http://localhost:4200`:
+Optional variables (the defaults are in `src/main/resources/application.properties`):
 
-| Variable | What it is for |
-|---|---|
-| `CORS_ALLOWED_ORIGINS` | The frontend addresses allowed to call the API from a browser, comma-separated. |
-| `FRONTEND_URL` | The frontend address in the QR code printed on the poster (`FRONTEND_URL/announcements/{id}`). |
+| Variable | Default | What it is for | Example |
+|---|---|---|---|
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | The frontend addresses allowed to call the API from a browser, comma-separated. | `http://localhost:4200,http://192.168.1.23:4200` |
+| `FRONTEND_URL` | `http://localhost:4200` | The frontend address in the QR code printed on the poster and in the "View your announcement" link of the boost email (`FRONTEND_URL/announcements/{id}`). | `http://192.168.1.23:4200` |
+| `MAIL_HOST` | `localhost` | The SMTP server that receives the confirmation emails (boost, tag order). | `localhost` |
+| `MAIL_PORT` | `1025` | Its SMTP port. `docker-compose.yml` also uses it as the host port of Mailpit. | `1025` |
 
 To open the app from a phone on the same Wi-Fi, put the laptop IP in both, for example `FRONTEND_URL=http://192.168.1.23:4200` and `CORS_ALLOWED_ORIGINS=http://localhost:4200,http://192.168.1.23:4200`, then restart the backend. The IP only goes in `.env`, never in `.env.example`. The full steps are in `docs/usage-guide.md`.
 
-### 2. Start the Database
-From the repository root, start the PostgreSQL container:
+### 2. Start the Database and Mailpit
+From the repository root, start the containers:
 ```bash
 docker compose up -d
 ```
+This starts PostgreSQL and **Mailpit** (`axllent/mailpit`, container `safepaws-mailpit`), a local mail server for development:
+
+- **SMTP on port 1025** (`MAIL_PORT`): the backend sends the confirmation emails of boosts and tag orders here, so they never leave your computer.
+- **Web UI on `http://localhost:8025`**: open it to read the emails.
+
+An email is sent only when the user fills in the optional email, and only after the payment or the order is saved. If Mailpit is not running, sending fails quietly (it is only logged): the boost or the order still works.
 
 ### 3. Run the Spring Boot Server
 Navigate to the `backend/` directory and start the application using the Maven wrapper:
@@ -77,8 +85,15 @@ To start again from the demo data (and get recent demo dates before a demo), run
 | `GET` | `/notifications` | My last 50 notifications, newest first (token) |
 | `GET` | `/notifications/unread-count` | How many notifications I have not read (token) |
 | `PATCH` | `/notifications/{id}/read`, `/notifications/read-all` | Marks one or all notifications as read (token) |
+| `GET` | `/api/users/me` | My profile (token) |
+| `PUT` | `/api/users/me` | Changes my display name (token) |
+| `PUT` | `/api/users/me/password` | Changes my password (token) |
+| `GET` | `/api/users/me/announcements` | All my announcements, active and resolved (token) |
+| `POST` | `/api/announcements/{id}/boost` | Boosts an active announcement for 7 days, 9.99 lei with a demo card (token, owner only) |
+| `POST` | `/api/tag-orders` | Orders SafePaws Tags, by demo card or cash on delivery (token) |
+| `GET` | `/api/stats` | Public statistics for the About page |
 
-"(token)" means the request needs `Authorization: Bearer <token>`, from `POST /auth/login`; without it the answer is `401`. Everything else is public. Only the owner may edit an announcement, change its status or add photos; another user gets `403`. The notifications have no page in the frontend yet, so they are used only through the API.
+"(token)" means the request needs `Authorization: Bearer <token>`, from `POST /auth/login`; without it the answer is `401`. Everything else is public. The newer endpoints start with `/api`, the older ones do not (see `docs/api.md`, section 1). Only the owner may edit an announcement, change its status or add photos; another user gets `403`. The notifications have no page in the frontend yet, so they are used only through the API.
 
 The requests, responses and error messages are in `docs/api.md`. Ready-made requests with the demo accounts are in [`auth.http`](auth.http) (IntelliJ HTTP Client).
 
@@ -87,16 +102,16 @@ The requests, responses and error messages are in `docs/api.md`. Ready-made requ
 ```
 src/main/java/com/ninelives/safepaws/
 ├── controller/   REST endpoints
-├── service/      business logic, the PDF poster (OpenPDF) and the QR code (ZXing)
+├── service/      business logic, the PDF poster (OpenPDF), the QR code (ZXing), the demo payments and the emails
 ├── repository/   database access and the list filters
 ├── model/        JPA entities and enums
 ├── dto/          request and response records
 ├── exception/    error handling (one JSON format for every error)
-├── validation/   custom validation (password length in UTF-8 bytes, whole-number radius)
+├── validation/   custom validation (password length in UTF-8 bytes, whole numbers, Romanian counties)
 └── config/       CORS, Spring Security and the JWT filter, BCrypt password encoder, Swagger "Authorize" button
 src/main/resources/
 ├── application.properties
-├── db/migration/     SQL migrations (V1, V2, V3, V5 to V9)
+├── db/migration/     SQL migrations (V1, V2, V3, V5 to V10)
 ├── db/demo-photos/   demo images loaded by V4
 └── fonts/            DejaVu Sans and DejaVu Sans Bold, for the Romanian letters on the poster
 ```

@@ -8,8 +8,9 @@ SafePaws is a collaborative web-based platform designed to assist pet owners and
 ## 2. High-Level Architecture
 The system follows a decoupled client-server multi-tier architecture:
 - **Client Tier:** Angular 22 Single Page Application (SPA) communicating via RESTful JSON over HTTP. Maps use Leaflet with OpenStreetMap tiles, loaded by the browser directly from OpenStreetMap.
-- **Application Tier:** Spring Boot REST API handling business logic, validation, transaction management, OpenAPI documentation, and the printable PDF posters with a QR code (OpenPDF and ZXing).
+- **Application Tier:** Spring Boot REST API handling business logic, validation, transaction management, OpenAPI documentation, the printable PDF posters with a QR code (OpenPDF and ZXing), the demo card payments, and the confirmation emails (Spring Mail).
 - **Persistence Tier:** PostgreSQL 17 database containerized via Docker Compose, managed via Spring Data JPA, Hibernate, and Flyway.
+- **Email (development):** Mailpit, also started by Docker Compose, receives the confirmation emails over SMTP (port 1025) and shows them at `http://localhost:8025`. Nothing is sent to real inboxes.
 
 ---
 
@@ -33,7 +34,8 @@ flowchart TD
     end
 
     subgraph DataTier["Persistence Tier (Docker Container)"]
-        PG[("PostgreSQL 17 Database\n(announcement, photo, users, message, sighting & notification tables)")]
+        PG[("PostgreSQL 17 Database\n(announcement, photo, users, message, sighting, notification,\ndemo_card, tag_order & payment tables)")]
+        Mail["Mailpit\n(SMTP 1025, web UI 8025)"]
     end
 
     UI -->|"HTTP / REST (JSON & Multipart)"| Controller
@@ -43,6 +45,7 @@ flowchart TD
     Service -->|"Entities"| Repo
     Repo -->|"SQL Operations"| Hikari
     Hikari -->|"TCP / Port 5432"| PG
+    Service -->|"Confirmation emails (SMTP, after commit)"| Mail
 ```
 
 ---
@@ -186,33 +189,33 @@ safepaws/
 ├── backend/                              # Spring Boot 4.1 (Java 21)
 │   ├── src/main/java/
 │   │   ├── com/ninelives/safepaws/
-│   │   │   ├── controller/               # REST endpoints (Announcement, Photo, Auth, Message, Sighting and Notification controllers)
-│   │   │   ├── service/                  # Business logic (AnnouncementService, PhotoService, PosterService, QrCodeService, AuthService, JwtService, CurrentUserService, MessageService, SightingService, NotificationService, GeoDistance)
+│   │   │   ├── controller/               # REST endpoints (Announcement, Photo, Auth, Message, Sighting, Notification, User, Boost, TagOrder and Stats controllers)
+│   │   │   ├── service/                  # Business logic (AnnouncementService, PhotoService, PosterService, QrCodeService, AuthService, JwtService, CurrentUserService, MessageService, SightingService, NotificationService, GeoDistance, UserService, BoostService, DemoPaymentService, TagOrderService, StatsService, EmailService)
 │   │   │   ├── repository/               # Spring Data JPA repositories, AnnouncementSpecifications (filters), PhotoMetadata
-│   │   │   ├── model/                    # JPA entities (Announcement, Photo, User, Message, Sighting, Notification) and enums
+│   │   │   ├── model/                    # JPA entities (Announcement, Photo, User, Message, Sighting, Notification, DemoCard, TagOrder, Payment) and enums
 │   │   │   ├── dto/                      # Request/response records, AnnouncementFilter, ErrorResponse
 │   │   │   ├── exception/                # GlobalExceptionHandler and custom exceptions
-│   │   │   ├── validation/               # Custom validation (@MaxUtf8Bytes for passwords, @WholeNumber for the notification radius)
+│   │   │   ├── validation/               # Custom validation (@MaxUtf8Bytes for passwords, @WholeNumber for the notification radius and the reward, @RomanianCounty)
 │   │   │   └── config/                   # CorsConfig, SecurityConfig, JwtAuthenticationFilter, PasswordConfig, OpenApiConfig
 │   │   └── db/migration/                 # Java Flyway migrations (V4__Seed_demo_photos)
 │   ├── src/main/resources/
 │   │   ├── application.properties        # Application configuration & .env import
-│   │   ├── db/migration/                 # SQL Flyway migrations (V1 to V3, V5 to V9)
+│   │   ├── db/migration/                 # SQL Flyway migrations (V1 to V3, V5 to V10)
 │   │   ├── db/demo-photos/               # Demo images loaded by V4 (sources in SOURCES.md)
 │   │   └── fonts/                        # DejaVu Sans and DejaVu Sans Bold, used by the PDF poster (Romanian diacritics)
 │   └── src/test/                         # Tests mirroring src/main (JUnit 5, Mockito, Testcontainers)
 ├── frontend/                             # Angular 22 SPA
 │   └── src/
 │       ├── app/
-│       │   ├── pages/                    # announcement-list, announcement-form (post and edit), announcement-details, map-page, login, register, messages, conversation, notification-settings
-│       │   ├── components/               # header, notification-bell, announcement-card, announcement-popup, filter-bar, map
-│       │   ├── services/                 # AnnouncementService, AuthService, MessageService, SightingService, NotificationService (HTTP), auth guards and interceptor, LocationService (browser location), AnnouncementSearch
-│       │   ├── models/                   # Types: Announcement, Photo, User, Message, Sighting, Notification, filters and labels, MapPin, Coordinates
-│       │   └── shared/                   # Leaflet icon helper, DATE_FORMAT and toDateTimeInputValue (dates), withFullStop and backendErrorMessage (backend messages), the route reuse rule
+│       │   ├── pages/                    # announcement-list, announcement-form (post and edit), announcement-details, map-page, login, register, messages, conversation, notifications, notification-settings, profile, boost-checkout, about, support, tag, tag-checkout, not-found
+│       │   ├── components/               # header, footer, notification-bell, announcement-card, announcement-popup, announcement-badges, share-button, tag-preview, partner-banners, filter-bar, map
+│       │   ├── services/                 # AnnouncementService, AuthService, MessageService, SightingService, NotificationService, UserService, StatsService, TagOrderService (HTTP), auth guards and interceptor, LocationService (browser location), AnnouncementSearch
+│       │   ├── models/                   # Types: Announcement, Photo, User, Message, Sighting, Notification, boost, stats, tag prices and options, filters and labels, MapPin, Coordinates
+│       │   └── shared/                   # Leaflet icon helper, DATE_FORMAT and toDateTimeInputValue (dates), withFullStop and backendErrorMessage (backend messages), the route reuse rule, the card form helpers
 │       ├── environments/                 # Backend API base URL (same host the page was opened from, port 8080)
 │       └── styles.css                    # Global styles and the CSS variables (colors, shadows, corners)
 ├── docs/                                 # Project documentation
-├── docker-compose.yml                    # Starts the PostgreSQL 17 database
+├── docker-compose.yml                    # Starts the PostgreSQL 17 database and Mailpit (local emails)
 └── README.md                             # Project overview
 ```
 
@@ -226,8 +229,12 @@ safepaws/
 - Below 600px wide the layout switches to one column (filters in two columns). The header has its own breakpoint: below 960px it takes two rows (the brand and the account on top, the links below), and below 600px it hides the display name and shortens "Post announcement" to "Post".
 
 ### Configuration & Phone Access
-- Values that differ between machines come from `.env` (ADR 013): the database settings, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` (the address in the poster QR code).
+- Values that differ between machines come from `.env` (ADR 013): the database settings, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL` (the address in the poster QR code and in the boost email link), and `MAIL_HOST` / `MAIL_PORT` (the SMTP server, Mailpit by default).
 - The frontend calls the backend on port 8080 of the host it was opened from, so the app also works from a phone on the same Wi-Fi when opened at the laptop's IP.
+
+### Demo Payments & Emails
+- **Payments:** `DemoPaymentService` charges one of the demo cards of `V10` (`demo_card` table): it checks the card details, the expiry and the balance, then lowers the balance. It is used by `BoostService` (9.99 lei) and `TagOrderService` (card orders). Only the last 4 digits are saved, in `payment`. Nothing is paid for real (see `business-model.md`).
+- **Emails:** `EmailService` sends the optional confirmation emails of boosts and tag orders over SMTP (`MAIL_HOST`, `MAIL_PORT`), in a shared HTML layout. Inside a transaction it waits until the transaction commits, so a failed payment never sends an email. A failure to send is only logged, never returned to the user. Locally the emails go to Mailpit (`http://localhost:8025`).
 
 ### Cross-Origin Resource Sharing (CORS)
 - Handled by `CorsConfig` allowing origins configured via `CORS_ALLOWED_ORIGINS` (defaulting to `http://localhost:4200`).
@@ -254,9 +261,9 @@ User accounts with JWT login (ADR 014 in `decisions.md`; endpoints and errors in
 - **Accounts:** `POST /auth/register` creates a user in the `users` table (`V6`). The email is trimmed and saved in lowercase; the password is stored only as a BCrypt hash (`PasswordConfig`). Three demo accounts are seeded by `V6` (see the root `README.md`).
 - **Login:** `POST /auth/login` checks the password and returns a JWT from `JwtService`: HS256, signed with `JWT_SECRET` (`.env`, at least 32 characters, otherwise the backend does not start), with the user id as subject, valid for 24 hours. The server keeps no session (`SessionCreationPolicy.STATELESS`), so restarting the backend does not log anyone out, and a token cannot be revoked before it expires.
 - **Requests:** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>`. A valid token makes the user id the authenticated principal; an invalid or expired token is ignored, so public endpoints still work.
-- **Rules (`SecurityConfig`):** public are `POST /auth/register` and `/auth/login`, and `GET` on announcements, photos, posters and an announcement's sightings (also Swagger UI and `/v3/api-docs`). Everything else needs a valid token, otherwise `401 Authentication is required`: `GET /auth/me`, creating and changing announcements and photos, messages and conversations, adding and deleting sightings, and notifications. CSRF is disabled (no cookies are used) and CORS uses `CorsConfig`.
+- **Rules (`SecurityConfig`):** public are `POST /auth/register` and `/auth/login`, and `GET` on announcements, photos, posters, an announcement's sightings and `/api/stats` (also Swagger UI and `/v3/api-docs`). Everything else needs a valid token, otherwise `401 Authentication is required`: `GET /auth/me`, creating and changing announcements and photos, messages and conversations, adding and deleting sightings, and notifications. CSRF is disabled (no cookies are used) and CORS uses `CorsConfig`.
 - **Frontend:** `AuthService` keeps the token, its expiry and the user in the browser's local storage, and logs the user out when the token expires. `authInterceptor` adds the `Authorization` header to every backend request; when the backend answers `401` to a request that had a token, the user is sent to `/login` with the page they were on as `returnUrl`. The header shows **Messages** (with the unread count), the notification bell, **Post announcement**, the display name and **Log out** only when logged in. Route guards (`auth.guards.ts`): `loggedInGuard` sends a guest who opens `/announcements/new`, `/announcements/:id/edit`, `/messages`, a conversation or `/notifications/settings` to `/login` with that page as `returnUrl`; `guestGuard` sends a logged-in user who opens `/login` or `/register` to `/announcements`.
-- **Owner check:** `CurrentUserService.requireOwner()` lets only the owner edit an announcement, change its status or add photos; another user gets `403 Forbidden` (`You can only change your own announcements`). Checks run in the order `401`, `400`, `404`, `403`. `POST /announcements` saves the logged-in user as the owner, and `V8` makes `owner_id` required.
+- **Owner check:** `CurrentUserService.requireOwner()` lets only the owner edit an announcement, change its status, add photos or boost it; another user gets `403 Forbidden` (`You can only change your own announcements`). Checks run in the order `401`, `400`, `404`, `403`. `POST /announcements` saves the logged-in user as the owner, and `V8` makes `owner_id` required.
 - **`ownerId`** is in the responses of `GET /announcements/{id}`, `POST`, `PUT` and `PATCH` (not in the list), so the details page shows **Edit** and **Mark as resolved** / **Mark as active** only to the owner, and **Send a message** to everyone else. The edit page checks it too, and shows `You can only change your own announcements.` to anyone else.
 - **Messages and sightings:** `MessageService` lets a non-owner write only to the owner, and the owner answer only someone who wrote; only the two people in a conversation can read it. `SightingService` lets the reporter or the announcement owner delete a sighting. Both answer `403` otherwise (the exact errors are in `api.md`, sections 3.5 and 3.7).
 - The reporter's contact details (`contact_name`, `contact_phone`) are still stored on the announcement and returned by `GET /announcements/{id}`. Since `V9` the phone is optional, so the owner can be reached only through messages.

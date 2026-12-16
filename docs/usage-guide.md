@@ -4,9 +4,9 @@ This guide has two parts: how to use the app (section 0), and how to set it up a
 
 ## 0. Using SafePaws
 
-Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements** and **Map**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), **Post announcement**, your display name and **Log out** instead. On a phone the header takes two rows: the brand and **Log out** on top, the links below (**Post** instead of **Post announcement**, and without your display name).
+Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements**, **Map** and **About**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), the notifications bell, **Post announcement**, your display name, **Profile** and **Log out** instead. The footer has **About** and **Support our platform**. On a phone the header takes two rows: the brand and **Log out** on top, the links below (**Post** instead of **Post announcement**, and without your display name).
 
-Reading is public: the list, the map, an announcement's page, its sightings and the posters work without an account. Posting, editing and resolving an announcement, sending messages and adding sightings need you to be logged in. For a local demo you can use the demo accounts in the root `README.md` (for example `ana@safepaws.dev` / `SafePaws1!`).
+Reading is public: the list, the map, an announcement's page, its sightings, the posters, sharing, and the About, Support and SafePaws Tag pages work without an account. Posting, editing, resolving and boosting an announcement, sending messages, adding sightings, notifications, your profile and ordering a tag need you to be logged in. For a local demo you can use the demo accounts in the root `README.md` (for example `ana@safepaws.dev` / `SafePaws1!`).
 
 ### Creating an account (`/register`)
 1. Click **Register** in the header (or **Create an account** on the login page).
@@ -27,7 +27,8 @@ Reading is public: the list, the map, an announcement's page, its sightings and 
 
 ### Your announcements
 - An announcement you post is yours.
-- Only you can edit it, mark it resolved or active and add photos to it. **Edit** and **Mark as resolved** / **Mark as active** are shown only to the owner; everyone else sees **Send a message** instead.
+- Only you can edit it, mark it resolved or active, add photos to it and boost it. **Edit**, **Boost for 7 days · 9.99 lei** and **Mark as resolved** / **Mark as active** are shown only to the owner; everyone else sees **Send a message** instead.
+- All your announcements, active and resolved, are on your profile (see **Your profile** below).
 
 ### Browse announcements (`/announcements`)
 - Each card shows the main photo (or `No photo`), a LOST or FOUND label, the species, the pet name when there is one, the area and the date.
@@ -52,7 +53,7 @@ The filter bar above the cards narrows the list:
 You need to be logged in: the **Post announcement** link only appears in the header after you log in, and opening `/announcements/new` without an account takes you to the login page, then back to the form.
 
 1. Choose **Lost pet** or **Found animal**, and the **Species** (required).
-2. Optionally add the pet name, breed, color and distinctive marks.
+2. Optionally add the pet name, breed, color and distinctive marks. For a lost pet you can also offer a **Reward (lei)** (see **Adding a reward** below).
 3. Enter the **date and time** (not in the future) and the **area**, then click the map to **pinpoint the location** (all required). If you allow your location, the map starts around you.
 4. Enter **your name** (required) and, optionally, a **phone number** (7–15 digits, optionally starting with `+`). Without a phone, people can reach you only through messages.
 5. Optionally choose photos (JPG or PNG, max 5 MB each). The first one becomes the main photo; **Remove** takes a photo out.
@@ -64,10 +65,49 @@ You need to be logged in: the **Post announcement** link only appears in the hea
 - **Contact:** the name and the phone number, when there is one. On a phone, tap the number to call.
 - **Send a message:** shown to everyone except the owner; see **Sending a message** below.
 - **Location:** a small map with the pin, when the announcement has one. For a lost pet it also shows the sightings (see **Adding a sighting** below).
+- **Badges:** `Reward: 200 lei` when the owner offers a reward, and `Boosted` while a boost is active. The same badges are on the cards in the list (the map popup shows the reward).
 - **Download poster:** the printable PDF poster.
+- **Share:** only while the announcement is active; see **Sharing an announcement** below.
 - **Edit:** only for the owner; see **Editing an announcement** below.
+- **Boost for 7 days · 9.99 lei:** only for the owner, while the announcement is active; see **Boosting an announcement** below.
 - **Mark as resolved:** only for the owner, when the pet is back home. The announcement gets a **Resolved** badge and a grey photo, and leaves the default list. **Mark as active** reverts it.
-- A link to an announcement that does not exist shows `Announcement not found`, with a link back to the list.
+- A link to an announcement that does not exist shows `Announcement not found`, with a link back to the list. Any other address that is not a page of the app shows `This page does not exist`, with links to the announcements, the map and the About page.
+
+### Adding a reward
+A lost pet can have a reward, to encourage people to look for it. Found animals have none.
+
+1. In the form (posting or **Edit**), with **Lost pet** chosen, fill in **Reward (lei)**: a whole number from 1 to 10000 (`Optional. A whole number from 1 to 10000.`). Anything else shows `Enter a whole number from 1 to 10000.`
+2. Save the announcement. The card in the list, the map popup and the announcement's page show `Reward: 200 lei`.
+- To remove the reward, edit the announcement and empty the field. Switching the announcement to **Found animal** hides the field and removes the reward.
+- The reward is only shown; SafePaws does not handle the payment of a reward.
+
+### Boosting an announcement (`/announcements/{id}/boost`)
+A boost shows your announcement **first in the list for 7 days**, for 9.99 lei. Only the owner can boost, and only an active announcement. In this demo no real payment is made: use the test cards below.
+
+1. Open your announcement and click **Boost for 7 days · 9.99 lei**. The page **Boost your announcement** opens, with the photo, `7 days at the top of the list` and `9.99 lei`.
+2. Fill in **Holder name** (any name), **Card number**, **Expiry (MM/YY)** and **CVC** with one of the demo cards.
+3. Optionally fill in **Email (optional, for receiving a confirmation only)**: the confirmation email goes there (see **Confirmation emails (Mailpit)** below).
+4. Click **Pay 9.99 lei**. After `Payment successful` and `Boosted until <date>.`, click **Back to announcement**. The announcement now has the `Boosted` badge.
+
+Demo cards (from `V10`, also listed on the checkout pages):
+
+| Card number | Expiry | CVC | What happens |
+|---|---|---|---|
+| `4242 4242 4242 4242` | 12/30 | `123` | The payment works. |
+| `4000 0000 0000 9995` | 12/30 | `123` | `Insufficient funds.` (the card has only 5 lei) |
+| `4000 0000 0000 0002` | 12/30 | `123` | `The card was declined.` (always) |
+| `4000 0000 0000 0069` | 12/25 | `123` | `The card has expired.` |
+
+- Any other number, a wrong expiry or a wrong CVC shows `Card details are invalid.` Nothing is paid when the payment fails.
+- Boosted announcements come first in the list, whatever the sorting; inside the boosted group and the others, the chosen sorting still applies. After 7 days the announcement goes back to its normal place by itself.
+- Boosting again restarts the 7 days from the new payment.
+- Opening the boost page of an announcement that is not yours shows `You can only boost your own announcements.`; for a resolved one, `Only active announcements can be boosted.`
+
+### Sharing an announcement
+**Share** is on the page of every active announcement, also without an account.
+- On a phone with a share menu (for example Android or iPhone), it opens the phone's own menu, so you can pick any app.
+- Elsewhere it opens a small menu: **WhatsApp**, **Facebook** and **Copy link** (`Link copied.`).
+- The shared link opens the announcement's page.
 
 ### Editing an announcement (`/announcements/{id}/edit`)
 Only the owner can edit an announcement.
@@ -121,11 +161,48 @@ You can be told about every new lost or found announcement posted near you. You 
 - Click the bell to see them, newest first: for example **Lost cat**, the pet name when there is one, the area and the date. The unread ones are bold.
 - Click a notification to mark it as read and open the announcement. **Mark all as read** marks all of them.
 - With none, the list says `You have no notifications yet.`
+- **See all**, under the bell, opens the **Notifications** page (`/notifications`): all your notifications (the last 50), newest first, each one marked **Read** or **Unread**. **All** and **Unread** filter the list. Click one to mark it as read and open the announcement. **Back to announcements** leaves the page.
 
 You get no notification for your own announcements, or for an announcement without a location on the map. Notifications exist only in the app: there are no emails or push notifications.
 
 ### The poster
 A one-page A4 PDF to print and put up in the area: a large LOST or FOUND label, a question as the title ("Have you seen Luna?", "Is this your cat?"), the photo, the details, the contact and a QR code. Scanning the QR code with a phone opens the announcement in SafePaws, so people always see if it is still active. A resolved announcement's poster says that the pet is back home (or back with its family, for a found animal).
+
+### Your profile (`/profile`)
+Click **Profile** in the header. The page **My profile** has three parts:
+
+- **Your details:** your **Email** (it cannot be changed) and your **Display name**. Change the name (2 to 50 characters) and click **Save changes**; the page says `Name updated.` and the header shows the new name.
+- **Change password:** fill in **Current password**, **New password** (the same rules as when registering) and **Confirm new password**, then click **Change password**. The page says `Password changed.` A wrong current password shows `Current password is incorrect.`, and a new password equal to the current one shows `New password must be different from the current password.` You stay logged in; the next login uses the new password.
+- **My announcements:** all the announcements you posted, active and resolved, newest first, with the photo, the area, the type, the status and the date. Click one to open it. **Create announcement** opens the form; without announcements the page says `You have no announcements yet.`
+
+### Ordering a SafePaws Tag (`/tag`, `/tag/checkout`)
+A SafePaws Tag is a collar tag with your pet's name and a QR code. Open it from **Get a SafePaws Tag** on the **Support our platform** page, or at `/tag`. In this demo no real payment is made and no tag is sent.
+
+1. On **SafePaws Tag**, type the **Pet name** (up to 12 characters, free) and choose the **Shape** and the **Color**. The preview shows the tag, and the price updates:
+   - 29 lei per tag, with the name, the **Round** shape and the **Silver** color included.
+   - **Bone** or **Heart**: +5 lei. **Pink** or **Turquoise**: +4 lei. **Gold**: +8 lei.
+   - Shipping is 15 lei per order, added at checkout.
+2. Choose the **Quantity** (1 to 5) and click **Buy one!**. You need to be logged in: without an account you go to the login page first, and then back to the checkout.
+3. On **Checkout**, fill in **Delivery**: **Full name**, optionally **Email (optional, for receiving a confirmation only)**, **Phone** (a mobile number like `0712345678`), **Address**, **City**, **County** and **Postal code** (6 digits). **Change** in the summary goes back to the tag.
+4. Choose the **Payment**:
+   - **Card:** use a demo card from **Boosting an announcement** above (the same 4 cards).
+   - **Cash on delivery** (+5 lei): you pay the courier when the tag arrives.
+5. Click **Place order · <total> lei**. The page says `Order SP-2026-0001 placed`, the total, how you pay and `Estimated delivery: 3–5 working days.`, with **Back to announcements**.
+
+For example, 2 gold heart tags paid by card cost (29 + 5 + 8) × 2 + 15 = 99 lei.
+
+### Confirmation emails (Mailpit)
+A boost and a tag order send a confirmation email when you fill in the optional email. Locally, the emails do not leave your computer: they are caught by **Mailpit**, which `docker compose up -d` starts next to the database.
+- Open `http://localhost:8025` to see them.
+- The boost email says until when the announcement is boosted, the payment (9.99 lei, the last 4 digits of the card) and has a link to the announcement.
+- The tag email lists the order number, the tags, the prices, how you pay and the delivery address.
+- Every email ends with `This is a demo. No real payment was made.`
+- If Mailpit is not running, the payment or the order still works; only the email is not sent.
+
+### About and Support
+- **About** (`/about`, in the header and the footer): what SafePaws is, the numbers (pets reunited, lost pets being searched for, found pets waiting for their owner, sightings reported, neighbours on SafePaws), how it works and the team. **See the announcements** goes back to the list.
+- **Support our platform** (`/support`, in the footer): what the money would be used for (servers, posters, shelters) and the **10 lei**, **25 lei** and **50 lei** buttons. This is a demo: a button only shows `Thank you! This is a demo.`, and no money is taken. The page also links to the SafePaws Tag.
+- On a wide screen, partner banners are shown on both sides of the page. The partners are fictional.
 
 ---
 
@@ -140,7 +217,7 @@ A one-page A4 PDF to print and put up in the area: a large LOST or FOUND label, 
 ## 2. Local Setup
 
 ### Database (Docker)
-PostgreSQL 17 runs containerized via Docker Compose.
+PostgreSQL 17 and Mailpit (which catches the confirmation emails, see **Confirmation emails (Mailpit)** above) run containerized via Docker Compose.
 
 1. Create your local environment file from the template:
    ```bash
@@ -148,7 +225,7 @@ PostgreSQL 17 runs containerized via Docker Compose.
    ```
    > **Note:** `.env` is ignored by Git and must never be committed.
 
-2. Start the PostgreSQL container:
+2. Start the PostgreSQL and Mailpit containers:
    ```bash
    docker compose up -d
    ```
@@ -180,7 +257,8 @@ PostgreSQL 17 runs containerized via Docker Compose.
 
 2. The application configuration (`src/main/resources/application.properties`) automatically imports database credentials from the root `.env` file (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) and the login token secret `JWT_SECRET`. `JWT_SECRET` is required and needs at least 32 characters: without it, or with a shorter one, the backend does not start. If your `.env` is older than the login feature, copy the `JWT_SECRET` line from `.env.example` (see `backend/README.md`). Optional environment variables:
    - `CORS_ALLOWED_ORIGINS`: Comma-separated list of allowed frontend origins (defaults to `http://localhost:4200`).
-   - `FRONTEND_URL`: The frontend address used in the poster QR code (defaults to `http://localhost:4200`).
+   - `FRONTEND_URL`: The frontend address used in the poster QR code and in the link of the boost email (defaults to `http://localhost:4200`).
+   - `MAIL_HOST`, `MAIL_PORT`: where the emails are sent (defaults to `localhost` and `1025`, the Mailpit container). The Mailpit web page is `http://localhost:8025`.
 
 3. Run the application:
    ```bash
@@ -192,7 +270,7 @@ PostgreSQL 17 runs containerized via Docker Compose.
    - Base API URL: `http://localhost:8080`
    - Swagger UI: `http://localhost:8080/swagger-ui.html` (public, no login needed). To call the endpoints that need a token, log in with `POST /auth/login`, click **Authorize** and paste the `token`.
    - OpenAPI 3 Spec (JSON): `http://localhost:8080/v3/api-docs`
-   - Ready-made requests with the demo accounts: `backend/auth.http` (accounts, announcements, messages, sightings and notifications)
+   - Ready-made requests with the demo accounts: `backend/auth.http` (accounts, announcements, messages, sightings, notifications, profile, statistics, boosts and tag orders)
 
 ---
 

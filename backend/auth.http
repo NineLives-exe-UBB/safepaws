@@ -1,4 +1,4 @@
-### SafePaws: accounts, announcements, messages, sightings and notifications
+### SafePaws: accounts, announcements, messages, sightings, notifications, profile, stats, boosts and tag orders
 #
 # Ready-made requests for the API in docs/api.md. Start the database and the backend first
 # (see backend/README.md). The accounts are the demo accounts seeded by V6__users_and_owners.sql
@@ -19,7 +19,9 @@
 #
 # Tokens are valid for 24 hours. Most requests change the data; to get the demo data back,
 # run `docker compose down -v`, then `docker compose up -d` and start the backend again.
-# Notifications have no page in the app yet: they can only be used through the API.
+# The profile, stats, boost and tag order endpoints start with /api (see docs/api.md, section 1).
+# Boosts and card tag orders use the demo cards of V10 (no real payment); confirmation emails
+# go to Mailpit, http://localhost:8025 (see backend/README.md).
 
 @baseUrl = http://localhost:8080
 @demoPassword = SafePaws1!
@@ -380,3 +382,409 @@ GET {{baseUrl}}/notifications
 ### Mihai removes his area. Returns 204 No Content; the notifications he already has are kept.
 DELETE {{baseUrl}}/notifications/area
 Authorization: Bearer {{mihaiToken}}
+
+### ------------------------------------------------------------------------------------------
+### Statistics (public)
+
+### The numbers on the About page: reunited pets, active lost and found announcements,
+### sightings and users.
+GET {{baseUrl}}/api/stats
+
+### ------------------------------------------------------------------------------------------
+### Rewards: an optional whole number of lei from 1 to 10000, only on LOST announcements.
+
+### Ana posts a lost pet with a reward. Returns 201; the response has "reward": 150.
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "type": "LOST",
+  "species": "CAT",
+  "petName": "Pufi",
+  "eventDate": "2026-12-01T19:00:00",
+  "latitude": 46.7600,
+  "longitude": 23.5600,
+  "area": "Mănăștur, Cluj-Napoca",
+  "contactName": "Ana Pop",
+  "reward": 150
+}
+
+### A reward on a FOUND announcement.
+### Returns 400 Bad Request, field error "rewardAllowed: Reward can only be set for lost announcements".
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "type": "FOUND",
+  "species": "DOG",
+  "eventDate": "2026-12-01T19:00:00",
+  "area": "Mănăștur, Cluj-Napoca",
+  "contactName": "Ana Pop",
+  "reward": 100
+}
+
+### A reward with decimals.
+### Returns 400 Bad Request, field error "reward: Reward must be a whole number".
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "type": "LOST",
+  "species": "CAT",
+  "eventDate": "2026-12-01T19:00:00",
+  "area": "Mănăștur, Cluj-Napoca",
+  "contactName": "Ana Pop",
+  "reward": 99.5
+}
+
+### ------------------------------------------------------------------------------------------
+### Profile (all need a token)
+
+### Ana's profile: id, email, display name and when the account was created.
+GET {{baseUrl}}/api/users/me
+Authorization: Bearer {{token}}
+
+### Ana changes her display name. Returns 200 with the updated profile.
+PUT {{baseUrl}}/api/users/me
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "displayName": "Ana Maria Pop"
+}
+
+### A display name of one character.
+### Returns 400 Bad Request, field error "displayName: Display name must be between 2 and 50 characters".
+PUT {{baseUrl}}/api/users/me
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "displayName": "A"
+}
+
+### Ana's display name back to the demo value.
+PUT {{baseUrl}}/api/users/me
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "displayName": "Ana Pop"
+}
+
+### A wrong current password.
+### Returns 400 Bad Request, field error "currentPassword: Current password is incorrect".
+PUT {{baseUrl}}/api/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "currentPassword": "WrongPass1!",
+  "newPassword": "NewPaws2?"
+}
+
+### The same password again.
+### Returns 400 Bad Request, field error "newPassword: New password must be different from the current password".
+PUT {{baseUrl}}/api/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "currentPassword": "{{demoPassword}}",
+  "newPassword": "{{demoPassword}}"
+}
+
+### Ana changes her password. Returns 204 No Content; her token keeps working.
+PUT {{baseUrl}}/api/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "currentPassword": "{{demoPassword}}",
+  "newPassword": "NewPaws2?"
+}
+
+### And back to the demo password, so the logins above keep working. Returns 204.
+PUT {{baseUrl}}/api/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "currentPassword": "NewPaws2?",
+  "newPassword": "{{demoPassword}}"
+}
+
+### All of Ana's announcements, active and resolved, newest event first.
+GET {{baseUrl}}/api/users/me/announcements
+Authorization: Bearer {{token}}
+
+### Without a token, the profile returns 401 Unauthorized "Authentication is required".
+GET {{baseUrl}}/api/users/me
+
+### ------------------------------------------------------------------------------------------
+### Boost: 9.99 lei for 7 days at the top of the list, paid with a demo card (V10).
+### Only the owner, only ACTIVE announcements. Note the /api prefix.
+
+### Ana boosts Mitzi with the card that works. Returns 200 with the announcement and its new
+### boostedUntil. The confirmation email appears in Mailpit (http://localhost:8025).
+POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "cardNumber": "4242424242424242",
+  "holderName": "Ana Pop",
+  "expMonth": 12,
+  "expYear": 2030,
+  "cvc": "123",
+  "email": "ana@safepaws.dev"
+}
+
+### The card that is always declined. Returns 402 Payment Required "The card was declined".
+POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "cardNumber": "4000000000000002",
+  "holderName": "Ana Pop",
+  "expMonth": 12,
+  "expYear": 2030,
+  "cvc": "123"
+}
+
+### The card with 5 lei. Returns 402 Payment Required "Insufficient funds".
+POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "cardNumber": "4000000000009995",
+  "holderName": "Ana Pop",
+  "expMonth": 12,
+  "expYear": 2030,
+  "cvc": "123"
+}
+
+### The expired card (12/2025). Returns 400 Bad Request "The card has expired".
+POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "cardNumber": "4000000000000069",
+  "holderName": "Ana Pop",
+  "expMonth": 12,
+  "expYear": 2025,
+  "cvc": "123"
+}
+
+### A wrong CVC. Returns 400 Bad Request "Card details are invalid".
+POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "cardNumber": "4242424242424242",
+  "holderName": "Ana Pop",
+  "expMonth": 12,
+  "expYear": 2030,
+  "cvc": "999"
+}
+
+### Mihai tries to boost Ana's announcement.
+### Returns 403 Forbidden "You can only change your own announcements"; nothing is paid.
+POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "cardNumber": "4242424242424242",
+  "holderName": "Mihai Rus",
+  "expMonth": 12,
+  "expYear": 2030,
+  "cvc": "123"
+}
+
+### Ana resolves Mitzi, to try boosting a resolved announcement.
+PATCH {{baseUrl}}/announcements/{{announcementId}}/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "RESOLVED"
+}
+
+### Boosting a resolved announcement. Returns 400 Bad Request "Only active announcements can be boosted".
+POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "cardNumber": "4242424242424242",
+  "holderName": "Ana Pop",
+  "expMonth": 12,
+  "expYear": 2030,
+  "cvc": "123"
+}
+
+### Mitzi active again.
+PATCH {{baseUrl}}/announcements/{{announcementId}}/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "ACTIVE"
+}
+
+### Without a token, boosting returns 401 Unauthorized "Authentication is required".
+POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+Content-Type: application/json
+
+{
+  "cardNumber": "4242424242424242",
+  "holderName": "Ana Pop",
+  "expMonth": 12,
+  "expYear": 2030,
+  "cvc": "123"
+}
+
+### ------------------------------------------------------------------------------------------
+### SafePaws Tag orders (need a token). Prices are calculated by the backend: 29 lei per tag,
+### plus the shape (BONE or HEART +5) and the color (PINK or TURQUOISE +4, GOLD +8), plus 15 lei
+### shipping per order and 5 lei for cash on delivery.
+
+### Mihai orders 2 gold heart tags by card: (29 + 5 + 8) x 2 + 15 = 99 lei. Returns 201 with
+### the order number and the prices. The confirmation email appears in Mailpit.
+POST {{baseUrl}}/api/tag-orders
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "petName": "Rex",
+  "shape": "HEART",
+  "color": "GOLD",
+  "quantity": 2,
+  "fullName": "Mihai Rus",
+  "email": "mihai@safepaws.dev",
+  "phone": "0712345678",
+  "address": "Str. Lalelelor 5",
+  "city": "Cluj-Napoca",
+  "county": "cluj",
+  "postalCode": "400001",
+  "paymentMethod": "CARD",
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "Mihai Rus",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  }
+}
+
+### One round silver tag, cash on delivery, without an email: 29 + 15 + 5 = 49 lei. Returns 201.
+POST {{baseUrl}}/api/tag-orders
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "petName": "Rex",
+  "shape": "ROUND",
+  "color": "SILVER",
+  "quantity": 1,
+  "fullName": "Mihai Rus",
+  "phone": "0712345678",
+  "address": "Str. Lalelelor 5",
+  "city": "Cluj-Napoca",
+  "county": "Cluj",
+  "postalCode": "400001",
+  "paymentMethod": "CASH_ON_DELIVERY"
+}
+
+### A card order without the card.
+### Returns 400 Bad Request, field error "card: Card details are required for a card payment".
+POST {{baseUrl}}/api/tag-orders
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "petName": "Rex",
+  "shape": "ROUND",
+  "color": "SILVER",
+  "quantity": 1,
+  "fullName": "Mihai Rus",
+  "phone": "0712345678",
+  "address": "Str. Lalelelor 5",
+  "city": "Cluj-Napoca",
+  "county": "Cluj",
+  "postalCode": "400001",
+  "paymentMethod": "CARD"
+}
+
+### Invalid fields. Returns 400 Bad Request with one field error each: petName (more than 12
+### characters), quantity (1 to 5), phone (07 followed by 8 digits), county, postalCode (6 digits).
+POST {{baseUrl}}/api/tag-orders
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "petName": "A very long pet name",
+  "shape": "ROUND",
+  "color": "SILVER",
+  "quantity": 6,
+  "fullName": "Mihai Rus",
+  "phone": "12345",
+  "address": "Str. Lalelelor 5",
+  "city": "Cluj-Napoca",
+  "county": "Atlantis",
+  "postalCode": "4000",
+  "paymentMethod": "CASH_ON_DELIVERY"
+}
+
+### A card order with the card with 5 lei. Returns 402 Payment Required "Insufficient funds";
+### nothing is saved.
+POST {{baseUrl}}/api/tag-orders
+Content-Type: application/json
+Authorization: Bearer {{mihaiToken}}
+
+{
+  "petName": "Rex",
+  "shape": "ROUND",
+  "color": "SILVER",
+  "quantity": 1,
+  "fullName": "Mihai Rus",
+  "phone": "0712345678",
+  "address": "Str. Lalelelor 5",
+  "city": "Cluj-Napoca",
+  "county": "Cluj",
+  "postalCode": "400001",
+  "paymentMethod": "CARD",
+  "card": {
+    "cardNumber": "4000000000009995",
+    "holderName": "Mihai Rus",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  }
+}
+
+### Without a token, ordering returns 401 Unauthorized "Authentication is required".
+POST {{baseUrl}}/api/tag-orders
+Content-Type: application/json
+
+{
+  "petName": "Rex",
+  "shape": "ROUND",
+  "color": "SILVER",
+  "quantity": 1,
+  "fullName": "Mihai Rus",
+  "phone": "0712345678",
+  "address": "Str. Lalelelor 5",
+  "city": "Cluj-Napoca",
+  "county": "Cluj",
+  "postalCode": "400001",
+  "paymentMethod": "CASH_ON_DELIVERY"
+}
