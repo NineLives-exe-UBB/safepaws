@@ -2,7 +2,7 @@
 
 This folder contains the frontend of SafePaws, built with Angular.
 
-It handles the user interface: accounts, posting and editing announcements, viewing them in a list, on the map and on their own page, marking them as resolved, messages between users, notifications for new announcements nearby, "I saw it here" sightings, and downloading the printable posters that the backend generates.
+It handles the user interface: accounts and the profile, posting and editing announcements (with an optional reward), viewing them in a list, on the map and on their own page, marking them as resolved, boosting and sharing them, messages between users, notifications for new announcements nearby, "I saw it here" sightings, downloading the printable posters that the backend generates, ordering a SafePaws Tag, and the About and Support pages.
 
 ## How to run
 
@@ -43,17 +43,25 @@ Then open `http://<laptop IP>:4200` on the phone. The backend also needs the lap
 
 ### Pages
 
-| Route                                   | Page                                                              |
-| --------------------------------------- | ----------------------------------------------------------------- |
-| `/announcements`                        | List of announcements (`/` and unknown addresses go here)         |
-| `/announcements/new`                    | Form for posting a pet (logged in)                                |
-| `/announcements/:id`                    | Details of one announcement                                       |
-| `/announcements/:id/edit`               | The same form, to edit an announcement (logged in, owner only)    |
-| `/map`                                  | Map with a pin for each announcement                              |
-| `/login`, `/register`                   | Log in and create an account (only when logged out)               |
-| `/messages`                             | My conversations (logged in)                                      |
-| `/messages/:announcementId/:withUserId` | One conversation about an announcement, with one user (logged in) |
-| `/notifications/settings`               | The area to get notifications for (logged in)                     |
+| Route                                   | Page                                                                             |
+| --------------------------------------- | -------------------------------------------------------------------------------- |
+| `/announcements`                        | List of announcements (`/` goes here)                                            |
+| `/announcements/new`                    | Form for posting a pet (logged in)                                               |
+| `/announcements/:id`                    | Details of one announcement                                                      |
+| `/announcements/:id/edit`               | The same form, to edit an announcement (logged in, owner only)                   |
+| `/announcements/:id/boost`              | Boost checkout: 9.99 lei for 7 days, with the demo cards (logged in, owner only) |
+| `/map`                                  | Map with a pin for each announcement                                             |
+| `/login`, `/register`                   | Log in and create an account (only when logged out)                              |
+| `/profile`                              | My profile: display name, password and my announcements (logged in)              |
+| `/messages`                             | My conversations (logged in)                                                     |
+| `/messages/:announcementId/:withUserId` | One conversation about an announcement, with one user (logged in)                |
+| `/notifications`                        | All my notifications, with the All / Unread filter (logged in)                   |
+| `/notifications/settings`               | The area to get notifications for (logged in)                                    |
+| `/about`                                | About SafePaws, with the numbers from `GET /api/stats`                           |
+| `/support`                              | Support our platform: the demo donation buttons and a link to the tag            |
+| `/tag`                                  | SafePaws Tag: choose the name, shape, color and quantity                         |
+| `/tag/checkout`                         | Delivery and payment for the tag, card or cash on delivery (logged in)           |
+| any other address                       | Not-found page (`This page does not exist`)                                      |
 
 "Logged in" pages use `loggedInGuard`, which sends a guest to `/login?returnUrl=<the page>`. `/login` and `/register` use `guestGuard`, which sends a logged-in user to `/announcements` (both in `services/auth.guards.ts`).
 
@@ -163,11 +171,19 @@ private readonly auth = inject(AuthService);
 ```
 src/
 ├── app/
-│   ├── pages/        pages (list, form for posting and editing, details, map, login, register, messages, conversation)
-│   ├── components/   reusable pieces (header, announcement card, map popup, filter bar, map)
-│   ├── services/     calls to the backend (announcements, accounts, messages, sightings), route guards, the token interceptor, browser location, AnnouncementSearch
-│   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, filters, MapPin, Coordinates)
-│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), withFullStop
+│   ├── pages/        pages (list, form for posting and editing, details, boost checkout, map, login, register,
+│   │                 profile, messages, conversation, notifications, notification settings, about, support,
+│   │                 tag, tag checkout, not found)
+│   ├── components/   reusable pieces (header, footer, notification bell, announcement card, map popup,
+│   │                 reward and boost badges, share button, tag preview, partner banners, filter bar, map)
+│   ├── services/     calls to the backend (announcements, accounts, profile, messages, sightings,
+│   │                 notifications, statistics, tag orders), route guards, the token interceptor,
+│   │                 browser location, AnnouncementSearch
+│   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, notifications,
+│   │                 boost, statistics, tag prices and options, filters, MapPin, Coordinates)
+│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), the backend
+│                     error texts (withFullStop, backendErrorMessage), the card form (card-form.ts),
+│                     reloading a route on a new id (route-reuse.ts)
 ├── environments/     backend URL
 └── styles.css        global styles and the CSS variables
 ```
