@@ -459,6 +459,24 @@ describe('AnnouncementDetails', () => {
     });
   });
 
+  describe('share', () => {
+    const shareButton = () => element.querySelector('.actions app-share-button');
+
+    it('should let everyone share an active announcement', async () => {
+      currentUser.set(null);
+      await render();
+
+      expect(shareButton()?.textContent?.trim()).toBe('Share');
+    });
+
+    it('should not offer it for a resolved announcement', async () => {
+      getById.mockReturnValue(of({ ...announcement, status: 'RESOLVED' }));
+      await render();
+
+      expect(shareButton()).toBeNull();
+    });
+  });
+
   describe('location', () => {
     it('should show the location on a map', async () => {
       await render();

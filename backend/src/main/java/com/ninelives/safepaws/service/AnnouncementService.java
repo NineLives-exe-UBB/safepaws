@@ -96,16 +96,42 @@ public class AnnouncementService {
             return List.of();
         }
 
-        // one query for the photos of every announcement, instead of one per announcement
-        Map<Long, List<PhotoMetadata>> photosByAnnouncement = photoRepository
-                .findMetadataByAnnouncementIds(matches.stream().map(match -> match.announcement().getId()).toList())
-                .stream()
-                .collect(Collectors.groupingBy(PhotoMetadata::announcementId));
+        Map<Long, List<PhotoMetadata>> photosByAnnouncement =
+                photosOf(matches.stream().map(match -> match.announcement().getId()).toList());
 
         return matches.stream()
                 .map(match -> toSummaryResponse(match.announcement(), roundToOneDecimal(match.distanceKm()),
                         photosByAnnouncement.getOrDefault(match.announcement().getId(), List.of())))
                 .toList();
+    }
+
+    /**
+     * Every announcement of the logged-in user, active and resolved, newest event first (like the list's
+     * "newest", ties by highest id), in the same format as GET /announcements.
+     */
+    @Transactional(readOnly = true)
+    public List<AnnouncementSummaryResponse> findMine() {
+        List<Announcement> announcements = announcementRepository.findByOwner_Id(
+                currentUserService.currentUserId(), databaseOrder(AnnouncementFilter.Sort.NEWEST));
+        if (announcements.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, List<PhotoMetadata>> photosByAnnouncement =
+                photosOf(announcements.stream().map(Announcement::getId).toList());
+
+        return announcements.stream()
+                .map(announcement -> toSummaryResponse(announcement, null,
+                        photosByAnnouncement.getOrDefault(announcement.getId(), List.of())))
+                .toList();
+    }
+
+    /**
+     * One query for the photos of every announcement, instead of one per announcement.
+     */
+    private Map<Long, List<PhotoMetadata>> photosOf(List<Long> announcementIds) {
+        return photoRepository.findMetadataByAnnouncementIds(announcementIds).stream()
+                .collect(Collectors.groupingBy(PhotoMetadata::announcementId));
     }
 
     /**

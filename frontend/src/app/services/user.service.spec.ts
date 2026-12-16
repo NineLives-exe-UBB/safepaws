@@ -8,7 +8,7 @@ import { User } from '../models/user.model';
 import { UserService } from './user.service';
 
 describe('UserService', () => {
-  const usersUrl = `${environment.apiUrl}/users`;
+  const usersUrl = `${environment.apiUrl}/api/users`;
 
   let service: UserService;
   let httpController: HttpTestingController;

@@ -171,61 +171,53 @@ describe('Notifications', () => {
   });
 
   it('should still navigate if marking a notification as read fails', () => {
-  notificationServiceMock.markAsRead.mockReturnValue(
-    throwError(
-      () =>
-        new HttpErrorResponse({
-          status: 500,
-          error: {
-            message: 'Could not mark notification as read',
-          },
-        }),
-    ),
-  );
+    notificationServiceMock.markAsRead.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+            error: {
+              message: 'Could not mark notification as read',
+            },
+          }),
+      ),
+    );
 
-  const navigateSpy = vi.spyOn(router, 'navigate');
+    const navigateSpy = vi.spyOn(router, 'navigate');
 
-  const unreadItem = compiled.querySelectorAll(
-    '.notification-item',
-  )[1] as HTMLButtonElement;
+    const unreadItem = compiled.querySelectorAll('.notification-item')[1] as HTMLButtonElement;
 
-  unreadItem.click();
-  fixture.detectChanges();
+    unreadItem.click();
+    fixture.detectChanges();
 
-  expect(notificationServiceMock.markAsRead).toHaveBeenCalledWith(1);
+    expect(notificationServiceMock.markAsRead).toHaveBeenCalledWith(1);
 
-  expect(navigateSpy).toHaveBeenCalledWith(['/announcements', 101]);
+    expect(navigateSpy).toHaveBeenCalledWith(['/announcements', 101]);
 
-  expect(compiled.textContent).toContain(
-    'Could not mark the notification as read.',
-  );
-});
+    expect(compiled.textContent).toContain('Could not mark the notification as read.');
+  });
 
   it('should display an error when loading notifications fails', () => {
-  notificationServiceMock.getAll.mockReturnValue(
-    throwError(
-      () =>
-        new HttpErrorResponse({
-          status: 500,
-          error: {
-            message: 'Could not load notifications',
-          },
-        }),
-    ),
-  );
+    notificationServiceMock.getAll.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+            error: {
+              message: 'Could not load notifications',
+            },
+          }),
+      ),
+    );
 
-  fixture = TestBed.createComponent(Notifications);
-  compiled = fixture.nativeElement as HTMLElement;
-  fixture.detectChanges();
+    fixture = TestBed.createComponent(Notifications);
+    compiled = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
 
-  expect(compiled.textContent).toContain(
-    'Could not load your notifications.',
-  );
+    expect(compiled.textContent).toContain('Could not load your notifications.');
 
-  expect(compiled.textContent).toContain(
-    "We couldn't load your notifications.",
-  );
-});
+    expect(compiled.textContent).toContain("We couldn't load your notifications.");
+  });
 
   it('should retry loading notifications', () => {
     notificationServiceMock.getAll.mockReturnValueOnce(

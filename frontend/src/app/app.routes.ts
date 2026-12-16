@@ -93,6 +93,28 @@ export const routes: Routes = [
     title: 'My profile | SafePaws',
   },
   {
+    path: 'about',
+    loadComponent: () => import('./pages/about/about').then((module) => module.About),
+    title: 'About | SafePaws',
+  },
+  {
+    path: 'support',
+    loadComponent: () => import('./pages/support/support').then((module) => module.Support),
+    title: 'Support our platform | SafePaws',
+  },
+  {
+    path: 'tag/checkout',
+    canActivate: [loggedInGuard],
+    loadComponent: () =>
+      import('./pages/tag-checkout/tag-checkout').then((module) => module.TagCheckout),
+    title: 'Checkout | SafePaws',
+  },
+  {
+    path: 'tag',
+    loadComponent: () => import('./pages/tag/tag').then((module) => module.TagPage),
+    title: 'SafePaws Tag | SafePaws',
+  },
+  {
     path: 'map',
     loadComponent: () => import('./pages/map-page/map-page').then((module) => module.MapPage),
     title: 'Map | SafePaws',

@@ -1,0 +1,90 @@
+<h1>SafePaws Tag</h1>
+<p class="lead">
+  A collar tag with a QR code. Whoever finds your pet scans it and can write to you through
+  SafePaws, without ever seeing your phone number.
+</p>
+
+<div class="product">
+  <div class="photo">
+    <img src="tag/dog-with-tag.png" alt="A dog wearing a SafePaws Tag on its collar" />
+  </div>
+
+  <div class="configurator">
+    <div class="preview">
+      <app-tag-preview [name]="petName()" [shape]="shape()" [color]="color()" />
+    </div>
+
+    <div class="field">
+      <label for="petName">Pet name <span class="extra">free</span></label>
+      <input
+        #nameInput
+        id="petName"
+        type="text"
+        placeholder="e.g. Mira"
+        autocomplete="off"
+        [attr.maxlength]="maxNameLength"
+        [value]="petName()"
+        (input)="setName(nameInput.value)"
+      />
+    </div>
+
+    <fieldset class="shapes">
+      <legend>Shape</legend>
+      @for (option of shapes; track option) {
+        <label class="option" [class.selected]="shape() === option">
+          <input
+            type="radio"
+            name="shape"
+            [id]="'shape-' + option"
+            [checked]="shape() === option"
+            (change)="shape.set(option)"
+          />
+          {{ shapeLabels[option] }}
+          @if (shapeExtra[option] > 0) {
+            <span class="extra">+{{ shapeExtra[option] }} lei</span>
+          }
+        </label>
+      }
+    </fieldset>
+
+    <fieldset class="colors">
+      <legend>Color</legend>
+      @for (option of colors; track option) {
+        <label class="option" [class.selected]="color() === option">
+          <input
+            type="radio"
+            name="color"
+            [id]="'color-' + option"
+            [checked]="color() === option"
+            (change)="color.set(option)"
+          />
+          <span [class]="'swatch tag-' + option.toLowerCase()"></span>
+          {{ colorLabels[option] }}
+          @if (colorExtra[option] > 0) {
+            <span class="extra">+{{ colorExtra[option] }} lei</span>
+          }
+        </label>
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="quantity">Quantity</label>
+      <select id="quantity" #quantityInput (change)="setQuantity(quantityInput.value)">
+        @for (count of quantities; track count) {
+          <option [value]="count" [selected]="count === quantity()">{{ count }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="price">
+      <p class="breakdown">{{ breakdown() }}</p>
+      <p class="shipping">+ shipping {{ shipping }} lei, added at checkout</p>
+    </div>
+
+    <button type="button" class="buy" [disabled]="!canBuy()" (click)="buy()">Buy one!</button>
+
+    @if (!canBuy()) {
+      <p class="hint">Type your pet's name to continue.</p>
+    }
+  </div>
+</div>

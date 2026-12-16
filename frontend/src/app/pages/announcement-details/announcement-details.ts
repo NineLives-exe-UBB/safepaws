@@ -28,11 +28,12 @@ import { SightingService } from '../../services/sighting.service';
 import { withFullStop } from '../../shared/messages';
 import { AnnouncementBadges } from '../../components/announcement-badges/announcement-badges';
 import { BOOST_DAYS, BOOST_PRICE_LEI } from '../../models/boost.model';
+import { ShareButton } from '../../components/share-button/share-button';
 
 type PageState = 'loading' | 'loaded' | 'not-found' | 'error';
 
 @Component({
-  imports: [AnnouncementBadges, DatePipe, MapView, ReactiveFormsModule, RouterLink],
+  imports: [AnnouncementBadges, DatePipe, MapView, ReactiveFormsModule, RouterLink, ShareButton],
   selector: 'app-announcement-details',
   styleUrl: './announcement-details.css',
   templateUrl: './announcement-details.html',
