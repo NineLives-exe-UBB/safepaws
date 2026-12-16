@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+.not-found-page {
+  width: min(900px, calc(100% - 40px));
+  margin: 64px auto;
+  text-align: center;
+}
+
+.page-heading h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+}
+
+.page-heading p {
+  margin: 0 auto;
+  max-width: 48ch;
+  color: var(--color-text-muted, #5a6a6a);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.suggestions a {
+  padding: 10px 18px;
+  border: 1px solid var(--color-border, #d4dedd);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.suggestions a:hover,
+.suggestions a:focus-visible {
+  border-color: var(--color-primary, #2f5d5b);
+}
+
+@media (max-width: 480px) {
+  .suggestions a {
+    width: 100%;
+  }
+}
