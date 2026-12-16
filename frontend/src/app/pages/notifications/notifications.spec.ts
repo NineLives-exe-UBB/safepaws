@@ -197,7 +197,7 @@ describe('Notifications', () => {
   expect(navigateSpy).toHaveBeenCalledWith(['/announcements', 101]);
 
   expect(compiled.textContent).toContain(
-    'Could not mark notification as read.',
+    'Could not mark the notification as read.',
   );
 });
 
@@ -219,7 +219,7 @@ describe('Notifications', () => {
   fixture.detectChanges();
 
   expect(compiled.textContent).toContain(
-    'Could not load notifications.',
+    'Could not load your notifications.',
   );
 
   expect(compiled.textContent).toContain(

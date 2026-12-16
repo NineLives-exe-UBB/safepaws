@@ -365,7 +365,7 @@ describe('NotificationBell', () => {
       find<HTMLButtonElement>('.mark-all')!.click();
       await settle();
 
-      expect(text('[role=alert]')).toBe('Server error.');
+      expect(text('[role=alert]')).toBe('Could not mark your notifications as read.');
       expect(text('.bell-count')).toBe('1');
       expect(items()[0].classList).toContain('unread');
     });

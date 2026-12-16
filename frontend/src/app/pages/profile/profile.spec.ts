@@ -196,7 +196,7 @@ describe('Profile', () => {
   form.dispatchEvent(new Event('submit'));
   fixture.detectChanges();
 
-  expect(compiled.textContent).toContain('Profile update failed.');
+  expect(compiled.textContent).toContain('Could not update your details.');
 });
 
   it('should display an error when changing the password fails', () => {
