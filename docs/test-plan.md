@@ -278,10 +278,18 @@ Run on the evening of 15 Dec 2026 on `main` at `d2d3a0b`, on a fresh database (`
 | E, profile | E1 and E2 pass. E3 and E5 to E7 were blocked on the missing endpoints; `6417609` moved them to `/api/users/me` overnight, so they are now **to be run** |
 | F, notifications | pass, F1, F3, F5, F6, F7, F10. `Radius must be a whole number of km` for 2.5 |
 | G, statistics | pass, G1 to G3. Public with no account, the five counts match, resolving one moves reunited up by one and active lost down by one |
-| H, I, J, K | not run. They were waiting on the evening of 15 Dec; PR 86 and 87 landed them overnight, so they are the first thing to run next |
+| E, profile, second run | pass. `6417609` and PR 86 fixed the path, so E1, E2, E3, E5 and E6 all pass now: renaming works, 51 characters gives `Display name must be between 2 and 50 characters`, an empty name is refused. E7 does not apply, the page has no phone field |
+| H, share | pass. H1, H2 and H4. The button copies `http://localhost:4200/announcements/1` and says `Link copied.`, and it is not offered at all on a resolved announcement. On the desktop the button uses the share sheet of the system, which cannot be driven from here, so the menu was tested with the native share turned off; the native path is still to be checked by hand |
+| I, banners and support | I1 and I3 pass, `/support` has its own page, the partner banners are on both sides on wide screens and the footer links to both. **I2 fails**, see the known issues |
+| J, tag prices | pass. J1, J2, J3, J5, J7, J8, J9. The page prints the whole sum, `Base 29 lei · Heart +5 · Gold +8 = 42 lei × 3 = 126 lei`, and the API charges exactly that. 13 characters give `Pet name must be at most 12 characters`, quantity 0 and 6 give `Quantity must be between 1 and 5` |
+| K, tag checkout | pass. K1 to K7, K9 and K10. The four demo cards behave as in section C, cash on delivery adds 5 lei and a card adds none, the order numbers run `SP-2026-0001`, `SP-2026-0002`, a wrong phone and a wrong postal code are refused with their own messages, a declined card saves no order, and only the last four digits are kept. K8 not run |
+| D9, D10, the order email | pass. One message, `Order SP-2026-0001 confirmed – Mitzi's SafePaws Tag`, with the shape, the colour, the quantity, 29 lei a tag, 15 lei shipping, 44 lei total, the card ending in 4242 and the delivery address. No boost email alongside it |
+| G4, About | pass. The page shows the same five numbers as `GET /api/stats` |
 | L, M, N | partly: L3, L4, L5 and L7 pass through the API, M3 and M4 answer. The phone widths (N2 to N4) and Firefox (N1) are still to run |
-| backend suite | not run yet |
-| frontend suite | not run yet |
+| backend suite | pass. `./mvnw clean verify` on 16 Dec, 544 tests, 0 failures, 97% instructions and 85% branches in JaCoCo, every coverage check met |
+| frontend suite | pass. `npm run test:coverage` on 16 Dec, 637 tests in 46 files, 0 failures, 98.13% statements, 97.99% lines, 94.61% branches, 97.96% functions. `npm run build` clean |
+| coverage gate | both well above the 70% the team requires |
+| weakest file | `pages/profile/profile.ts`, 85.71% statements and 75% functions, the lowest in the frontend. Not a failure, but it is the page that broke last night, so it is worth more tests |
 
 ## 5. Known issues
 
@@ -290,6 +298,7 @@ Run on the evening of 15 Dec 2026 on `main` at `d2d3a0b`, on a fresh database (`
 - The endpoints the profile page calls were corrected to `/api/users/me` in `6417609` overnight, so the display name, the password change and the announcements list should now work. Not run yet.
 - The 403 message is `You can only change your own announcements`, not the wording used before the service was renamed to `CurrentUserService`. `api.md` should be checked against it.
 - An email longer than 255 characters is refused with `Email must be a valid email address`, not with the size message, because the format check fires first. Harmless, but the message does not say what is really wrong.
+- **`/support` typed with one `p` silently shows the announcements list** (I2). Now that the real page exists this is visible: any mistyped address, `/suport`, `/abou`, anything, lands on the list instead of saying the page does not exist, because of the catch all route `{ path: '**', redirectTo: 'announcements' }`. Worth a not found page before the demo.
 - The two new endpoints sit under `/api` (`POST /api/announcements/{id}/boost` and `GET /api/stats`) while every older one is at the root (`/announcements`, `/auth`, `/notifications`, `/photos`, `/conversations`). Nothing is broken, the frontend calls the right addresses, but `api.md` should say which prefix belongs to what, or they should be made the same before the demo.
 - Every unknown address lands on the announcements list, because of the catch all route. Once `/support` and About exist, a mistyped address will quietly look like the list instead of saying the page does not exist (I2).
 - The balance of the demo card that works really does go down and is never topped up, so after about a hundred boosts the tests start failing with `Insufficient funds`. `docker compose down -v` resets it.
