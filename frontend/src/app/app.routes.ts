@@ -120,5 +120,9 @@ export const routes: Routes = [
     title: 'Map | SafePaws',
   },
 
-  { path: '**', redirectTo: 'announcements' },
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found/not-found').then((module) => module.NotFound),
+    title: 'Page not found | SafePaws',
+  },
 ];
