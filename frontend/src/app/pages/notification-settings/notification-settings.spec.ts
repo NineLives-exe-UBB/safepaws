@@ -241,6 +241,6 @@ describe('NotificationSettings', () => {
     );
     await render();
 
-    expect(text('.error')).toBe('Something went wrong.');
+    expect(text('.error')).toBe('Could not load your area.');
   });
 });

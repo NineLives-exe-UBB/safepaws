@@ -194,7 +194,7 @@ describe('Notifications', () => {
 
     expect(navigateSpy).toHaveBeenCalledWith(['/announcements', 101]);
 
-    expect(compiled.textContent).toContain('Could not mark notification as read.');
+    expect(compiled.textContent).toContain('Could not mark the notification as read.');
   });
 
   it('should display an error when loading notifications fails', () => {
@@ -214,7 +214,7 @@ describe('Notifications', () => {
     compiled = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
 
-    expect(compiled.textContent).toContain('Could not load notifications.');
+    expect(compiled.textContent).toContain('Could not load your notifications.');
 
     expect(compiled.textContent).toContain("We couldn't load your notifications.");
   });
