@@ -2,6 +2,7 @@ package com.ninelives.safepaws.service;
 
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.Photo;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
@@ -15,7 +16,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.List;
@@ -178,7 +178,7 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, null
         ))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("No files provided");
     }
 
@@ -189,7 +189,7 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, new MultipartFile[]{}
         ))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("No files provided");
     }
 
@@ -204,7 +204,7 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, new MultipartFile[]{file}
         ))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("File is empty");
 
         verify(photoRepository, never())
@@ -222,7 +222,7 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, new MultipartFile[]{file}
         ))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("Only JPG and PNG images are allowed");
 
         verify(photoRepository, never())
@@ -242,7 +242,7 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, new MultipartFile[]{file}
         ))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("Maximum file size is 5 MB");
 
         verify(photoRepository, never())
@@ -260,7 +260,7 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, new MultipartFile[]{file}
         ))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("Invalid image file");
 
         verify(photoRepository, never())
@@ -278,7 +278,7 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, new MultipartFile[]{file}
         ))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("Invalid image file");
 
         verify(photoRepository, never())
@@ -298,7 +298,7 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, new MultipartFile[]{file}
         ))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("File name is too long");
 
         verify(photoRepository, never())
@@ -318,7 +318,7 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, new MultipartFile[]{file}
         ))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("Could not read uploaded file");
 
         verify(photoRepository, never())
@@ -347,7 +347,7 @@ class PhotoServiceTest {
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> photoService.getPhoto(999L))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("Photo not found with id: 999");
 
         verify(photoRepository).findById(999L);
@@ -357,7 +357,7 @@ class PhotoServiceTest {
     void uploadRejectedWhenUserIsNotOwner() {
         announcementExists();
 
-        doThrow(new ResponseStatusException(
+        doThrow(new ApiException(
                 HttpStatus.FORBIDDEN,
                 "You can only change your own announcements"
         )).when(currentUserService).requireOwner(any(Announcement.class));
@@ -367,8 +367,8 @@ class PhotoServiceTest {
         assertThatThrownBy(() -> photoService.upload(
                 ANNOUNCEMENT_ID, new MultipartFile[]{file}
         ))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        exception -> assertThat(exception.getStatusCode())
+                .isInstanceOfSatisfying(ApiException.class,
+                        exception -> assertThat(exception.getStatus())
                                 .isEqualTo(HttpStatus.FORBIDDEN));
 
         verify(photoRepository, never())
@@ -394,7 +394,7 @@ class PhotoServiceTest {
 
         assertThatThrownBy(() -> photoService.upload(ANNOUNCEMENT_ID, new MultipartFile[]{
                 image("a.jpg", "image/jpeg", JPEG), image("b.jpg", "image/jpeg", JPEG)}))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("An announcement can have at most 5 photos");
 
         verify(photoRepository, never()).saveAndFlush(any(Photo.class));

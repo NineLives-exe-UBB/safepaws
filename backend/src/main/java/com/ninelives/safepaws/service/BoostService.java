@@ -3,6 +3,7 @@ package com.ninelives.safepaws.service;
 import com.ninelives.safepaws.dto.AnnouncementResponse;
 import com.ninelives.safepaws.dto.CardDetails;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.BadRequestException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementStatus;
 import com.ninelives.safepaws.model.Payment;
@@ -10,15 +11,13 @@ import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
 import com.ninelives.safepaws.repository.PaymentRepository;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
 @Service
@@ -69,10 +68,7 @@ public class BoostService {
 
         // Only ACTIVE announcements can be boosted
         if (announcement.getStatus() != AnnouncementStatus.ACTIVE) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Only active announcements can be boosted"
-            );
+            throw new BadRequestException("Only active announcements can be boosted");
         }
 
         User owner = currentUserService.currentUser();

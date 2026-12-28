@@ -3,6 +3,9 @@ package com.ninelives.safepaws.service;
 import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.ApiException;
+import com.ninelives.safepaws.exception.BadRequestException;
+import com.ninelives.safepaws.exception.NotFoundException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.Photo;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
@@ -11,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -41,21 +43,19 @@ public class PhotoService {
 
     @Transactional
     public List<PhotoResponse> upload(Long announcementId, MultipartFile[] files) {
-
         Announcement announcement = announcementRepository.findById(announcementId)
                 .orElseThrow(() -> new AnnouncementNotFoundException(announcementId));
 
         currentUserService.requireOwner(announcement);
 
         if (files == null || files.length == 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No files provided");
+            throw new BadRequestException("No files provided");
         }
 
         // the photos already saved count too, so editing cannot go over the limit either
         long existingPhotos = photoRepository.countByAnnouncement_Id(announcementId);
         if (existingPhotos + files.length > MAX_PHOTOS) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "An announcement can have at most " + MAX_PHOTOS + " photos");
+            throw new BadRequestException("An announcement can have at most " + MAX_PHOTOS + " photos");
         }
 
         boolean hasMain = photoRepository.existsByAnnouncement_IdAndIsMainTrue(announcementId);
@@ -63,23 +63,23 @@ public class PhotoService {
 
         for (MultipartFile file : files) {
             if (file == null || file.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File is empty");
+                throw new BadRequestException("File is empty");
             }
 
             if (file.getSize() > MAX_SIZE) {
-                throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "Maximum file size is 5 MB");
+                throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "Maximum file size is 5 MB");
             }
 
             String type = file.getContentType();
 
             if (!"image/jpeg".equals(type) && !"image/png".equals(type)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only JPG and PNG images are allowed");
+                throw new BadRequestException("Only JPG and PNG images are allowed");
             }
 
             String fileName = file.getOriginalFilename();
 
             if (fileName != null && fileName.length() > 255) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File name is too long");
+                throw new BadRequestException("File name is too long");
             }
 
             byte[] data;
@@ -87,11 +87,11 @@ public class PhotoService {
             try {
                 data = file.getBytes();
             } catch (IOException e) {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read uploaded file", e);
+                throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read uploaded file", e);
             }
 
             if (!isValidImage(data, type)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid image file");
+                throw new BadRequestException("Invalid image file");
             }
 
             Photo photo = new Photo(announcement, data, type, fileName, !hasMain);
@@ -115,10 +115,7 @@ public class PhotoService {
     @Transactional(readOnly = true)
     public Photo getPhoto(Long id) {
         return photoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Photo not found with id: " + id
-                ));
+                .orElseThrow(() -> new NotFoundException("Photo not found with id: " + id));
     }
 
     private boolean isValidImage(byte[] data, String type) {

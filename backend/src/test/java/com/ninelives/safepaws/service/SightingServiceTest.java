@@ -3,6 +3,7 @@ package com.ninelives.safepaws.service;
 import com.ninelives.safepaws.dto.SightingRequest;
 import com.ninelives.safepaws.dto.SightingResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementStatus;
@@ -18,7 +19,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -120,9 +120,9 @@ class SightingServiceTest {
                 .thenReturn(Optional.of(announcement));
 
         assertThatThrownBy(() -> sightingService.create(10L, request()))
-                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
-                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-                    assertThat(exception.getReason()).isEqualTo(SightingService.ONLY_ACTIVE_LOST);
+                .isInstanceOfSatisfying(ApiException.class, exception -> {
+                    assertThat(exception.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(exception.getMessage()).isEqualTo(SightingService.ONLY_ACTIVE_LOST);
                 });
 
         verify(sightingRepository, never()).saveAndFlush(any());
@@ -138,9 +138,9 @@ class SightingServiceTest {
                 .thenReturn(Optional.of(announcement));
 
         assertThatThrownBy(() -> sightingService.create(10L, request()))
-                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
-                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-                    assertThat(exception.getReason()).isEqualTo(SightingService.ONLY_ACTIVE_LOST);
+                .isInstanceOfSatisfying(ApiException.class, exception -> {
+                    assertThat(exception.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(exception.getMessage()).isEqualTo(SightingService.ONLY_ACTIVE_LOST);
                 });
 
         verify(sightingRepository, never()).saveAndFlush(any());
@@ -222,9 +222,9 @@ class SightingServiceTest {
                 .thenReturn(Optional.of(sighting()));
 
         assertThatThrownBy(() -> sightingService.delete(50L))
-                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
-                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-                    assertThat(exception.getReason()).isEqualTo(SightingService.CANNOT_DELETE);
+                .isInstanceOfSatisfying(ApiException.class, exception -> {
+                    assertThat(exception.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+                    assertThat(exception.getMessage()).isEqualTo(SightingService.CANNOT_DELETE);
                 });
         verify(sightingRepository, never()).delete(any());
     }
@@ -236,9 +236,9 @@ class SightingServiceTest {
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> sightingService.delete(999L))
-                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
-                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-                    assertThat(exception.getReason()).isEqualTo("Sighting not found with id: 999");
+                .isInstanceOfSatisfying(ApiException.class, exception -> {
+                    assertThat(exception.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(exception.getMessage()).isEqualTo("Sighting not found with id: 999");
                 });
     }
 }

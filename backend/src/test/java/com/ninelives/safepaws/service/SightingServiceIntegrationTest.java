@@ -3,6 +3,7 @@ package com.ninelives.safepaws.service;
 import com.ninelives.safepaws.TestcontainersConfiguration;
 import com.ninelives.safepaws.dto.SightingRequest;
 import com.ninelives.safepaws.dto.SightingResponse;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +16,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -160,8 +160,8 @@ class SightingServiceIntegrationTest {
 
         assertThatThrownBy(() -> sightingService.delete(sightingId))
                 .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode())
+                        ApiException.class,
+                        ex -> assertThat(ex.getStatus())
                                 .isEqualTo(HttpStatus.FORBIDDEN)
                 );
 

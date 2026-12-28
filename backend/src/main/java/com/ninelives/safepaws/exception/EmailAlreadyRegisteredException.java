@@ -1,7 +1,13 @@
 package com.ninelives.safepaws.exception;
 
-public class EmailAlreadyRegisteredException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+/**
+ * 409 at register: an account with this email already exists.
+ */
+public class EmailAlreadyRegisteredException extends ApiException {
+
     public EmailAlreadyRegisteredException() {
-        super("Email is already registered");
+        super(HttpStatus.CONFLICT, "Email is already registered");
     }
 }

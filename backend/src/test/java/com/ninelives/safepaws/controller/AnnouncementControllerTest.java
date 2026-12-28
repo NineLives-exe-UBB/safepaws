@@ -6,7 +6,8 @@ import com.ninelives.safepaws.dto.AnnouncementResponse;
 import com.ninelives.safepaws.dto.AnnouncementSummaryResponse;
 import com.ninelives.safepaws.dto.ErrorResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
-import com.ninelives.safepaws.exception.InvalidFilterException;
+import com.ninelives.safepaws.exception.ApiException;
+import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.AnnouncementStatus;
 import com.ninelives.safepaws.model.AnnouncementType;
 import com.ninelives.safepaws.model.Species;
@@ -23,7 +24,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -413,7 +413,7 @@ class AnnouncementControllerTest {
 
         @Test
         void invalidFilterReturns400WithTheFieldErrors() throws Exception {
-            when(announcementService.findAll(any())).thenThrow(new InvalidFilterException(List.of(
+            when(announcementService.findAll(any())).thenThrow(new InvalidRequestException(List.of(
                     new ErrorResponse.FieldError("sort", "sort=closest requires lat and lng"))));
 
             mockMvc.perform(get("/announcements").param("sort", "closest"))
@@ -648,7 +648,7 @@ class AnnouncementControllerTest {
         @Test
         void nonOwnerCannotUpdateStatus() throws Exception {
             when(announcementService.updateStatus(13L, AnnouncementStatus.RESOLVED))
-                    .thenThrow(new ResponseStatusException(
+                    .thenThrow(new ApiException(
                             HttpStatus.FORBIDDEN,
                             "You can only change your own announcements"
                     ));

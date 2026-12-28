@@ -6,7 +6,8 @@ import com.ninelives.safepaws.dto.AnnouncementResponse;
 import com.ninelives.safepaws.dto.AnnouncementSummaryResponse;
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
-import com.ninelives.safepaws.exception.InvalidFilterException;
+import com.ninelives.safepaws.exception.ApiException;
+import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementStatus;
 import com.ninelives.safepaws.model.AnnouncementType;
@@ -26,7 +27,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -318,8 +318,8 @@ class AnnouncementServiceTest {
                 null, null, 5.0, null);
 
         assertThatThrownBy(() -> announcementService.findAll(filter))
-                .isInstanceOf(InvalidFilterException.class)
-                .satisfies(ex -> assertThat(((InvalidFilterException) ex).getFieldErrors())
+                .isInstanceOf(InvalidRequestException.class)
+                .satisfies(ex -> assertThat(((InvalidRequestException) ex).getFieldErrors())
                         .extracting(error -> error.field())
                         .containsExactly("radiusKm"));
         verify(announcementRepository, never()).findAll(anySpecification(), any(Sort.class));
@@ -523,7 +523,7 @@ class AnnouncementServiceTest {
         when(announcementRepository.findById(13L))
                 .thenReturn(Optional.of(announcement));
 
-        doThrow(new ResponseStatusException(
+        doThrow(new ApiException(
                 HttpStatus.FORBIDDEN,
                 "You can only change your own announcements"
         )).when(currentUserService).requireOwner(announcement);
@@ -531,8 +531,8 @@ class AnnouncementServiceTest {
         assertThatThrownBy(() -> announcementService.updateStatus(
                 13L, AnnouncementStatus.RESOLVED
         ))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        exception -> assertThat(exception.getStatusCode())
+                .isInstanceOfSatisfying(ApiException.class,
+                        exception -> assertThat(exception.getStatus())
                                 .isEqualTo(HttpStatus.FORBIDDEN));
 
         assertThat(announcement.getStatus()).isEqualTo(AnnouncementStatus.ACTIVE);
@@ -547,7 +547,7 @@ class AnnouncementServiceTest {
         when(announcementRepository.findById(13L))
                 .thenReturn(Optional.of(announcement));
 
-        doThrow(new ResponseStatusException(
+        doThrow(new ApiException(
                 HttpStatus.FORBIDDEN,
                 "You can only change your own announcements"
         )).when(currentUserService).requireOwner(announcement);
@@ -555,8 +555,8 @@ class AnnouncementServiceTest {
         AnnouncementRequest request = mock(AnnouncementRequest.class);
 
         assertThatThrownBy(() -> announcementService.update(13L, request))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        exception -> assertThat(exception.getStatusCode())
+                .isInstanceOfSatisfying(ApiException.class,
+                        exception -> assertThat(exception.getStatus())
                                 .isEqualTo(HttpStatus.FORBIDDEN));
 
         verify(currentUserService).requireOwner(announcement);

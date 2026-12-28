@@ -1,6 +1,5 @@
 package com.ninelives.safepaws.service;
 
-import java.time.LocalDateTime;
 import com.ninelives.safepaws.dto.AnnouncementFilter;
 import com.ninelives.safepaws.dto.AnnouncementRequest;
 import com.ninelives.safepaws.dto.AnnouncementResponse;
@@ -9,7 +8,7 @@ import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.ErrorResponse;
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
-import com.ninelives.safepaws.exception.InvalidFilterException;
+import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementStatus;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
@@ -21,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -65,7 +65,7 @@ public class AnnouncementService {
     public List<AnnouncementSummaryResponse> findAll(AnnouncementFilter filter) {
         List<ErrorResponse.FieldError> errors = filter.validate();
         if (!errors.isEmpty()) {
-            throw new InvalidFilterException(errors);
+            throw new InvalidRequestException(errors);
         }
 
         AnnouncementFilter.Sort sort = filter.sortOrDefault();

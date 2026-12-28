@@ -3,6 +3,7 @@ package com.ninelives.safepaws.service;
 import com.ninelives.safepaws.dto.AnnouncementResponse;
 import com.ninelives.safepaws.dto.CardDetails;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.exception.PaymentException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementStatus;
@@ -20,14 +21,21 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class BoostServiceTest {
@@ -165,15 +173,15 @@ class BoostServiceTest {
         when(announcementRepository.findById(ID))
                 .thenReturn(Optional.of(announcement));
 
-        doThrow(new ResponseStatusException(
+        doThrow(new ApiException(
                 HttpStatus.FORBIDDEN,
                 "You can only change your own announcements"
         )).when(currentUserService).requireOwner(announcement);
 
         assertThatThrownBy(() -> boostService.boost(ID, CARD, null))
                 .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode())
+                        ApiException.class,
+                        ex -> assertThat(ex.getStatus())
                                 .isEqualTo(HttpStatus.FORBIDDEN)
                 );
 
@@ -190,8 +198,8 @@ class BoostServiceTest {
 
         assertThatThrownBy(() -> boostService.boost(ID, CARD, null))
                 .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode())
+                        ApiException.class,
+                        ex -> assertThat(ex.getStatus())
                                 .isEqualTo(HttpStatus.BAD_REQUEST)
                 );
 

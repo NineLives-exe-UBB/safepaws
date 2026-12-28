@@ -2,6 +2,7 @@ package com.ninelives.safepaws.controller;
 
 import com.ninelives.safepaws.dto.PhotoResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.Photo;
 import com.ninelives.safepaws.service.PhotoService;
@@ -15,7 +16,6 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -123,7 +123,7 @@ class PhotoControllerTest {
     @Test
     void uploadInvalidFileReturns400() throws Exception {
         when(photoService.upload(eq(13L), any(MultipartFile[].class)))
-                .thenThrow(new ResponseStatusException(
+                .thenThrow(new ApiException(
                         HttpStatus.BAD_REQUEST,
                         "Only JPG and PNG images are allowed"
                 ));
@@ -183,7 +183,7 @@ class PhotoControllerTest {
     @Test
     void getNonexistentPhotoReturns404() throws Exception {
         when(photoService.getPhoto(999L))
-                .thenThrow(new ResponseStatusException(
+                .thenThrow(new ApiException(
                         HttpStatus.NOT_FOUND,
                         "Photo not found with id: 999"
                 ));
@@ -210,7 +210,7 @@ class PhotoControllerTest {
     @Test
     void nonOwnerCannotUploadPhoto() throws Exception {
         when(photoService.upload(eq(13L), any(MultipartFile[].class)))
-                .thenThrow(new ResponseStatusException(
+                .thenThrow(new ApiException(
                         HttpStatus.FORBIDDEN,
                         "You can only change your own announcements"
                 ));

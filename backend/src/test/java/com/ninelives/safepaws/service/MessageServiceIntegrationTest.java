@@ -4,6 +4,7 @@ import com.ninelives.safepaws.TestcontainersConfiguration;
 import com.ninelives.safepaws.dto.ConversationResponse;
 import com.ninelives.safepaws.dto.MessageRequest;
 import com.ninelives.safepaws.dto.MessageResponse;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.UserRepository;
@@ -18,7 +19,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -182,7 +182,7 @@ class MessageServiceIntegrationTest {
         logInAs(elena);
 
         assertThatThrownBy(() -> messageService.readConversation(mitzi, mihai))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("You can only read your own conversations");
     }
 

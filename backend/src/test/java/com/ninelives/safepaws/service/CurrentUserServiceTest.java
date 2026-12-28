@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.service;
 
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.exception.UnauthorizedException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.User;
@@ -15,7 +16,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -109,8 +109,8 @@ class CurrentUserServiceTest {
         Announcement announcement = announcement(user(5L));
 
         assertThatThrownBy(() -> currentUserService.requireOwner(announcement))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        exception -> assertThat(exception.getStatusCode())
+                .isInstanceOfSatisfying(ApiException.class,
+                        exception -> assertThat(exception.getStatus())
                                 .isEqualTo(HttpStatus.FORBIDDEN));
     }
 

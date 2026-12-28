@@ -3,7 +3,10 @@ package com.ninelives.safepaws.service;
 import com.ninelives.safepaws.dto.SightingRequest;
 import com.ninelives.safepaws.dto.SightingResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.BadRequestException;
+import com.ninelives.safepaws.exception.ForbiddenException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
+import com.ninelives.safepaws.exception.NotFoundException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementStatus;
 import com.ninelives.safepaws.model.AnnouncementType;
@@ -11,10 +14,8 @@ import com.ninelives.safepaws.model.Sighting;
 import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
 import com.ninelives.safepaws.repository.SightingRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -48,7 +49,7 @@ public class SightingService {
 
         if (announcement.getType() != AnnouncementType.LOST
                 || announcement.getStatus() != AnnouncementStatus.ACTIVE) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ONLY_ACTIVE_LOST);
+            throw new BadRequestException(ONLY_ACTIVE_LOST);
         }
 
         // only the service knows when the pet was lost; "not in the future" is checked by @PastOrPresent
@@ -76,13 +77,12 @@ public class SightingService {
     public void delete(Long sightingId) {
         Long currentUserId = currentUserService.currentUserId();
         Sighting sighting = sightingRepository.findById(sightingId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, SIGHTING_NOT_FOUND + sightingId));
+                .orElseThrow(() -> new NotFoundException(SIGHTING_NOT_FOUND + sightingId));
 
         Long reporterId = sighting.getReporter().getId();
         Long ownerId = sighting.getAnnouncement().getOwner().getId();
         if (!currentUserId.equals(reporterId) && !currentUserId.equals(ownerId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, CANNOT_DELETE);
+            throw new ForbiddenException(CANNOT_DELETE);
         }
         sightingRepository.delete(sighting);
     }

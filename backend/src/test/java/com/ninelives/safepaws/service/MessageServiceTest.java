@@ -3,6 +3,7 @@ package com.ninelives.safepaws.service;
 import com.ninelives.safepaws.dto.MessageRequest;
 import com.ninelives.safepaws.dto.MessageResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.Message;
@@ -17,7 +18,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 
@@ -110,9 +110,9 @@ class MessageServiceTest {
         announcementOwnedByAna();
 
         assertThatThrownBy(() -> messageService.send(ANNOUNCEMENT, new MessageRequest("Hi", ELENA)))
-                .isInstanceOfSatisfying(ResponseStatusException.class, ex -> {
-                    assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-                    assertThat(ex.getReason()).isEqualTo("You can only write in your own conversations");
+                .isInstanceOfSatisfying(ApiException.class, ex -> {
+                    assertThat(ex.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+                    assertThat(ex.getMessage()).isEqualTo("You can only write in your own conversations");
                 });
         verify(messageRepository, never()).saveAndFlush(any());
     }
@@ -201,9 +201,9 @@ class MessageServiceTest {
         announcementOwnedByAna();
 
         assertThatThrownBy(() -> messageService.readConversation(ANNOUNCEMENT, MIHAI))
-                .isInstanceOfSatisfying(ResponseStatusException.class, ex -> {
-                    assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-                    assertThat(ex.getReason()).isEqualTo("You can only read your own conversations");
+                .isInstanceOfSatisfying(ApiException.class, ex -> {
+                    assertThat(ex.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
+                    assertThat(ex.getMessage()).isEqualTo("You can only read your own conversations");
                 });
         verify(messageRepository, never()).markAsRead(any(), any(), any(), any());
     }

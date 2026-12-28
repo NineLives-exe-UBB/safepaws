@@ -2,6 +2,7 @@ package com.ninelives.safepaws.service;
 
 import com.ninelives.safepaws.dto.NotificationAreaRequest;
 import com.ninelives.safepaws.dto.NotificationAreaResponse;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.Notification;
 import com.ninelives.safepaws.model.User;
@@ -14,7 +15,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -80,8 +80,8 @@ class NotificationServiceTest {
         when(currentUserService.currentUser()).thenReturn(user(ANA));
 
         assertThatThrownBy(() -> notificationService.getArea())
-                .isInstanceOfSatisfying(ResponseStatusException.class, ex ->
-                        assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+                .isInstanceOfSatisfying(ApiException.class, ex ->
+                        assertThat(ex.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     @Test
@@ -189,8 +189,8 @@ class NotificationServiceTest {
         when(notificationRepository.findByIdAndUserId(999L, ANA)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> notificationService.markAsRead(999L))
-                .isInstanceOfSatisfying(ResponseStatusException.class, ex ->
-                        assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+                .isInstanceOfSatisfying(ApiException.class, ex ->
+                        assertThat(ex.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     @Test

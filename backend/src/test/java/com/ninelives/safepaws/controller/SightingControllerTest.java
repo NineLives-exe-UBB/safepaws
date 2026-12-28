@@ -1,6 +1,7 @@
 package com.ninelives.safepaws.controller;
 
 import com.ninelives.safepaws.dto.SightingResponse;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.service.SightingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -122,7 +122,7 @@ class SightingControllerTest {
     @Test
     void foundOrResolvedAnnouncementReturns400WithoutFieldErrors() throws Exception {
         when(sightingService.create(eq(10L), any()))
-                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                .thenThrow(new ApiException(HttpStatus.BAD_REQUEST,
                         "Sightings can only be added to active lost pet announcements"));
 
         mockMvc.perform(post("/announcements/10/sightings")
@@ -177,7 +177,7 @@ class SightingControllerTest {
 
     @Test
     void deleteReturns403ForOtherUsers() throws Exception {
-        doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN,
+        doThrow(new ApiException(HttpStatus.FORBIDDEN,
                 "You can only delete your own sightings or sightings on your announcements"))
                 .when(sightingService).delete(5L);
 

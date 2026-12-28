@@ -2,6 +2,7 @@ package com.ninelives.safepaws.controller;
 
 import com.ninelives.safepaws.dto.NotificationAreaResponse;
 import com.ninelives.safepaws.dto.NotificationResponse;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.model.AnnouncementType;
 import com.ninelives.safepaws.model.Species;
 import com.ninelives.safepaws.service.NotificationService;
@@ -14,7 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -95,7 +95,7 @@ class NotificationControllerTest {
     @Test
     void getAreaReturns404WhenNoneSet() throws Exception {
         when(notificationService.getArea())
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification area is not set"));
+                .thenThrow(new ApiException(HttpStatus.NOT_FOUND, "Notification area is not set"));
 
         mockMvc.perform(get("/notifications/area"))
                 .andExpect(status().isNotFound())
@@ -220,7 +220,7 @@ class NotificationControllerTest {
 
     @Test
     void markAsReadReturns404ForUnknownOrOtherUsersNotification() throws Exception {
-        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification not found with id: 999"))
+        doThrow(new ApiException(HttpStatus.NOT_FOUND, "Notification not found with id: 999"))
                 .when(notificationService).markAsRead(999L);
 
         mockMvc.perform(patch("/notifications/999/read"))
