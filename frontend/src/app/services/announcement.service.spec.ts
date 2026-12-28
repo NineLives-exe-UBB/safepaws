@@ -235,11 +235,13 @@ describe('AnnouncementService', () => {
 
   it('should pay for a boost', () => {
     const payment = {
-      cardNumber: '4242424242424242',
-      holderName: 'SafePaws Demo',
-      expMonth: 12,
-      expYear: 2030,
-      cvc: '123',
+      card: {
+        cardNumber: '4242424242424242',
+        holderName: 'SafePaws Demo',
+        expMonth: 12,
+        expYear: 2030,
+        cvc: '123',
+      },
       email: null,
     };
     service.boost(15, payment).subscribe();

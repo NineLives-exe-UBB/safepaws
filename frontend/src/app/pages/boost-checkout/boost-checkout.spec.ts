@@ -255,11 +255,13 @@ describe('BoostCheckout', () => {
 
       expect(request.request.method).toBe('POST');
       expect(request.request.body).toEqual({
-        cardNumber: '4242424242424242',
-        holderName: 'SafePaws Demo',
-        expMonth: 12,
-        expYear: 2030,
-        cvc: '123',
+        card: {
+          cardNumber: '4242424242424242',
+          holderName: 'SafePaws Demo',
+          expMonth: 12,
+          expYear: 2030,
+          cvc: '123',
+        },
         email: null,
       });
       request.flush({ boostedUntil: '2026-12-19T18:00:00' });

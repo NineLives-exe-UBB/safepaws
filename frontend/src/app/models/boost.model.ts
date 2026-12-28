@@ -1,16 +1,11 @@
 import { AnnouncementStatus } from './announcement.model';
+import { CardDetails } from './tag.model';
 export const BOOST_DAYS = 7;
 export const BOOST_PRICE_LEI = 9.99;
 
-/** The body of POST /announcements/{id}/boost. Demo cards only, no real payment. */
+/** The body of POST /announcements/{id}/boost: the same card as a tag order. Demo cards only. */
 export interface BoostRequest {
-  /** Digits only. */
-  cardNumber: string;
-  holderName: string;
-  expMonth: number;
-  /** With the century, e.g. 2030. */
-  expYear: number;
-  cvc: string;
+  card: CardDetails;
   /** Only for the confirmation; null when the user did not type one. */
   email: string | null;
 }

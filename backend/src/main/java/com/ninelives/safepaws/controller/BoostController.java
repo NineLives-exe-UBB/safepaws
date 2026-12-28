@@ -21,10 +21,6 @@ public class BoostController {
             @PathVariable Long id,
             @Valid @RequestBody BoostRequest request) {
 
-        return boostService.boost(
-                id,
-                request.cardDetails(),
-                request.email()
-        );
+        return boostService.boost(id, request.card(), request.email());
     }
 }

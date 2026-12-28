@@ -116,11 +116,13 @@ export class BoostCheckout {
 
     this.announcementService
       .boost(this.announcementId, {
-        cardNumber: onlyDigits(cardNumber),
-        holderName: holderName.trim(),
-        expMonth: Number(month),
-        expYear: 2000 + Number(year),
-        cvc,
+        card: {
+          cardNumber: onlyDigits(cardNumber),
+          holderName: holderName.trim(),
+          expMonth: Number(month),
+          expYear: 2000 + Number(year),
+          cvc,
+        },
         email: trimmedEmail || null,
       })
       .subscribe({
