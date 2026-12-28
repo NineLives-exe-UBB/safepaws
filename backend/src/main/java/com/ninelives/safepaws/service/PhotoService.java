@@ -19,12 +19,13 @@ import java.util.List;
 
 /**
  * Photos of an announcement: JPG or PNG up to 5 MB, checked by their content, not by the file
- * name. The first photo of an announcement becomes its main photo.
+ * name, and at most 5 per announcement. The first photo of an announcement becomes its main photo.
  */
 @Service
 public class PhotoService {
 
     private static final long MAX_SIZE = 5 * 1024 * 1024;
+    static final int MAX_PHOTOS = 5;
 
     private final PhotoRepository photoRepository;
     private final AnnouncementRepository announcementRepository;
@@ -48,6 +49,13 @@ public class PhotoService {
 
         if (files == null || files.length == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No files provided");
+        }
+
+        // the photos already saved count too, so editing cannot go over the limit either
+        long existingPhotos = photoRepository.countByAnnouncement_Id(announcementId);
+        if (existingPhotos + files.length > MAX_PHOTOS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "An announcement can have at most " + MAX_PHOTOS + " photos");
         }
 
         boolean hasMain = photoRepository.existsByAnnouncement_IdAndIsMainTrue(announcementId);

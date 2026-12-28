@@ -14,6 +14,8 @@ public interface PhotoRepository extends JpaRepository<Photo, Long> {
 
     boolean existsByAnnouncement_IdAndIsMainTrue(Long announcementId);
 
+    long countByAnnouncement_Id(Long announcementId);
+
     @Query("""
             select new com.ninelives.safepaws.repository.PhotoMetadata(
                 p.id, p.announcement.id, p.contentType, p.fileSize, p.originalFileName, p.isMain, p.uploadedAt)

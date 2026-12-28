@@ -360,6 +360,26 @@ describe('AnnouncementForm', () => {
       expect(component['errorMessage']()).toContain('big.jpg: the maximum file size is 5 MB.');
     });
 
+    it('should accept at most 5 photos and say which ones were left out', () => {
+      choose(...['1', '2', '3', '4', '5', '6'].map((n) => image(`cat-${n}.jpg`)));
+
+      expect(component['selectedFiles']()).toHaveLength(5);
+      expect(component['errorMessage']()).toBe(
+        'cat-6.jpg: an announcement can have at most 5 photos.',
+      );
+    });
+
+    it('should count the photos the announcement already has', () => {
+      component['existingPhotoCount'].set(4);
+
+      choose(image('one.jpg'), image('two.jpg'));
+
+      expect(component['selectedFiles']().map((file) => file.name)).toEqual(['one.jpg']);
+      expect(component['errorMessage']()).toBe(
+        'two.jpg: an announcement can have at most 5 photos.',
+      );
+    });
+
     it('should not add the same photo twice', () => {
       const photo = image('cat.jpg');
 

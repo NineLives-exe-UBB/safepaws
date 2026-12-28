@@ -374,4 +374,29 @@ class PhotoServiceTest {
         verify(photoRepository, never())
                 .saveAndFlush(any(Photo.class));
     }
+
+    @Test
+    void uploadUpToFivePhotosInTotalIsAllowed() {
+        announcementExists();
+        mockSave();
+        when(photoRepository.countByAnnouncement_Id(ANNOUNCEMENT_ID)).thenReturn(3L);
+
+        List<PhotoResponse> result = photoService.upload(ANNOUNCEMENT_ID, new MultipartFile[]{
+                image("a.jpg", "image/jpeg", JPEG), image("b.jpg", "image/jpeg", JPEG)});
+
+        assertThat(result).hasSize(2);
+    }
+
+    @Test
+    void uploadMoreThanFivePhotosInTotalIsRejected() {
+        announcementExists();
+        when(photoRepository.countByAnnouncement_Id(ANNOUNCEMENT_ID)).thenReturn(4L);
+
+        assertThatThrownBy(() -> photoService.upload(ANNOUNCEMENT_ID, new MultipartFile[]{
+                image("a.jpg", "image/jpeg", JPEG), image("b.jpg", "image/jpeg", JPEG)}))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("An announcement can have at most 5 photos");
+
+        verify(photoRepository, never()).saveAndFlush(any(Photo.class));
+    }
 }

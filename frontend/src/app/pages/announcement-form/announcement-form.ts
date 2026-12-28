@@ -10,6 +10,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AnnouncementRequest, Species } from '../../models/announcement.model';
 import { Coordinates, MapPin } from '../../models/map.model';
+import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTOS, PHOTO_TYPES } from '../../models/photo.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { LocationService } from '../../services/location.service';
 import { MapView } from '../../components/map/map';
@@ -42,6 +43,7 @@ export class AnnouncementForm implements OnInit, OnDestroy {
   protected readonly loadingAnnouncement = signal(false);
   /** Photos the announcement already has; the backend keeps its main photo when more are added. */
   protected readonly existingPhotoCount = signal(0);
+  protected readonly maxPhotos = MAX_PHOTOS;
 
   protected readonly selectedFiles = signal<File[]>([]);
   protected readonly previewUrls = signal<string[]>([]);
@@ -225,19 +227,17 @@ export class AnnouncementForm implements OnInit, OnDestroy {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
 
-    const allowedTypes = ['image/jpeg', 'image/png'];
-    const maxSize = 5 * 1024 * 1024;
-
     const validFiles: File[] = [];
     const errors: string[] = [];
+    const photosSoFar = this.existingPhotoCount() + this.selectedFiles().length;
 
     for (const file of files) {
-      if (!allowedTypes.includes(file.type)) {
+      if (!PHOTO_TYPES.includes(file.type)) {
         errors.push(`${file.name}: only JPG and PNG images are allowed.`);
         continue;
       }
 
-      if (file.size > maxSize) {
+      if (file.size > MAX_PHOTO_SIZE_BYTES) {
         errors.push(`${file.name}: the maximum file size is 5 MB.`);
         continue;
       }
@@ -249,9 +249,16 @@ export class AnnouncementForm implements OnInit, OnDestroy {
           existing.lastModified === file.lastModified,
       );
 
-      if (!alreadySelected) {
-        validFiles.push(file);
+      if (alreadySelected) {
+        continue;
       }
+
+      if (photosSoFar + validFiles.length >= MAX_PHOTOS) {
+        errors.push(`${file.name}: an announcement can have at most ${MAX_PHOTOS} photos.`);
+        continue;
+      }
+
+      validFiles.push(file);
     }
 
     const newPreviewUrls = validFiles.map((file) => URL.createObjectURL(file));

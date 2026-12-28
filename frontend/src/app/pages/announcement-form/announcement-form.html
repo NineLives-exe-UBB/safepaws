@@ -309,9 +309,15 @@
       <legend>Animal photos</legend>
 
       <p class="field-hint">
-        Add one or more photos to help people recognize the animal. Photos are optional. JPG and PNG
-        only, maximum 5 MB per photo.
+        Add up to {{ maxPhotos }} photos to help people recognize the animal. Photos are optional.
+        JPG and PNG only, maximum 5 MB per photo.
       </p>
+
+      @if (existingPhotoCount() > 0) {
+        <p class="field-hint">
+          This announcement already has {{ existingPhotoCount() }} of {{ maxPhotos }} photos.
+        </p>
+      }
 
       <div class="upload-area">
         <label for="photos" class="upload-label">
