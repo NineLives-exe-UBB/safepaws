@@ -6,6 +6,8 @@ describe('AnnouncementBadges', () => {
 
   async function render(inputs: Record<string, unknown>): Promise<string[]> {
     fixture = TestBed.createComponent(AnnouncementBadges);
+    // an active announcement, unless the test says otherwise
+    fixture.componentRef.setInput('status', 'ACTIVE');
     Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
     await fixture.whenStable();
 
@@ -29,5 +31,9 @@ describe('AnnouncementBadges', () => {
 
   it('should not show "Boosted" after the boost has ended', async () => {
     expect(await render({ boostedUntil: '2020-01-01T00:00:00' })).toEqual([]);
+  });
+
+  it('should not show "Boosted" on a resolved announcement, even before the boost ends', async () => {
+    expect(await render({ status: 'RESOLVED', boostedUntil: '2099-01-01T00:00:00' })).toEqual([]);
   });
 });

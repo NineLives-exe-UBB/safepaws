@@ -563,9 +563,8 @@ class AnnouncementServiceTest {
         verify(announcementRepository, never()).save(any(Announcement.class));
     }
 
-
-        @Test
-        void boostedAnnouncementsComeFirstWithNewestSorting() {
+    @Test
+    void boostedAnnouncementsComeFirstWithNewestSorting() {
         LocalDateTime now = LocalDateTime.now();
 
         Announcement regular = storedAnnouncement(1L, Species.CAT, "Regular");
@@ -591,10 +590,10 @@ class AnnouncementServiceTest {
 
         assertThat(result.get(0).boostedUntil()).isNotNull();
         assertThat(result.get(2).boostedUntil()).isNull();
-        }
+    }
 
-        @Test
-        void boostedAnnouncementsComeFirstWithOldestSorting() {
+    @Test
+    void boostedAnnouncementsComeFirstWithOldestSorting() {
         LocalDateTime now = LocalDateTime.now();
 
         Announcement regularOldest = storedAnnouncement(1L, Species.CAT, "Regular Oldest");
@@ -621,10 +620,10 @@ class AnnouncementServiceTest {
         assertThat(result)
                 .extracting(AnnouncementSummaryResponse::id)
                 .containsExactly(2L, 3L, 1L, 4L);
-        }
+    }
 
-        @Test
-        void boostedAnnouncementsComeFirstWithClosestSorting() {
+    @Test
+    void boostedAnnouncementsComeFirstWithClosestSorting() {
         LocalDateTime now = LocalDateTime.now();
 
         Announcement regularNear = at(
@@ -661,6 +660,24 @@ class AnnouncementServiceTest {
         assertThat(result)
                 .extracting(AnnouncementSummaryResponse::id)
                 .containsExactly(3L, 2L, 1L, 4L);
-        }
+    }
 
+    @Test
+    void aResolvedAnnouncementIsNotPutFirstEvenBeforeItsBoostEnds() {
+        Announcement regular = storedAnnouncement(1L, Species.CAT, "Regular");
+        Announcement boostedThenResolved = storedAnnouncement(2L, Species.DOG, "Boosted Then Resolved");
+        regular.setStatus(AnnouncementStatus.RESOLVED);
+        boostedThenResolved.setStatus(AnnouncementStatus.RESOLVED);
+        boostedThenResolved.setBoostedUntil(LocalDateTime.now().plusDays(3));
+
+        when(announcementRepository.findAll(anySpecification(), any(Sort.class)))
+                .thenReturn(List.of(regular, boostedThenResolved));
+
+        AnnouncementFilter resolved = new AnnouncementFilter(
+                null, null, AnnouncementStatus.RESOLVED, null, null, null, null, null, null, null);
+
+        assertThat(announcementService.findAll(resolved))
+                .extracting(AnnouncementSummaryResponse::id)
+                .containsExactly(1L, 2L);
+    }
 }

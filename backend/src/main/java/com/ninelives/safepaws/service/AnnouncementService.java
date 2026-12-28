@@ -81,16 +81,7 @@ public class AnnouncementService {
             matches = matches.stream().sorted(Comparator.comparingDouble(Match::distanceKm)).toList();
         }
 
-
-        LocalDateTime now = LocalDateTime.now();
-
-        matches = matches.stream()
-                .sorted(Comparator.comparing((Match match) -> {
-                    LocalDateTime boostedUntil = match.announcement().getBoostedUntil();
-                    return boostedUntil == null || !boostedUntil.isAfter(now);
-                }))
-                .toList();
-
+        matches = boostedFirst(matches, LocalDateTime.now());
 
         if (matches.isEmpty()) {
             return List.of();
@@ -138,6 +129,15 @@ public class AnnouncementService {
      * An announcement that passed the filter, with its exact distance when a location was sent.
      */
     private record Match(Announcement announcement, Double distanceKm) {
+    }
+
+    /**
+     * Boosted announcements come first. The sort is stable, so each group keeps the order it had.
+     */
+    private static List<Match> boostedFirst(List<Match> matches, LocalDateTime now) {
+        return matches.stream()
+                .sorted(Comparator.comparing((Match match) -> !match.announcement().isBoostedAt(now)))
+                .toList();
     }
 
     /**

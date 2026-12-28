@@ -1,3 +1,4 @@
+import { AnnouncementStatus } from './announcement.model';
 export const BOOST_DAYS = 7;
 export const BOOST_PRICE_LEI = 9.99;
 
@@ -19,7 +20,13 @@ export interface BoostResponse {
   boostedUntil: string;
 }
 
-/** A boost counts only while its end is still in the future. */
-export function isBoosted(boostedUntil: string | null | undefined): boolean {
-  return !!boostedUntil && new Date(boostedUntil).getTime() > Date.now();
+/**
+ * A boost counts only on an active announcement, and only while its end is still in the future.
+ * A resolved announcement keeps the date, so the boost goes on if it becomes active again in time.
+ */
+export function isBoosted(
+  boostedUntil: string | null | undefined,
+  status: AnnouncementStatus,
+): boolean {
+  return status === 'ACTIVE' && !!boostedUntil && new Date(boostedUntil).getTime() > Date.now();
 }

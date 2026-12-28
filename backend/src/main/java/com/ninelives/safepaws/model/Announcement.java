@@ -219,4 +219,5 @@ public class Announcement {
         this.boostedUntil = boostedUntil;
     }
 
+    public boolean isBoostedAt(LocalDateTime now) { return status == AnnouncementStatus.ACTIVE && boostedUntil != null && boostedUntil.isAfter(now); }
 }
