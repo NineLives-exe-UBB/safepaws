@@ -150,6 +150,21 @@ describe('Profile', () => {
     expect(compiled.textContent).toContain('The passwords do not match.');
   });
 
+  it('should not change the password when the new one breaks the rules', () => {
+    setInputValue('#current-password', 'OldPassword1!');
+    setInputValue('#new-password', 'password');
+    setInputValue('#confirm-password', 'password');
+
+    const forms = compiled.querySelectorAll('form');
+    const passwordForm = forms[1] as HTMLFormElement;
+
+    passwordForm.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(userServiceMock.changePassword).not.toHaveBeenCalled();
+    expect(compiled.textContent).toContain('Your password does not meet all the requirements.');
+  });
+
   it('should change the password and clear the form on success', () => {
     setInputValue('#current-password', 'OldPassword1!');
     setInputValue('#new-password', 'NewPassword1!');

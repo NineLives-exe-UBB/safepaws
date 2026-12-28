@@ -75,6 +75,16 @@
           formControlName="newPassword"
           autocomplete="new-password"
         />
+        <div class="password-rules">
+          <p>Password requirements:</p>
+
+          @for (rule of newPasswordRules; track rule.label) {
+            <small [class.rule-valid]="rule.valid">
+              {{ rule.valid ? '✓' : '•' }} {{ rule.label }}
+            </small>
+          }
+        </div>
+
         @if (
           passwordForm.controls.newPassword.touched &&
           passwordForm.controls.newPassword.hasError('required')
@@ -82,9 +92,9 @@
           <small class="field-error">New password is required.</small>
         } @else if (
           passwordForm.controls.newPassword.touched &&
-          passwordForm.controls.newPassword.hasError('minlength')
+          passwordForm.controls.newPassword.hasError('pattern')
         ) {
-          <small class="field-error"> New password must contain at least 8 characters. </small>
+          <small class="field-error">Your password does not meet all the requirements.</small>
         }
       </div>
 

@@ -1,32 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, safeReturnUrl } from '../../services/auth.service';
 import { withFullStop } from '../../shared/messages';
-import { displayNameValidator } from '../../shared/account-rules';
-
-const PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
-
-const passwordsMatchValidator: ValidatorFn = (
-  control: AbstractControl,
-): ValidationErrors | null => {
-  const password = control.get('password')?.value;
-  const confirmation = control.get('confirmPassword')?.value;
-
-  if (!password || !confirmation) {
-    return null;
-  }
-
-  return password === confirmation ? null : { passwordsMismatch: true };
-};
+import {
+  checkPasswordRules,
+  displayNameValidator,
+  PASSWORD_PATTERN,
+  PasswordRule,
+  passwordsMatchValidator,
+} from '../../shared/account-rules';
 
 @Component({
   selector: 'app-register',
@@ -50,37 +34,15 @@ export class Register {
       password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
       confirmPassword: ['', Validators.required],
     },
-    { validators: passwordsMatchValidator },
+    { validators: passwordsMatchValidator('password', 'confirmPassword') },
   );
 
   protected get passwordsMismatch(): boolean {
     return this.form.hasError('passwordsMismatch') && this.form.controls.confirmPassword.touched;
   }
 
-  protected get passwordRules(): {
-    label: string;
-    valid: boolean;
-  }[] {
-    const password = this.form.controls.password.value;
-
-    return [
-      {
-        label: 'At least 8 characters.',
-        valid: password.length >= 8,
-      },
-      {
-        label: 'One uppercase letter.',
-        valid: /[A-Z]/.test(password),
-      },
-      {
-        label: 'One digit.',
-        valid: /\d/.test(password),
-      },
-      {
-        label: 'One special character.',
-        valid: /[^A-Za-z0-9]/.test(password),
-      },
-    ];
+  protected get passwordRules(): PasswordRule[] {
+    return checkPasswordRules(this.form.controls.password.value);
   }
 
   protected onSubmit(): void {

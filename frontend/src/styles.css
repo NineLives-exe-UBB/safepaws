@@ -59,3 +59,19 @@ body {
   color: var(--color-text);
   background-color: var(--color-background);
 }
+
+/* The password requirements, ticked while typing (register and profile) */
+.password-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--color-text-muted);
+}
+
+.password-rules p {
+  margin: 0 0 4px;
+}
+
+.password-rules .rule-valid {
+  color: var(--color-success);
+}

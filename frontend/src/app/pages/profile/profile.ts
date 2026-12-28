@@ -1,13 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { AnnouncementSummary } from '../../models/announcement.model';
@@ -17,20 +10,15 @@ import { AnnouncementService } from '../../services/announcement.service';
 import { UserService } from '../../services/user.service';
 import { DATE_FORMAT } from '../../shared/date-format';
 import { backendErrorMessage, withFullStop } from '../../shared/messages';
-import { displayNameValidator } from '../../shared/account-rules';
+import {
+  checkPasswordRules,
+  displayNameValidator,
+  PASSWORD_PATTERN,
+  PasswordRule,
+  passwordsMatchValidator,
+} from '../../shared/account-rules';
 
 type LoadState = 'loading' | 'loaded' | 'error';
-
-const passwordsMatch: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-  const newPassword = control.get('newPassword')?.value;
-  const confirmPassword = control.get('confirmPassword')?.value;
-
-  if (!confirmPassword) {
-    return null;
-  }
-
-  return newPassword === confirmPassword ? null : { passwordsMismatch: true };
-};
 
 @Component({
   selector: 'app-profile',
@@ -67,10 +55,10 @@ export class Profile implements OnInit {
   protected readonly passwordForm = this.fb.nonNullable.group(
     {
       currentPassword: ['', Validators.required],
-      newPassword: ['', [Validators.required, Validators.minLength(8)]],
+      newPassword: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
       confirmPassword: ['', Validators.required],
     },
-    { validators: passwordsMatch },
+    { validators: passwordsMatchValidator('newPassword', 'confirmPassword') },
   );
 
   ngOnInit(): void {
@@ -79,6 +67,10 @@ export class Profile implements OnInit {
 
   protected get email(): string {
     return this.auth.user()?.email ?? '';
+  }
+
+  protected get newPasswordRules(): PasswordRule[] {
+    return checkPasswordRules(this.passwordForm.controls.newPassword.value);
   }
 
   protected loadAnnouncements(): void {
@@ -146,12 +138,7 @@ export class Profile implements OnInit {
       return;
     }
 
-    const { currentPassword, newPassword, confirmPassword } = this.passwordForm.getRawValue();
-
-    if (newPassword !== confirmPassword) {
-      this.passwordForm.setErrors({ passwordsMismatch: true });
-      return;
-    }
+    const { currentPassword, newPassword } = this.passwordForm.getRawValue();
 
     this.changingPassword.set(true);
 
