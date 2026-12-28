@@ -21,7 +21,7 @@ import java.util.List;
  * The logged-in user's profile. Every endpoint needs a token.
  */
 @RestController
-@RequestMapping("/api/users/me")
+@RequestMapping("/users/me")
 public class UserController {
 
     private final UserService userService;
@@ -30,11 +30,6 @@ public class UserController {
     public UserController(UserService userService, AnnouncementService announcementService) {
         this.userService = userService;
         this.announcementService = announcementService;
-    }
-
-    @GetMapping
-    public UserProfileResponse me() {
-        return userService.me();
     }
 
     @PutMapping

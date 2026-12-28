@@ -30,7 +30,7 @@ describe('BoostCheckout', () => {
     photos: [{ id: 2, url: '/photos/2', isMain: true }],
   };
   const announcementUrl = `${environment.apiUrl}/announcements/9`;
-  const boostUrl = `${environment.apiUrl}/api/announcements/9/boost`;
+  const boostUrl = `${environment.apiUrl}/announcements/9/boost`;
 
   const currentUser = signal({ id: 5, email: 'ana@safepaws.dev', displayName: 'Ana Pop' });
 

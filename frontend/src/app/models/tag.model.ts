@@ -177,7 +177,7 @@ export interface CardDetails {
   cvc: string;
 }
 
-/** The body of POST /api/tag-orders. The prices are not sent: the backend calculates them. */
+/** The body of POST /tag-orders. The prices are not sent: the backend calculates them. */
 export interface TagOrderRequest {
   petName: string;
   shape: TagShape;

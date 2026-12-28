@@ -28,7 +28,7 @@ class StatsControllerTest {
     void getStatsIsPublicAndReturnsCounts() throws Exception {
         when(statsService.getStats()).thenReturn(new StatsResponse(5, 7, 9, 4, 3));
 
-        mockMvc.perform(get("/api/stats").header("Authorization", ""))
+        mockMvc.perform(get("/stats").header("Authorization", ""))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.reunited").value(5))
                 .andExpect(jsonPath("$.activeLost").value(7))

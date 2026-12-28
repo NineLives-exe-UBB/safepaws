@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Body of POST /api/tag-orders. Prices are never taken from here: the backend calculates them.
+ * Body of POST /tag-orders. Prices are never taken from here: the backend calculates them.
  * Texts lose their spaces at the ends; an empty email means no confirmation email.
  */
 public record TagOrderRequest(

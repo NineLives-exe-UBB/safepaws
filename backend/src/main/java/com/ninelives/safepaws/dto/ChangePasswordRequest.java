@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
 /**
- * Body of PUT /api/users/me/password. The new password follows the same rules as at register.
+ * Body of PUT /users/me/password. The new password follows the same rules as at register.
  */
 public record ChangePasswordRequest(
 

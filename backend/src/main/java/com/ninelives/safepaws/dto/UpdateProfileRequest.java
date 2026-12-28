@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Body of PUT /api/users/me. The display name is trimmed before it is checked.
+ * Body of PUT /users/me. The display name is trimmed before it is checked.
  */
 public record UpdateProfileRequest(
 

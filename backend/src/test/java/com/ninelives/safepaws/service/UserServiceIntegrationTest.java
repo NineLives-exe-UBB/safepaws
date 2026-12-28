@@ -20,7 +20,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,16 +64,6 @@ class UserServiceIntegrationTest {
     @AfterEach
     void logOut() {
         SecurityContextHolder.clearContext();
-    }
-
-    @Test
-    void meHasTheCreationTime() {
-        var me = userService.me();
-
-        assertThat(me.email()).isEqualTo("mihai@safepaws.dev");
-        assertThat(me.displayName()).isEqualTo("Mihai Rus");
-        assertThat(me.createdAt()).isBefore(LocalDateTime.now().plusSeconds(1));
-        assertThat(me.createdAt().getNano()).isZero();
     }
 
     @Test

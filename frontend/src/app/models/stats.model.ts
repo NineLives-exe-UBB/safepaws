@@ -1,4 +1,4 @@
-/** The answer of GET /api/stats: counts for the whole platform. */
+/** The answer of GET /stats: counts for the whole platform. */
 export interface Stats {
   /** Announcements marked as resolved. */
   reunited: number;

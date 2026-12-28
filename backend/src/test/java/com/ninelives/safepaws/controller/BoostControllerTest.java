@@ -68,7 +68,7 @@ class BoostControllerTest {
                 eq(9L), any(CardDetails.class), eq("buyer@example.com")
         )).thenReturn(boostedResponse());
 
-        mockMvc.perform(post("/api/announcements/9/boost")
+        mockMvc.perform(post("/announcements/9/boost")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_REQUEST))
                 .andExpect(status().isOk())
@@ -95,7 +95,7 @@ class BoostControllerTest {
                 " buyer@example.com ", "   "
         );
 
-        mockMvc.perform(post("/api/announcements/9/boost")
+        mockMvc.perform(post("/announcements/9/boost")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isOk());
@@ -111,7 +111,7 @@ class BoostControllerTest {
                 " buyer@example.com ", "invalid-email"
         );
 
-        mockMvc.perform(post("/api/announcements/9/boost")
+        mockMvc.perform(post("/announcements/9/boost")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isBadRequest())
@@ -125,7 +125,7 @@ class BoostControllerTest {
 
     @Test
     void unauthenticatedRequestReturns401() throws Exception {
-        mockMvc.perform(post("/api/announcements/9/boost")
+        mockMvc.perform(post("/announcements/9/boost")
                         .header("Authorization", "")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_REQUEST))

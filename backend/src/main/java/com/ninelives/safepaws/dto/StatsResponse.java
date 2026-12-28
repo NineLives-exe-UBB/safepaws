@@ -1,7 +1,7 @@
 package com.ninelives.safepaws.dto;
 
 /**
- * Public platform statistics returned by GET /api/stats.
+ * Public platform statistics returned by GET /stats.
  */
 public record StatsResponse(
         long reunited,

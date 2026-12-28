@@ -2,7 +2,7 @@ import { AnnouncementStatus } from './announcement.model';
 export const BOOST_DAYS = 7;
 export const BOOST_PRICE_LEI = 9.99;
 
-/** The body of POST /api/announcements/{id}/boost. Demo cards only, no real payment. */
+/** The body of POST /announcements/{id}/boost. Demo cards only, no real payment. */
 export interface BoostRequest {
   /** Digits only. */
   cardNumber: string;

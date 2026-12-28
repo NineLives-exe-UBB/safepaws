@@ -13,6 +13,6 @@ export class StatsService {
 
   /** Public: no login needed. */
   getStats(): Observable<Stats> {
-    return this.http.get<Stats>(`${environment.apiUrl}/api/stats`);
+    return this.http.get<Stats>(`${environment.apiUrl}/stats`);
   }
 }

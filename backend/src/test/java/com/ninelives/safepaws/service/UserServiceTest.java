@@ -46,12 +46,6 @@ class UserServiceTest {
     }
 
     @Test
-    void meReturnsTheUserWithTheCreationTimeInWholeSeconds() {
-        assertThat(userService.me()).isEqualTo(new UserProfileResponse(1L, "ana@safepaws.dev", "Ana Pop",
-                LocalDateTime.of(2026, 11, 1, 10, 0)));
-    }
-
-    @Test
     void updateDisplayNameSavesTheTrimmedName() {
         UserProfileResponse response = userService.updateDisplayName(new UpdateProfileRequest("  Ana Maria  "));
 

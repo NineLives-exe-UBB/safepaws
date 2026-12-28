@@ -59,26 +59,11 @@ class UserControllerTest {
     }
 
     @Test
-    void meReturnsTheProfileAndNoPassword() throws Exception {
-        when(userService.me()).thenReturn(new UserProfileResponse(1L, "ana@safepaws.dev", "Ana Pop",
-                LocalDateTime.of(2026, 11, 1, 10, 0)));
-
-        mockMvc.perform(get("/api/users/me"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.email").value("ana@safepaws.dev"))
-                .andExpect(jsonPath("$.displayName").value("Ana Pop"))
-                .andExpect(jsonPath("$.createdAt").value("2026-11-01T10:00:00"))
-                .andExpect(jsonPath("$.password").doesNotExist())
-                .andExpect(jsonPath("$.passwordHash").doesNotExist());
-    }
-
-    @Test
     void updateSendsTheTrimmedNameAndReturnsTheUser() throws Exception {
         when(userService.updateDisplayName(any())).thenReturn(new UserProfileResponse(1L, "ana@safepaws.dev",
                 "Ana Maria", LocalDateTime.of(2026, 11, 1, 10, 0)));
 
-        putJson("/api/users/me", "{\"displayName\": \"  Ana Maria \"}")
+        putJson("/users/me", "{\"displayName\": \"  Ana Maria \"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName").value("Ana Maria"));
 
@@ -87,11 +72,11 @@ class UserControllerTest {
 
     @Test
     void aDisplayNameOf1Or51CharactersIs400() throws Exception {
-        putJson("/api/users/me", "{\"displayName\": \" A \"}")
+        putJson("/users/me", "{\"displayName\": \" A \"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("displayName"))
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("Display name must be between 2 and 50 characters"));
-        putJson("/api/users/me", "{\"displayName\": \"" + "a".repeat(51) + "\"}")
+        putJson("/users/me", "{\"displayName\": \"" + "a".repeat(51) + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("Display name must be between 2 and 50 characters"));
 
@@ -100,7 +85,7 @@ class UserControllerTest {
 
     @Test
     void aBlankDisplayNameOnlyGetsRequired() throws Exception {
-        putJson("/api/users/me", "{\"displayName\": \"   \"}")
+        putJson("/users/me", "{\"displayName\": \"   \"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors", hasSize(1)))
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("Display name is required"));
@@ -108,7 +93,7 @@ class UserControllerTest {
 
     @Test
     void changingThePasswordReturns204WithoutABody() throws Exception {
-        putJson("/api/users/me/password", "{\"currentPassword\": \"SafePaws1!\", \"newPassword\": \"NewPaws2?\"}")
+        putJson("/users/me/password", "{\"currentPassword\": \"SafePaws1!\", \"newPassword\": \"NewPaws2?\"}")
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
 
@@ -117,7 +102,7 @@ class UserControllerTest {
 
     @Test
     void missingPasswordsAre400() throws Exception {
-        putJson("/api/users/me/password", "{}")
+        putJson("/users/me/password", "{}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors", hasSize(2)))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("currentPassword"))
@@ -129,12 +114,12 @@ class UserControllerTest {
     @Test
     void theNewPasswordFollowsTheRegisterRules() throws Exception {
         for (String weak : new String[]{"Short1!", "newpaws2?", "NewPaws!?", "NewPaws22"}) {
-            putJson("/api/users/me/password", "{\"currentPassword\": \"SafePaws1!\", \"newPassword\": \"" + weak + "\"}")
+            putJson("/users/me/password", "{\"currentPassword\": \"SafePaws1!\", \"newPassword\": \"" + weak + "\"}")
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.fieldErrors[0].field").value("newPassword"))
                     .andExpect(jsonPath("$.fieldErrors[0].message").value(PASSWORD_RULE));
         }
-        putJson("/api/users/me/password",
+        putJson("/users/me/password",
                 "{\"currentPassword\": \"SafePaws1!\", \"newPassword\": \"N1!" + "a".repeat(70) + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].message").value("Password must be at most 72 characters"));
@@ -147,7 +132,7 @@ class UserControllerTest {
         doThrow(new InvalidRequestException("currentPassword", "Current password is incorrect"))
                 .when(userService).changePassword(any());
 
-        putJson("/api/users/me/password", "{\"currentPassword\": \"Wrong1!x\", \"newPassword\": \"NewPaws2?\"}")
+        putJson("/users/me/password", "{\"currentPassword\": \"Wrong1!x\", \"newPassword\": \"NewPaws2?\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Some fields are invalid"))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("currentPassword"))
@@ -160,7 +145,7 @@ class UserControllerTest {
                 AnnouncementType.LOST, "Rocky", Species.DOG, "Fabric, Timișoara", 45.756, 21.249, null,
                 LocalDateTime.of(2026, 11, 1, 17, 15), AnnouncementStatus.RESOLVED, null, 400, List.of())));
 
-        mockMvc.perform(get("/api/users/me/announcements"))
+        mockMvc.perform(get("/users/me/announcements"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(17))
                 .andExpect(jsonPath("$[0].status").value("RESOLVED"))
@@ -173,18 +158,16 @@ class UserControllerTest {
     void everyEndpointIs401WithoutAValidToken() throws Exception {
         String invalid = "Bearer not-a-token";
 
-        mockMvc.perform(get("/api/users/me").header(HttpHeaders.AUTHORIZATION, invalid))
+        mockMvc.perform(put("/users/me").header(HttpHeaders.AUTHORIZATION, invalid)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"displayName\": \"Ana\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Authentication is required"));
-        mockMvc.perform(put("/api/users/me").header(HttpHeaders.AUTHORIZATION, invalid)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"displayName\": \"Ana\"}"))
-                .andExpect(status().isUnauthorized());
-        mockMvc.perform(put("/api/users/me/password").header(HttpHeaders.AUTHORIZATION, invalid)
+        mockMvc.perform(put("/users/me/password").header(HttpHeaders.AUTHORIZATION, invalid)
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/users/me/announcements").header(HttpHeaders.AUTHORIZATION, invalid))
+        mockMvc.perform(get("/users/me/announcements").header(HttpHeaders.AUTHORIZATION, invalid))
                 .andExpect(status().isUnauthorized());
 
-        verify(userService, never()).me();
+        verify(userService, never()).updateDisplayName(any());
     }
 }

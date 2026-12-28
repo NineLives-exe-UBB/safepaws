@@ -62,10 +62,10 @@ export class AnnouncementService {
     return this.http.patch<Announcement>(`${this.announcementsUrl}/${id}/status`, { status });
   }
 
-  /** Pays for a boost with a demo card. The endpoint is under /api, unlike the older ones. */
+  /** Pays for a boost with a demo card. */
   boost(id: number, payment: BoostRequest): Observable<BoostResponse> {
     return this.http.post<BoostResponse>(
-      `${environment.apiUrl}/api/announcements/${id}/boost`,
+      `${environment.apiUrl}/announcements/${id}/boost`,
       payment,
     );
   }

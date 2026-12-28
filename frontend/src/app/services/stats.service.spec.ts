@@ -23,13 +23,13 @@ describe('StatsService', () => {
     httpController.verify();
   });
 
-  it('should get the statistics from /api/stats', () => {
+  it('should get the statistics from /stats', () => {
     const stats: Stats = { reunited: 5, activeLost: 12, activeFound: 7, sightings: 30, users: 9 };
     let result: Stats | undefined;
 
     service.getStats().subscribe((response) => (result = response));
 
-    const request = httpController.expectOne(`${environment.apiUrl}/api/stats`);
+    const request = httpController.expectOne(`${environment.apiUrl}/stats`);
     expect(request.request.method).toBe('GET');
     request.flush(stats);
 
