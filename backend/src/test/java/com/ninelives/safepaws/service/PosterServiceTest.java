@@ -46,7 +46,7 @@ class PosterServiceTest {
 
     @Spy
     private QrCodeService qrCodeService =
-            new QrCodeService("http://localhost:4200");
+            new QrCodeService(new FrontendLinks("http://localhost:4200"));
 
     @InjectMocks
     private PosterService posterService;

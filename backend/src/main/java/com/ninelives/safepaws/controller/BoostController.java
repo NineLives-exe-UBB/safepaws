@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Boosting an announcement with a demo card payment. Needs a token; only the owner can boost.
+ */
 @RestController
 @RequestMapping("/announcements")
 public class BoostController {
@@ -20,11 +23,11 @@ public class BoostController {
         this.boostService = boostService;
     }
 
+    /**
+     * Returns the announcement with its new boostedUntil.
+     */
     @PostMapping("/{id}/boost")
-    public AnnouncementResponse boost(
-            @PathVariable Long id,
-            @Valid @RequestBody BoostRequest request) {
-
+    public AnnouncementResponse boost(@PathVariable Long id, @Valid @RequestBody BoostRequest request) {
         return boostService.boost(id, request.card(), request.email());
     }
 }

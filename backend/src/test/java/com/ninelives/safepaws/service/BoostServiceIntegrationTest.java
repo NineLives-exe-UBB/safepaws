@@ -36,7 +36,8 @@ import static org.mockito.Mockito.when;
         TestcontainersConfiguration.class,
         DemoPaymentService.class,
         CurrentUserService.class,
-        BoostService.class
+        BoostService.class,
+        FrontendLinks.class
 })
 class BoostServiceIntegrationTest {
 

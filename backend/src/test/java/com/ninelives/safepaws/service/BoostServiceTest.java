@@ -12,12 +12,12 @@ import com.ninelives.safepaws.model.Species;
 import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
 import com.ninelives.safepaws.repository.PaymentRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -65,15 +65,11 @@ class BoostServiceTest {
     @Mock
     private EmailService emailService;
 
+    @Spy
+    private FrontendLinks frontendLinks = new FrontendLinks("http://localhost:4200");
+
     @InjectMocks
     private BoostService boostService;
-
-    @BeforeEach
-    void setUp() {
-        ReflectionTestUtils.setField(
-                boostService, "frontendUrl", "http://localhost:4200"
-        );
-    }
 
     private Announcement announcement() {
         User owner = new User(
@@ -94,9 +90,6 @@ class BoostServiceTest {
     private void prepareSuccessfulPayment(Announcement announcement) {
         when(announcementRepository.findById(ID))
                 .thenReturn(Optional.of(announcement));
-
-        when(currentUserService.currentUser())
-                .thenReturn(announcement.getOwner());
 
         when(demoPaymentService.charge(CARD, PRICE))
                 .thenReturn("4242");
@@ -212,9 +205,6 @@ class BoostServiceTest {
 
         when(announcementRepository.findById(ID))
                 .thenReturn(Optional.of(announcement));
-
-        when(currentUserService.currentUser())
-                .thenReturn(announcement.getOwner());
 
         when(demoPaymentService.charge(CARD, PRICE))
                 .thenThrow(new PaymentException(
