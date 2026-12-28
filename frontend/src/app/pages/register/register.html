@@ -43,8 +43,11 @@
           <small class="field-error">Display name is required.</small>
         }
 
-        @if (form.controls.displayName.hasError('maxlength')) {
-          <small class="field-error">Display name cannot exceed 50 characters.</small>
+        @if (
+          form.controls.displayName.touched &&
+          form.controls.displayName.hasError('displayNameLength')
+        ) {
+          <small class="field-error">Display name must be between 2 and 50 characters.</small>
         }
 
         @if (serverError('displayName'); as message) {

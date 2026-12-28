@@ -28,12 +28,13 @@ public record RegisterRequest(
         String password,
 
         @NotBlank(message = "Display name is required")
-        @Size(max = 50, message = "Display name must be at most 50 characters")
+        @Size(min = 2, max = 50, message = "Display name must be between 2 and 50 characters")
         String displayName
 ) {
     public RegisterRequest {
         email = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
-        displayName = displayName == null ? null : displayName.strip();
+        // blank becomes null, so it only gets "Display name is required"
+        displayName = displayName == null || displayName.isBlank() ? null : displayName.strip();
     }
 
     @Override

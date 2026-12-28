@@ -17,6 +17,7 @@ import { AnnouncementService } from '../../services/announcement.service';
 import { UserService } from '../../services/user.service';
 import { DATE_FORMAT } from '../../shared/date-format';
 import { backendErrorMessage, withFullStop } from '../../shared/messages';
+import { displayNameValidator } from '../../shared/account-rules';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
@@ -60,10 +61,7 @@ export class Profile implements OnInit {
   protected readonly changingPassword = signal(false);
 
   protected readonly profileForm = this.fb.nonNullable.group({
-    displayName: [
-      this.auth.user()?.displayName ?? '',
-      [Validators.required, Validators.minLength(2), Validators.maxLength(50)],
-    ],
+    displayName: [this.auth.user()?.displayName ?? '', [Validators.required, displayNameValidator]],
   });
 
   protected readonly passwordForm = this.fb.nonNullable.group(
@@ -122,11 +120,6 @@ export class Profile implements OnInit {
     }
 
     const displayName = this.profileForm.controls.displayName.value.trim();
-
-    if (displayName.length < 2 || displayName.length > 50) {
-      this.profileForm.controls.displayName.setErrors({ length: true });
-      return;
-    }
 
     this.savingProfile.set(true);
 

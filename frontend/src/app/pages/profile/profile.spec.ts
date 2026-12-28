@@ -101,9 +101,7 @@ describe('Profile', () => {
     fixture.detectChanges();
 
     expect(userServiceMock.updateProfile).not.toHaveBeenCalled();
-    expect(compiled.textContent).toContain(
-      'Display name must contain between 2 and 50 characters.',
-    );
+    expect(compiled.textContent).toContain('Display name must be between 2 and 50 characters.');
   });
 
   it('should not update the profile when the display name is too long', () => {

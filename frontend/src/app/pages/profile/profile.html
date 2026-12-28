@@ -18,14 +18,7 @@
 
       <div class="form-field">
         <label for="display-name">Display name</label>
-        <input
-          id="display-name"
-          type="text"
-          formControlName="displayName"
-          minlength="2"
-          maxlength="50"
-          autocomplete="name"
-        />
+        <input id="display-name" type="text" formControlName="displayName" autocomplete="name" />
 
         @if (
           profileForm.controls.displayName.touched &&
@@ -34,13 +27,9 @@
           <small class="field-error">Display name is required.</small>
         } @else if (
           profileForm.controls.displayName.touched &&
-          (profileForm.controls.displayName.hasError('minlength') ||
-            profileForm.controls.displayName.hasError('maxlength') ||
-            profileForm.controls.displayName.hasError('length'))
+          profileForm.controls.displayName.hasError('displayNameLength')
         ) {
-          <small class="field-error">
-            Display name must contain between 2 and 50 characters.
-          </small>
+          <small class="field-error">Display name must be between 2 and 50 characters.</small>
         }
       </div>
 

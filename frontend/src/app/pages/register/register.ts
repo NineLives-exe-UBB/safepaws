@@ -11,6 +11,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, safeReturnUrl } from '../../services/auth.service';
 import { withFullStop } from '../../shared/messages';
+import { displayNameValidator } from '../../shared/account-rules';
 
 const PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
@@ -45,7 +46,7 @@ export class Register {
   protected readonly form = this.fb.nonNullable.group(
     {
       email: ['', [Validators.required, Validators.email]],
-      displayName: ['', [Validators.required, Validators.maxLength(50)]],
+      displayName: ['', [Validators.required, displayNameValidator]],
       password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
       confirmPassword: ['', Validators.required],
     },
