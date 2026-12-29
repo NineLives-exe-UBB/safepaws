@@ -43,7 +43,8 @@ public record TagOrderRequest(
 
         // empty passes the pattern, so a missing phone only gets "Phone is required"
         @NotBlank(message = "Phone is required")
-        @Pattern(regexp = "^$|^07[0-9]{8}$", message = "Phone must be a Romanian mobile number: 07 followed by 8 digits")
+        @Pattern(regexp = "^$|^07[0-9]{8}$",
+                message = "Phone must be a Romanian mobile number: 07 followed by 8 digits")
         String phone,
 
         @NotBlank(message = "Address is required")

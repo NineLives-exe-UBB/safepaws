@@ -23,7 +23,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({TestcontainersConfiguration.class, PasswordConfig.class, AuthService.class, JwtService.class})
+@Import({TestcontainersConfiguration.class, PasswordConfig.class, AuthService.class, JwtService.class,
+        CurrentUserService.class})
 @TestPropertySource(properties = "app.jwt.secret=test-jwt-secret-key-for-safepaws-automated-tests-32b")
 class AuthServiceIntegrationTest {
 

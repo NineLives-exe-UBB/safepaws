@@ -7,7 +7,6 @@ import com.ninelives.safepaws.dto.UserResponse;
 import com.ninelives.safepaws.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -43,7 +42,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public UserResponse me(@AuthenticationPrincipal Long userId) {
-        return authService.getCurrentUser(userId);
+    public UserResponse me() {
+        return authService.currentUser();
     }
 }

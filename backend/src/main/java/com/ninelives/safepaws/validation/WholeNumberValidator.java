@@ -5,6 +5,9 @@ import jakarta.validation.ConstraintValidatorContext;
 
 import java.math.BigDecimal;
 
+/**
+ * Checks {@link WholeNumber}: 5 and 5.00 pass, 5.5 does not. An empty value passes.
+ */
 public class WholeNumberValidator implements ConstraintValidator<WholeNumber, Number> {
 
     @Override

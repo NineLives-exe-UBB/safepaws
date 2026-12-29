@@ -4,6 +4,9 @@ import com.ninelives.safepaws.model.Sighting;
 
 import java.time.LocalDateTime;
 
+/**
+ * One sighting of a lost pet, with the name of the user who added it.
+ */
 public record SightingResponse(
         Long id,
         Double latitude,

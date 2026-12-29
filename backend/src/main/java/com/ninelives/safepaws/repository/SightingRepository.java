@@ -7,6 +7,9 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
+/**
+ * The sightings of lost pets.
+ */
 public interface SightingRepository extends JpaRepository<Sighting, Long> {
 
     /**

@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.dto;
 
+import com.ninelives.safepaws.validation.DisplayNameRules;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -8,12 +9,12 @@ import jakarta.validation.constraints.Size;
  */
 public record UpdateProfileRequest(
 
-        @NotBlank(message = "Display name is required")
-        @Size(min = 2, max = 50, message = "Display name must be between 2 and 50 characters")
+        @NotBlank(message = DisplayNameRules.REQUIRED_MESSAGE)
+        @Size(min = DisplayNameRules.MIN_LENGTH, max = DisplayNameRules.MAX_LENGTH,
+                message = DisplayNameRules.LENGTH_MESSAGE)
         String displayName
 ) {
     public UpdateProfileRequest {
-        // blank becomes null, so it only gets "Display name is required"
-        displayName = displayName == null || displayName.isBlank() ? null : displayName.strip();
+        displayName = DisplayNameRules.normalize(displayName);
     }
 }

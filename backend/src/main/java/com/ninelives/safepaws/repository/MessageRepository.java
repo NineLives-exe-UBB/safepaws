@@ -9,6 +9,9 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Messages between two users about one announcement.
+ */
 public interface MessageRepository extends JpaRepository<Message, Long> {
 
     /**

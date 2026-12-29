@@ -7,6 +7,9 @@ import com.ninelives.safepaws.model.Species;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * One announcement with every detail and its photos, as GET /announcements/{id} returns it.
+ */
 public record AnnouncementResponse(
         Long id,
         Long ownerId,

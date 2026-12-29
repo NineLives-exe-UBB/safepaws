@@ -37,7 +37,7 @@ public class MessageController {
 
     @GetMapping("/announcements/{id}/messages")
     public List<MessageResponse> conversation(@PathVariable Long id,
-                                              @RequestParam(name = "with", required = false) Long with) {
+                                              @RequestParam(required = false) Long with) {
         return messageService.readConversation(id, with);
     }
 

@@ -33,6 +33,9 @@ class AuthServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private CurrentUserService currentUserService;
+
     @InjectMocks
     private AuthService authService;
 
@@ -84,5 +87,15 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.register(new RegisterRequest("ana@safepaws.dev", "SafePaws1!", "Ana")))
                 .isInstanceOf(EmailAlreadyRegisteredException.class);
+    }
+
+    @Test
+    void currentUserReturnsTheLoggedInUserWithoutThePassword() {
+        User user = withId(new User("ana@safepaws.dev", "hash", "Ana Pop"), 1L);
+        when(currentUserService.currentUser()).thenReturn(user);
+
+        UserResponse response = authService.currentUser();
+
+        assertThat(response).isEqualTo(new UserResponse(1L, "ana@safepaws.dev", "Ana Pop"));
     }
 }

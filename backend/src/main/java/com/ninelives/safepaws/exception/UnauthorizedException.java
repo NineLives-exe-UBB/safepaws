@@ -7,7 +7,9 @@ import org.springframework.http.HttpStatus;
  */
 public class UnauthorizedException extends ApiException {
 
+    public static final String MESSAGE = "Authentication is required";
+
     public UnauthorizedException() {
-        super(HttpStatus.UNAUTHORIZED, "Authentication is required");
+        super(HttpStatus.UNAUTHORIZED, MESSAGE);
     }
 }

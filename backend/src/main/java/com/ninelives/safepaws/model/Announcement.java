@@ -223,5 +223,10 @@ public class Announcement {
         this.boostedUntil = boostedUntil;
     }
 
-    public boolean isBoostedAt(LocalDateTime now) { return status == AnnouncementStatus.ACTIVE && boostedUntil != null && boostedUntil.isAfter(now); }
+    /**
+     * A boost counts only on an active announcement, and only until it ends.
+     */
+    public boolean isBoostedAt(LocalDateTime now) {
+        return status == AnnouncementStatus.ACTIVE && boostedUntil != null && boostedUntil.isAfter(now);
+    }
 }

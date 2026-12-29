@@ -8,6 +8,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Photos of announcements. The lists read only {@link PhotoMetadata}, never the image bytes.
+ */
 public interface PhotoRepository extends JpaRepository<Photo, Long> {
 
     boolean existsByAnnouncement_IdAndIsMainTrue(Long announcementId);

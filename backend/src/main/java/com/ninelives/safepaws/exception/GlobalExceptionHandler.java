@@ -28,8 +28,6 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    private static final String INVALID_FIELDS = "Some fields are invalid";
-
     /**
      * One or more fields broke a validation rule of the request DTO.
      */
@@ -39,7 +37,7 @@ public class GlobalExceptionHandler {
                 .map(error -> new ErrorResponse.FieldError(error.getField(), error.getDefaultMessage()))
                 .sorted(Comparator.comparing(ErrorResponse.FieldError::field))
                 .toList();
-        return build(HttpStatus.BAD_REQUEST, INVALID_FIELDS, fieldErrors);
+        return build(HttpStatus.BAD_REQUEST, InvalidRequestException.MESSAGE, fieldErrors);
     }
 
     /**
@@ -49,7 +47,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex) {
         if (ex.getCause() instanceof InvalidFormatException invalid && !invalid.getPath().isEmpty()) {
             String field = invalid.getPath().getLast().getPropertyName();
-            return build(HttpStatus.BAD_REQUEST, INVALID_FIELDS, List.of(new ErrorResponse.FieldError(
+            return build(HttpStatus.BAD_REQUEST, InvalidRequestException.MESSAGE, List.of(new ErrorResponse.FieldError(
                     field, invalidValueMessage(invalid.getValue(), invalid.getTargetType()))));
         }
         return build(HttpStatus.BAD_REQUEST, "Malformed request body", List.of());
@@ -69,7 +67,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        return build(HttpStatus.BAD_REQUEST, INVALID_FIELDS, List.of(new ErrorResponse.FieldError(
+        return build(HttpStatus.BAD_REQUEST, InvalidRequestException.MESSAGE, List.of(new ErrorResponse.FieldError(
                 ex.getName(), invalidValueMessage(ex.getValue(), ex.getRequiredType()))));
     }
 
@@ -101,7 +99,7 @@ public class GlobalExceptionHandler {
         return message;
     }
 
-    private ResponseEntity<ErrorResponse> build(
+    private static ResponseEntity<ErrorResponse> build(
             HttpStatusCode status, String message, List<ErrorResponse.FieldError> fieldErrors) {
         ErrorResponse body = new ErrorResponse(
                 status.value(),

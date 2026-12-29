@@ -7,6 +7,9 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * User accounts.
+ */
 public interface UserRepository extends JpaRepository<User, Long> {
     /**
      * Pass the email already trimmed and in lowercase, as it is stored.

@@ -234,17 +234,7 @@ public class AnnouncementService {
                 announcement.getStatus(),
                 ApiTime.toSeconds(announcement.getBoostedUntil()),
                 ApiTime.toSeconds(announcement.getCreatedAt()),
-                photos.stream()
-                        .map(photo -> new PhotoResponse(
-                                photo.id(),
-                                photo.announcementId(),
-                                photo.contentType(),
-                                photo.fileSize(),
-                                photo.originalFileName(),
-                                photo.isMain(),
-                                PhotoResponse.urlFor(photo.id()),
-                                ApiTime.toSeconds(photo.uploadedAt())))
-                        .toList()
+                photos.stream().map(PhotoResponse::from).toList()
         );
     }
 

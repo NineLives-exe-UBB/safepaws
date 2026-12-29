@@ -10,6 +10,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * The in-app notifications of each user.
+ */
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
     /**

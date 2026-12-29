@@ -46,7 +46,7 @@ public class NotificationService {
         if (!user.hasNotifyArea()) {
             throw new NotFoundException(AREA_NOT_SET);
         }
-        return toAreaResponse(user);
+        return NotificationAreaResponse.from(user);
     }
 
     /**
@@ -59,7 +59,7 @@ public class NotificationService {
         user.setNotifyLongitude(request.longitude());
         user.setNotifyRadiusKm(request.radiusKm().intValue()); // a whole number, checked by @WholeNumber
         userRepository.save(user);
-        return toAreaResponse(user);
+        return NotificationAreaResponse.from(user);
     }
 
     /**
@@ -146,12 +146,5 @@ public class NotificationService {
                 notificationRepository.save(new Notification(candidate, announcement));
             }
         }
-    }
-
-    private static NotificationAreaResponse toAreaResponse(User user) {
-        return new NotificationAreaResponse(
-                user.getNotifyLatitude(),
-                user.getNotifyLongitude(),
-                user.getNotifyRadiusKm());
     }
 }

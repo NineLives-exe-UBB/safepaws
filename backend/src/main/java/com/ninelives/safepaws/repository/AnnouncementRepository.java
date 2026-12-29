@@ -9,6 +9,9 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 
+/**
+ * Announcements. The list with filters uses {@link AnnouncementSpecifications}.
+ */
 public interface AnnouncementRepository extends JpaRepository<Announcement, Long>,
         JpaSpecificationExecutor<Announcement> {
 

@@ -60,7 +60,7 @@ class PhotoServiceTest {
 
     private void announcementExists() {
         when(announcementRepository.findById(ANNOUNCEMENT_ID))
-                .thenReturn(Optional.of(new Announcement()));
+                .thenReturn(Optional.of(withId(new Announcement(), ANNOUNCEMENT_ID)));
     }
 
     private MockMultipartFile image(String name, String type, byte[] data) {

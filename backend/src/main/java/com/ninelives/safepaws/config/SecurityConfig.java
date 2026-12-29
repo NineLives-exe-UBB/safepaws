@@ -2,6 +2,7 @@ package com.ninelives.safepaws.config;
 
 import com.ninelives.safepaws.dto.ApiTime;
 import com.ninelives.safepaws.dto.ErrorResponse;
+import com.ninelives.safepaws.exception.UnauthorizedException;
 import com.ninelives.safepaws.service.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -39,13 +40,14 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // public: reading announcements, sightings, photos, posters and statistics, logging in, the API docs
+                        // public: reading announcements, sightings, photos, posters and statistics,
+                        // logging in, the API docs
                         .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/announcements", "/announcements/*", "/announcements/*/poster").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/announcements/*/sightings").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/photos/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/stats").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/announcements", "/announcements/*", "/announcements/*/poster",
+                                "/announcements/*/sightings", "/photos/*", "/stats").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
                         // everything else needs a logged-in user
                         .anyRequest().authenticated()
                 )
@@ -62,7 +64,7 @@ public class SecurityConfig {
         ErrorResponse body = new ErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
                 HttpStatus.UNAUTHORIZED.getReasonPhrase(),
-                "Authentication is required",
+                UnauthorizedException.MESSAGE,
                 List.of(),
                 ApiTime.toSeconds(LocalDateTime.now())
         );

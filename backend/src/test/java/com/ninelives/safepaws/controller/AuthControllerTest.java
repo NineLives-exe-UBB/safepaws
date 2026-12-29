@@ -147,7 +147,7 @@ class AuthControllerTest {
     @Test
     void meReturnsUserWhenTokenIsValid() throws Exception {
         String token = jwtService.generateToken(1L).token();
-        when(authService.getCurrentUser(1L))
+        when(authService.currentUser())
                 .thenReturn(new UserResponse(1L, "ana@safepaws.dev", "Ana Pop"));
 
         mockMvc.perform(get("/auth/me")

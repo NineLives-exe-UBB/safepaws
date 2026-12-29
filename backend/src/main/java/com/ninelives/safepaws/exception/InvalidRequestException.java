@@ -12,10 +12,12 @@ import java.util.List;
  */
 public class InvalidRequestException extends ApiException {
 
+    public static final String MESSAGE = "Some fields are invalid";
+
     private final List<ErrorResponse.FieldError> fieldErrors;
 
     public InvalidRequestException(List<ErrorResponse.FieldError> fieldErrors) {
-        super(HttpStatus.BAD_REQUEST, "Some fields are invalid");
+        super(HttpStatus.BAD_REQUEST, MESSAGE);
         this.fieldErrors = List.copyOf(fieldErrors);
     }
 
