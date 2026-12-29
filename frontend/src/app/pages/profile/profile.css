@@ -7,16 +7,6 @@
   margin: 32px auto 64px;
 }
 
-.page-heading {
-  margin-bottom: 24px;
-}
-
-.page-heading h1 {
-  margin: 0 0 8px;
-  font-size: 2rem;
-}
-
-.page-heading p,
 .section-heading p {
   margin: 0;
   color: var(--color-text-muted);
@@ -263,10 +253,6 @@ button:disabled {
   .profile-page {
     width: calc(100% - 24px);
     margin: 18px auto 40px;
-  }
-
-  .page-heading h1 {
-    font-size: 1.65rem;
   }
 
   .profile-section {

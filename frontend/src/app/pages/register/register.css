@@ -22,11 +22,6 @@
   text-align: center;
 }
 
-.auth-heading h1 {
-  margin: 0 0 8px;
-  color: var(--color-primary);
-}
-
 .auth-heading p {
   margin: 0;
   color: var(--color-text-muted);

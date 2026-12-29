@@ -80,7 +80,7 @@
         }
 
         @if (form.controls.password.touched && form.controls.password.hasError('pattern')) {
-          <small class="field-error"> Your password does not meet all the requirements. </small>
+          <small class="field-error">Your password does not meet all the requirements.</small>
         }
 
         @if (serverError('password'); as message) {
@@ -121,7 +121,7 @@
 
     <p class="auth-footer">
       Already have an account?
-      <a routerLink="/login" queryParamsHandling="preserve"> Log in </a>
+      <a routerLink="/login" queryParamsHandling="preserve">Log in</a>
     </p>
   </div>
 </section>

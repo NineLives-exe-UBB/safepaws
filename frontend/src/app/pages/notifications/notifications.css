@@ -7,20 +7,6 @@
   margin: 32px auto 64px;
 }
 
-.page-heading {
-  margin-bottom: 24px;
-}
-
-.page-heading h1 {
-  margin: 0 0 8px;
-  font-size: 2rem;
-}
-
-.page-heading p {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
 .notifications-panel {
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -172,10 +158,6 @@
   .notifications-page {
     width: calc(100% - 24px);
     margin: 18px auto 40px;
-  }
-
-  .page-heading h1 {
-    font-size: 1.65rem;
   }
 
   .notification-item {

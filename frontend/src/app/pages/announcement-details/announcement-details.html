@@ -90,13 +90,21 @@
             }
 
             <dt>{{ announcement.type === 'LOST' ? 'Lost on' : 'Found on' }}</dt>
-            <dd>{{ announcement.eventDate | date: dateFormat }}</dd>
+            <dd>
+              <time [attr.datetime]="announcement.eventDate">{{
+                announcement.eventDate | date: dateFormat
+              }}</time>
+            </dd>
 
             <dt>Area</dt>
             <dd>{{ announcement.area }}</dd>
 
             <dt>Posted on</dt>
-            <dd>{{ announcement.createdAt | date: dateFormat }}</dd>
+            <dd>
+              <time [attr.datetime]="announcement.createdAt">{{
+                announcement.createdAt | date: dateFormat
+              }}</time>
+            </dd>
           </dl>
 
           <div class="contact">
@@ -111,7 +119,7 @@
           </div>
 
           <div class="actions">
-            <a class="button" [href]="posterUrl()" download> Download poster </a>
+            <a class="button" [href]="posterUrl()" download>Download poster</a>
 
             @if (announcement.status === 'ACTIVE') {
               <app-share-button [announcement]="announcement" />

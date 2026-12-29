@@ -34,7 +34,11 @@
     @if (distanceText(); as distance) {
       <p class="distance">{{ distance }}</p>
     }
-    <p class="date">{{ announcement().eventDate | date: dateFormat }}</p>
+    <p class="date">
+      <time [attr.datetime]="announcement().eventDate">{{
+        announcement().eventDate | date: dateFormat
+      }}</time>
+    </p>
     <a class="poster-button" [href]="posterUrl()" download>Download poster</a>
   </div>
 </article>

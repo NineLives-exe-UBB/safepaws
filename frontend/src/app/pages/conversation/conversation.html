@@ -21,7 +21,9 @@
           <div class="message-row" [class.mine]="message.senderId === currentUserId()">
             <article class="message-bubble">
               <p>{{ message.body }}</p>
-              <time>{{ message.createdAt | date: dateFormat }}</time>
+              <time [attr.datetime]="message.createdAt">{{
+                message.createdAt | date: dateFormat
+              }}</time>
             </article>
           </div>
         }

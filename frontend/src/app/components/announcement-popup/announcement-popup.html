@@ -5,6 +5,10 @@
   <h3 class="title">{{ title() }}</h3>
   <app-announcement-badges [status]="announcement().status" [reward]="announcement().reward" />
   <p class="area">{{ announcement().area }}</p>
-  <p class="date">{{ announcement().eventDate | date: dateFormat }}</p>
+  <p class="date">
+    <time [attr.datetime]="announcement().eventDate">{{
+      announcement().eventDate | date: dateFormat
+    }}</time>
+  </p>
   <a class="details-link" [routerLink]="['/announcements', announcement().id]">View details</a>
 </article>

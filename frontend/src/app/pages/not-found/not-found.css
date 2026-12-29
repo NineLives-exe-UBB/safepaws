@@ -8,15 +8,9 @@
   text-align: center;
 }
 
-.page-heading h1 {
-  margin: 0 0 8px;
-  font-size: 2rem;
-}
-
 .page-heading p {
-  margin: 0 auto;
   max-width: 48ch;
-  color: var(--color-text-muted, #5a6a6a);
+  margin: 0 auto;
 }
 
 .suggestions {

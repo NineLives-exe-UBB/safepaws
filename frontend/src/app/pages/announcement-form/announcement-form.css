@@ -3,19 +3,6 @@
   margin: 0 auto;
 }
 
-.form-heading {
-  margin-bottom: 24px;
-}
-
-.form-heading h1 {
-  margin-bottom: 8px;
-}
-
-.form-heading p {
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
 .announcement-form {
   display: flex;
   flex-direction: column;
@@ -291,7 +278,7 @@ legend {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .location-picker {

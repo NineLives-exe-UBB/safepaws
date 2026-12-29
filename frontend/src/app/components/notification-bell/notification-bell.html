@@ -61,7 +61,9 @@
                     }
                   </span>
                   <span class="item-area">{{ notification.announcement.area }}</span>
-                  <span class="item-date">{{ notification.createdAt | date: dateFormat }}</span>
+                  <time class="item-date" [attr.datetime]="notification.createdAt">{{
+                    notification.createdAt | date: dateFormat
+                  }}</time>
                 </a>
               </li>
             }

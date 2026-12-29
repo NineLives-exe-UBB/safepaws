@@ -52,7 +52,7 @@
             </p>
           </div>
 
-          <time class="message-date">
+          <time class="message-date" [attr.datetime]="conversation.lastMessage.createdAt">
             {{ conversation.lastMessage.createdAt | date: dateFormat }}
           </time>
         </a>
