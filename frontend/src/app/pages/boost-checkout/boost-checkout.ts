@@ -18,6 +18,7 @@ import {
 } from '../../shared/card-form';
 import { DATE_FORMAT } from '../../shared/date-format';
 import { backendErrorMessage } from '../../shared/messages';
+import { routeId } from '../../shared/route-id';
 
 type PageState = 'loading' | 'form' | 'paid' | 'unavailable';
 
@@ -39,7 +40,7 @@ export class BoostCheckout {
   protected readonly price = BOOST_PRICE_LEI;
   protected readonly dateFormat = DATE_FORMAT;
 
-  protected readonly announcementId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  protected readonly announcementId = routeId(inject(ActivatedRoute));
 
   protected readonly state = signal<PageState>('loading');
   protected readonly unavailableMessage = signal('');
@@ -90,7 +91,7 @@ export class BoostCheckout {
   protected pay(): void {
     this.form.markAllAsTouched();
 
-    if (this.form.invalid || this.paying()) {
+    if (this.form.invalid || this.paying() || this.announcementId === undefined) {
       return;
     }
 
@@ -121,7 +122,7 @@ export class BoostCheckout {
   }
 
   private load(): void {
-    if (!Number.isInteger(this.announcementId) || this.announcementId <= 0) {
+    if (this.announcementId === undefined) {
       this.unavailable('Announcement not found.');
       return;
     }

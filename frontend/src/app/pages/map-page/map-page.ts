@@ -5,13 +5,14 @@ import { MapView } from '../../components/map/map';
 import { AnnouncementSummary, SPECIES_LABELS } from '../../models/announcement.model';
 import { MapPin } from '../../models/map.model';
 import { AnnouncementSearch } from '../../services/announcement-search';
+import { SearchStatus } from '../../components/search-status/search-status';
 
 const USER_ZOOM = 13;
 
 type Mappable = AnnouncementSummary & { latitude: number; longitude: number };
 
 @Component({
-  imports: [AnnouncementPopup, FilterBar, MapView],
+  imports: [AnnouncementPopup, FilterBar, MapView, SearchStatus],
   providers: [AnnouncementSearch],
   selector: 'app-map-page',
   styleUrl: './map-page.css',

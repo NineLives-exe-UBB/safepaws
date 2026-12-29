@@ -29,6 +29,7 @@ import { withFullStop } from '../../shared/messages';
 import { AnnouncementBadges } from '../../components/announcement-badges/announcement-badges';
 import { BOOST_DAYS, BOOST_PRICE_LEI } from '../../models/boost.model';
 import { ShareButton } from '../../components/share-button/share-button';
+import { routeId } from '../../shared/route-id';
 
 type PageState = 'loading' | 'loaded' | 'not-found' | 'error';
 
@@ -204,9 +205,9 @@ export class AnnouncementDetails {
   );
 
   constructor() {
-    const id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+    const id = routeId(inject(ActivatedRoute));
 
-    if (!Number.isInteger(id) || id <= 0) {
+    if (id === undefined) {
       this.state.set('not-found');
       return;
     }
