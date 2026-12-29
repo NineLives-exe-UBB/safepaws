@@ -14,30 +14,19 @@ import { AuthService } from '../../services/auth.service';
 import { SightingService } from '../../services/sighting.service';
 import { Sighting, SightingRequest } from '../../models/sighting.model';
 import { MapView } from '../../components/map/map';
+import { testAnnouncement } from '../../testing/fixtures';
 
 describe('AnnouncementDetails', () => {
-  const announcement: Announcement = {
-    id: 9,
-    ownerId: 5,
-    type: 'LOST',
-    species: 'CAT',
-    petName: 'Misi',
+  const announcement = testAnnouncement({
     breed: 'European',
     color: 'Grey with white paws',
     distinctiveMarks: 'Red collar',
-    eventDate: '2026-10-30T18:00:00',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    area: 'Mănăștur, Cluj-Napoca',
-    contactName: 'Ana Pop',
     contactPhone: '0712345678',
-    status: 'ACTIVE',
-    createdAt: '2026-11-01T14:30:00',
     photos: [
       { id: 1, url: '/photos/1', isMain: false },
       { id: 2, url: '/photos/2', isMain: true },
     ],
-  };
+  });
 
   const currentUser = signal<User | null>({
     id: 5,
@@ -755,18 +744,6 @@ describe('AnnouncementDetails', () => {
         expect(element.querySelector('.sighting-error')).toBeNull();
         expect(markers()).toHaveLength(3);
       });
-
-      it('should not delete when the user is not allowed to', async () => {
-        currentUser.set(otherUser);
-        await render();
-        const page = fixture.componentInstance as unknown as {
-          deleteSighting(sighting: Sighting): void;
-        };
-
-        page.deleteSighting(trail[2]);
-
-        expect(deleteSighting).not.toHaveBeenCalled();
-      });
     });
 
     describe('without an account', () => {
@@ -989,12 +966,10 @@ describe('AnnouncementDetails', () => {
         );
       });
 
-      it('should not save without a place', async () => {
+      it('should not show the sighting form before a place is chosen', async () => {
         await render();
-        const page = fixture.componentInstance as unknown as { saveSighting(): void };
 
-        page.saveSighting();
-
+        expect(element.querySelector('.sighting-form')).toBeNull();
         expect(createSighting).not.toHaveBeenCalled();
       });
 

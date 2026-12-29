@@ -8,27 +8,10 @@ import { environment } from '../../../environments/environment';
 import { Announcement } from '../../models/announcement.model';
 import { AuthService } from '../../services/auth.service';
 import { BoostCheckout } from './boost-checkout';
+import { testAnnouncement } from '../../testing/fixtures';
 
 describe('BoostCheckout', () => {
-  const announcement: Announcement = {
-    id: 9,
-    ownerId: 5,
-    type: 'LOST',
-    species: 'CAT',
-    petName: 'Misi',
-    breed: null,
-    color: null,
-    distinctiveMarks: null,
-    eventDate: '2026-10-30T18:00:00',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    area: 'Mănăștur, Cluj-Napoca',
-    contactName: 'Ana Pop',
-    contactPhone: null,
-    status: 'ACTIVE',
-    createdAt: '2026-11-01T14:30:00',
-    photos: [{ id: 2, url: '/photos/2', isMain: true }],
-  };
+  const announcement = testAnnouncement({ photos: [{ id: 2, url: '/photos/2', isMain: true }] });
   const announcementUrl = `${environment.apiUrl}/announcements/9`;
   const boostUrl = `${environment.apiUrl}/announcements/9/boost`;
 

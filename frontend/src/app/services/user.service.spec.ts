@@ -6,6 +6,7 @@ import { environment } from '../../environments/environment';
 import { AnnouncementSummary } from '../models/announcement.model';
 import { User } from '../models/user.model';
 import { UserService } from './user.service';
+import { testSummary } from '../testing/fixtures';
 
 describe('UserService', () => {
   const usersUrl = `${environment.apiUrl}/users`;
@@ -19,18 +20,7 @@ describe('UserService', () => {
     displayName: 'Ana Pop',
   };
 
-  const announcement: AnnouncementSummary = {
-    id: 15,
-    type: 'LOST',
-    petName: 'Misi',
-    species: 'CAT',
-    area: 'Cluj-Napoca',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    eventDate: '2026-12-10T12:00:00',
-    status: 'ACTIVE',
-    photos: [],
-  };
+  const announcement = testSummary({ area: 'Cluj-Napoca', eventDate: '2026-12-10T12:00:00' });
 
   beforeEach(() => {
     TestBed.configureTestingModule({

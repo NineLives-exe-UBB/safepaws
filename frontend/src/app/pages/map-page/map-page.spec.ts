@@ -13,25 +13,13 @@ import { DEFAULT_FILTERS, UserLocation } from '../../models/announcement-filters
 import { AnnouncementService } from '../../services/announcement.service';
 import { LocationService } from '../../services/location.service';
 import { MapPage } from './map-page';
+import { testSummary } from '../../testing/fixtures';
 
 describe('MapPage', () => {
   const clujNapoca: UserLocation = { latitude: 46.7712, longitude: 23.6236 };
-  const announcement = (
-    id: number,
-    extra: Partial<AnnouncementSummary> = {},
-  ): AnnouncementSummary => ({
-    id,
-    type: 'LOST',
-    petName: 'Misi',
-    species: 'CAT',
-    area: 'Mănăștur, Cluj-Napoca',
-    latitude: 46.755,
-    longitude: 23.556,
-    eventDate: '2026-10-30T18:00:00',
-    status: 'ACTIVE',
-    photos: [],
-    ...extra,
-  });
+  const announcement = (id: number, extra: Partial<AnnouncementSummary> = {}) =>
+    testSummary({ id, latitude: 46.755, longitude: 23.556, ...extra });
+
   const announcements = [
     announcement(1),
     announcement(2, {

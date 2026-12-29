@@ -9,6 +9,7 @@ import {
 } from '../models/announcement.model';
 import { DEFAULT_FILTERS } from '../models/announcement-filters.model';
 import { AnnouncementService } from './announcement.service';
+import { testAnnouncement, testSummary } from '../testing/fixtures';
 
 describe('AnnouncementService', () => {
   const announcementsUrl = `${environment.apiUrl}/announcements`;
@@ -26,37 +27,14 @@ describe('AnnouncementService', () => {
     contactName: 'Ana Pop',
     contactPhone: '0712345678',
   };
-  const announcement: Announcement = {
+  const announcement = testAnnouncement({
     id: 15,
-    ownerId: 5,
-    type: 'LOST',
-    species: 'CAT',
-    petName: 'Misi',
     breed: 'European',
     color: 'Grey with white paws',
     distinctiveMarks: 'Red collar',
-    eventDate: '2026-10-30T18:00:00',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    area: 'Mănăștur, Cluj-Napoca',
-    contactName: 'Ana Pop',
     contactPhone: '0712345678',
-    status: 'ACTIVE',
-    createdAt: '2026-11-01T14:30:00',
-    photos: [],
-  };
-  const summary: AnnouncementSummary = {
-    id: 15,
-    type: 'LOST',
-    petName: 'Misi',
-    species: 'CAT',
-    area: 'Mănăștur, Cluj-Napoca',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    eventDate: '2026-10-30T18:00:00',
-    status: 'ACTIVE',
-    photos: [],
-  };
+  });
+  const summary = testSummary();
 
   let service: AnnouncementService;
   let httpController: HttpTestingController;

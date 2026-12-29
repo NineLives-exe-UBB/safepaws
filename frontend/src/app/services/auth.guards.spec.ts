@@ -31,13 +31,13 @@ describe('auth guards', () => {
   }
 
   describe('loggedInGuard', () => {
-    it('lets a logged-in user open the page', () => {
+    it('should let a logged-in user open the page', () => {
       setUp(true);
 
       expect(run(loggedInGuard, '/announcements/new')).toBe(true);
     });
 
-    it('sends a guest to the login page with the page as returnUrl', () => {
+    it('should send a guest to the login page with the page as returnUrl', () => {
       setUp(false);
 
       expect(serialize(run(loggedInGuard, '/announcements/new'))).toBe(
@@ -47,13 +47,13 @@ describe('auth guards', () => {
   });
 
   describe('guestGuard', () => {
-    it('lets a guest open the page', () => {
+    it('should let a guest open the page', () => {
       setUp(false);
 
       expect(run(guestGuard, '/login')).toBe(true);
     });
 
-    it('sends a logged-in user to the announcements', () => {
+    it('should send a logged-in user to the announcements', () => {
       setUp(true);
 
       expect(serialize(run(guestGuard, '/login'))).toBe('/announcements');

@@ -4,24 +4,15 @@ import { environment } from '../../../environments/environment';
 import { AnnouncementSummary } from '../../models/announcement.model';
 import { AnnouncementCard } from './announcement-card';
 import { provideRouter } from '@angular/router';
+import { testSummary } from '../../testing/fixtures';
 
 describe('AnnouncementCard', () => {
-  const announcement: AnnouncementSummary = {
-    id: 15,
-    type: 'LOST',
-    petName: 'Misi',
-    species: 'CAT',
-    area: 'Mănăștur, Cluj-Napoca',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    eventDate: '2026-10-30T18:00:00',
-    status: 'ACTIVE',
+  const announcement = testSummary({
     photos: [
       { id: 3, url: '/photos/3', isMain: false },
       { id: 4, url: '/photos/4', isMain: true },
     ],
-  };
-
+  });
   let fixture: ComponentFixture<AnnouncementCard>;
 
   async function render(value: AnnouncementSummary): Promise<HTMLElement> {

@@ -11,23 +11,19 @@ import { DEFAULT_FILTERS, UserLocation } from '../../models/announcement-filters
 import { AnnouncementService } from '../../services/announcement.service';
 import { LocationService } from '../../services/location.service';
 import { AnnouncementList } from './announcement-list';
-
+import { testSummary } from '../../testing/fixtures';
 describe('AnnouncementList', () => {
   const clujNapoca: UserLocation = { latitude: 46.7712, longitude: 23.6236 };
   const summary = (id: number, eventDate: string, extra: Partial<AnnouncementSummary> = {}) =>
-    ({
+    testSummary({
       id,
-      type: 'LOST',
+      eventDate,
       petName: null,
-      species: 'CAT',
       area: 'Centru, Cluj-Napoca',
       latitude: 46.77,
       longitude: 23.6,
-      eventDate,
-      status: 'ACTIVE',
-      photos: [],
       ...extra,
-    }) as AnnouncementSummary;
+    });
   const announcements = [
     summary(1, '2026-10-30T18:00:00'),
     summary(2, '2026-11-02T09:00:00', { type: 'FOUND', species: 'DOG' }),

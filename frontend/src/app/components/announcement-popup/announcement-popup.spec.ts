@@ -3,20 +3,10 @@ import { provideRouter } from '@angular/router';
 import { AnnouncementSummary } from '../../models/announcement.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { AnnouncementPopup } from './announcement-popup';
+import { testSummary } from '../../testing/fixtures';
 
 describe('AnnouncementPopup', () => {
-  const announcement: AnnouncementSummary = {
-    id: 15,
-    type: 'LOST',
-    petName: 'Misi',
-    species: 'CAT',
-    area: 'Mănăștur, Cluj-Napoca',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    eventDate: '2026-10-30T18:00:00',
-    status: 'ACTIVE',
-    photos: [{ id: 4, url: '/photos/4', isMain: true }],
-  };
+  const announcement = testSummary({ photos: [{ id: 4, url: '/photos/4', isMain: true }] });
 
   let fixture: ComponentFixture<AnnouncementPopup>;
   let element: HTMLElement;
