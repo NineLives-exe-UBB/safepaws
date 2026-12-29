@@ -102,18 +102,6 @@ legend {
   accent-color: var(--color-primary);
 }
 
-.field-hint {
-  margin: 0;
-  color: var(--color-text-subtle);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.field-error {
-  color: var(--color-error);
-  font-size: 0.85rem;
-}
-
 .upload-area {
   padding: 20px;
   border: 2px dashed var(--color-border);
@@ -177,27 +165,15 @@ legend {
   background-color: var(--color-error-light-hover);
 }
 
-.message {
+.success-message {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
-  border-radius: 6px;
 }
 
-.message.success {
-  color: var(--color-success);
-  background-color: var(--color-success-light);
-}
-
-.message.success a {
-  color: var(--color-success);
+.success-message a {
+  color: inherit;
   font-weight: 600;
-}
-
-.message.error {
-  color: var(--color-error);
-  background-color: var(--color-error-light);
 }
 
 .form-actions {

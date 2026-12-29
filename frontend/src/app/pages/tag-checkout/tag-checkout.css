@@ -68,18 +68,8 @@ select:focus {
   gap: 6px;
 }
 
-.field-error {
-  margin: 2px 0 0;
-  color: var(--color-error);
-  font-size: 0.9rem;
-}
-
-.order-error {
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-error-light);
-  color: var(--color-error);
+.error-message {
+  margin-top: 12px;
 }
 
 .methods {

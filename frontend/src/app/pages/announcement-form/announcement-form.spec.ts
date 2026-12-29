@@ -574,7 +574,7 @@ describe('AnnouncementForm', () => {
         component['onSubmit']();
         fixture.detectChanges();
 
-        expect(compiled.querySelector('.message.success a')?.getAttribute('href')).toBe(
+        expect(compiled.querySelector('.success-message a')?.getAttribute('href')).toBe(
           '/announcements/15',
         );
         expect(navigate).not.toHaveBeenCalled();

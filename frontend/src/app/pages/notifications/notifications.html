@@ -28,12 +28,12 @@
     </div>
 
     @if (errorMessage()) {
-      <p class="feedback error" role="alert">{{ errorMessage() }}</p>
+      <p class="error-message" role="alert">{{ errorMessage() }}</p>
     }
 
     @switch (state()) {
       @case ('loading') {
-        <p class="state-message">Loading notifications...</p>
+        <p class="status-message">Loading notifications...</p>
       }
 
       @case ('error') {

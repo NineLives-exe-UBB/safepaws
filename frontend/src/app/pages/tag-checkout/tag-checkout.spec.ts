@@ -260,7 +260,9 @@ describe('TagCheckout', () => {
 
     await submit();
 
-    expect(element.querySelector('.order-error')?.textContent?.trim()).toBe('Insufficient funds.');
+    expect(element.querySelector('.error-message')?.textContent?.trim()).toBe(
+      'Insufficient funds.',
+    );
     expect(element.querySelector('form')).not.toBeNull();
   });
 

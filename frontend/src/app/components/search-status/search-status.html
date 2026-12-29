@@ -1,11 +1,11 @@
 @if (search().loading()) {
-  <p class="message">Loading announcements...</p>
+  <p class="status-message">Loading announcements...</p>
 } @else if (search().failed()) {
-  <p class="message error" role="alert">
+  <p class="error-message" role="alert">
     Could not load the announcements. Please try again later.
   </p>
 } @else if (search().announcements().length === 0) {
-  <p class="message empty">
+  <p class="empty-state">
     @if (search().filtersActive()) {
       No announcements match your filters.
     } @else {

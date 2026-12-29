@@ -9,7 +9,6 @@ import { AnnouncementSearch } from '../../services/announcement-search';
 @Component({
   selector: 'app-search-status',
   templateUrl: './search-status.html',
-  styleUrl: './search-status.css',
 })
 export class SearchStatus {
   readonly search = input.required<AnnouncementSearch>();

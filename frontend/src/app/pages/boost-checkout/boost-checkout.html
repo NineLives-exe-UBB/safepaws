@@ -5,7 +5,7 @@
 
   @case ('unavailable') {
     <div class="panel message">
-      <p class="error-text">{{ unavailableMessage() }}</p>
+      <p class="error-message">{{ unavailableMessage() }}</p>
       <a class="button" routerLink="/announcements">See all announcements</a>
     </div>
   }
@@ -126,7 +126,7 @@
           <button type="submit" class="button" [disabled]="paying()">Pay {{ price }} lei</button>
 
           @if (errorMessage()) {
-            <p class="payment-error" role="alert">{{ errorMessage() }}</p>
+            <p class="error-message" role="alert">{{ errorMessage() }}</p>
           }
         </form>
       </div>

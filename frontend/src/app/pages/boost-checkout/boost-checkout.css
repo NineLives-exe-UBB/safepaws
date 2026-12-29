@@ -13,10 +13,6 @@ h1 {
   text-align: center;
 }
 
-.error-text {
-  color: var(--color-error);
-}
-
 .until {
   font-size: 1.15rem;
   font-weight: 700;
@@ -113,20 +109,6 @@ input:focus {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.field-error {
-  margin: 0;
-  color: var(--color-error);
-  font-size: 0.85rem;
-}
-
-.payment-error {
-  margin: 6px 0 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-error-light);
-  color: var(--color-error);
 }
 
 .button {

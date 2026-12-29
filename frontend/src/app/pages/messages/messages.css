@@ -91,29 +91,6 @@
   font-size: 0.8rem;
 }
 
-.status-message,
-.empty-state {
-  padding: 32px 20px;
-  border-radius: var(--radius-card);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  text-align: center;
-}
-
-.status-message.error {
-  color: var(--color-error);
-}
-
-.empty-state h2 {
-  margin-top: 0;
-}
-
-.empty-state p {
-  margin-bottom: 0;
-  color: var(--color-text-muted);
-  line-height: 1.5;
-}
-
 @media (max-width: 600px) {
   .conversation {
     align-items: flex-start;

@@ -85,13 +85,6 @@
 
 .status-message {
   margin: auto;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.error-message {
-  padding: 10px 20px;
-  color: var(--color-error);
 }
 
 .message-form {

@@ -133,14 +133,14 @@ describe('AnnouncementList', () => {
   it('should show a message when the backend does not respond', async () => {
     await setup({ response: throwError(() => new Error('Server error')) });
 
-    expect(element.querySelector('.error')?.textContent).toContain('Could not load');
+    expect(element.querySelector('.error-message')?.textContent).toContain('Could not load');
     expect(element.querySelector('app-announcement-card')).toBeNull();
   });
 
   it('should show a message when there are no announcements at all', async () => {
     await setup({ response: of([]) });
 
-    expect(element.querySelector('.empty')?.textContent).toContain(
+    expect(element.querySelector('.empty-state')?.textContent).toContain(
       'There are no announcements yet',
     );
   });
@@ -148,7 +148,7 @@ describe('AnnouncementList', () => {
   it('should show a message when no announcement matches the filters', async () => {
     await setup({ url: '/announcements?species=OTHER', response: of([]) });
 
-    expect(element.querySelector('.empty')?.textContent).toContain(
+    expect(element.querySelector('.empty-state')?.textContent).toContain(
       'No announcements match your filters',
     );
   });

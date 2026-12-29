@@ -34,11 +34,11 @@
       </div>
 
       @if (profileError()) {
-        <p class="feedback error" role="alert">{{ profileError() }}</p>
+        <p class="error-message" role="alert">{{ profileError() }}</p>
       }
 
       @if (profileMessage()) {
-        <p class="feedback success" role="status">{{ profileMessage() }}</p>
+        <p class="success-message" role="status">{{ profileMessage() }}</p>
       }
 
       <button type="submit" [disabled]="savingProfile()">
@@ -120,11 +120,11 @@
       </div>
 
       @if (passwordError()) {
-        <p class="feedback error" role="alert">{{ passwordError() }}</p>
+        <p class="error-message" role="alert">{{ passwordError() }}</p>
       }
 
       @if (passwordMessage()) {
-        <p class="feedback success" role="status">{{ passwordMessage() }}</p>
+        <p class="success-message" role="status">{{ passwordMessage() }}</p>
       }
 
       <button type="submit" [disabled]="changingPassword()">
@@ -144,11 +144,11 @@
 
     @switch (announcementsState()) {
       @case ('loading') {
-        <p class="state-message">Loading your announcements...</p>
+        <p class="status-message">Loading your announcements...</p>
       }
 
       @case ('error') {
-        <p class="feedback error" role="alert">{{ announcementsError() }}</p>
+        <p class="error-message" role="alert">{{ announcementsError() }}</p>
         <button type="button" class="secondary-button" (click)="retryAnnouncements()">
           Try again
         </button>

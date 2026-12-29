@@ -129,7 +129,7 @@ describe('AnnouncementDetails', () => {
       getById.mockReturnValue(new Subject<Announcement>());
       await render();
 
-      expect(text('.message')).toBe('Loading announcement...');
+      expect(text('.status-message')).toBe('Loading announcement...');
     });
 
     it.each(['abc', '0', '-3', '1.5', null])(
@@ -153,7 +153,7 @@ describe('AnnouncementDetails', () => {
       getById.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
       await render();
 
-      expect(text('.message.error')).toBe(
+      expect(text('.error-message')).toBe(
         'Could not load the announcement. Please try again later.',
       );
     });
@@ -389,7 +389,7 @@ describe('AnnouncementDetails', () => {
       statusButton().click();
       await fixture.whenStable();
 
-      expect(text('.status-error')).toBe('Could not update the status. Please try again.');
+      expect(text('.error-message')).toBe('Could not update the status. Please try again.');
       expect(element.querySelector('.resolved-badge')).toBeNull();
       expect(statusButton().disabled).toBe(false);
     });

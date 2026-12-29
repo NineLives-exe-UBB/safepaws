@@ -99,3 +99,62 @@ h1 {
     font-size: 1.65rem;
   }
 }
+
+/* Messages: one look on every page for a state, an empty list, an error and a confirmation */
+.status-message,
+.empty-state {
+  margin: 0;
+  padding: 28px 18px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.empty-state h2 {
+  margin-top: 0;
+  color: var(--color-text);
+}
+
+.empty-state p {
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.empty-state p:last-child {
+  margin-bottom: 0;
+}
+
+.error-message,
+.success-message {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+}
+
+.error-message {
+  background-color: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.success-message {
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+/* Under a form field */
+.field-error,
+.field-hint {
+  display: block;
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.field-error {
+  color: var(--color-error);
+}
+
+.field-hint {
+  color: var(--color-text-subtle);
+}

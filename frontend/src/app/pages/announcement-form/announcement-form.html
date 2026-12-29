@@ -41,7 +41,7 @@
           </select>
 
           @if (form.controls.species.hasError('required') && form.controls.species.touched) {
-            <small class="field-error">Please select a species.</small>
+            <small class="field-error">Species is required.</small>
           }
 
           @if (serverError('species'); as message) {
@@ -55,7 +55,7 @@
           <input id="petName" type="text" formControlName="petName" placeholder="e.g. Max, Luna" />
 
           @if (form.controls.petName.hasError('maxlength')) {
-            <small class="field-error">Pet name cannot exceed 50 characters.</small>
+            <small class="field-error">Pet name must be at most 50 characters.</small>
           }
 
           @if (serverError('petName'); as message) {
@@ -74,7 +74,7 @@
           />
 
           @if (form.controls.breed.hasError('maxlength')) {
-            <small class="field-error">Breed cannot exceed 100 characters.</small>
+            <small class="field-error">Breed must be at most 100 characters.</small>
           }
 
           @if (serverError('breed'); as message) {
@@ -93,7 +93,7 @@
           />
 
           @if (form.controls.color.hasError('maxlength')) {
-            <small class="field-error">Color cannot exceed 100 characters.</small>
+            <small class="field-error">Color must be at most 100 characters.</small>
           }
 
           @if (serverError('color'); as message) {
@@ -112,7 +112,7 @@
           ></textarea>
 
           @if (form.controls.distinctiveMarks.hasError('maxlength')) {
-            <small class="field-error">Distinctive marks cannot exceed 500 characters.</small>
+            <small class="field-error">Distinctive marks must be at most 500 characters.</small>
           }
 
           @if (serverError('distinctiveMarks'); as message) {
@@ -129,7 +129,9 @@
             <small class="field-hint">Optional. A whole number from 1 to 10000.</small>
 
             @if (form.controls.reward.hasError('reward') && form.controls.reward.touched) {
-              <small class="field-error">Enter a whole number from 1 to 10000.</small>
+              <small class="field-error"
+                >Reward must be a whole number between 1 and 10000 lei.</small
+              >
             }
 
             @if (serverError('reward'); as message) {
@@ -187,7 +189,7 @@
           }
 
           @if (form.controls.area.hasError('maxlength')) {
-            <small class="field-error">Area cannot exceed 150 characters.</small>
+            <small class="field-error">Area must be at most 150 characters.</small>
           }
 
           @if (serverError('area'); as message) {
@@ -266,7 +268,7 @@
           }
 
           @if (form.controls.contactName.hasError('maxlength')) {
-            <small class="field-error">Your name cannot exceed 100 characters.</small>
+            <small class="field-error">Your name must be at most 100 characters.</small>
           }
 
           @if (serverError('contactName'); as message) {
@@ -372,14 +374,14 @@
     </fieldset>
 
     @if (successMessage()) {
-      <div class="message success" role="status">
+      <div class="success-message" role="status">
         {{ successMessage() }}
         <a [routerLink]="['/announcements', createdAnnouncementId]">View announcement</a>
       </div>
     }
 
     @if (errorMessage()) {
-      <div class="message error" role="alert">
+      <div class="error-message" role="alert">
         {{ errorMessage() }}
       </div>
     }

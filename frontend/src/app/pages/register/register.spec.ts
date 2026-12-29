@@ -106,7 +106,7 @@ describe('Register', () => {
     fill('#confirmPassword', 'Different1!');
     await submit();
 
-    expect(element.textContent).toContain('Passwords do not match.');
+    expect(element.textContent).toContain('The passwords do not match.');
     expect(register).not.toHaveBeenCalled();
   });
 

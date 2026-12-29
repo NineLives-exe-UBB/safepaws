@@ -2,11 +2,11 @@
 
 @switch (state()) {
   @case ('loading') {
-    <p class="message">Loading announcement...</p>
+    <p class="status-message">Loading announcement...</p>
   }
 
   @case ('not-found') {
-    <div class="message">
+    <div class="status-message">
       <h1>Announcement not found</h1>
       <p>It may have been removed, or the link is not correct.</p>
       <a class="button" routerLink="/announcements">See all announcements</a>
@@ -14,7 +14,7 @@
   }
 
   @case ('error') {
-    <p class="message error">Could not load the announcement. Please try again later.</p>
+    <p class="error-message">Could not load the announcement. Please try again later.</p>
   }
 
   @case ('loaded') {
@@ -155,7 +155,7 @@
           </div>
 
           @if (statusError()) {
-            <p class="status-error">Could not update the status. Please try again.</p>
+            <p class="error-message">Could not update the status. Please try again.</p>
           }
         </section>
 
@@ -201,11 +201,13 @@
             />
 
             @if (sightingSaved()) {
-              <p class="sighting-success" role="status">Thank you, the sighting was added.</p>
+              <p class="success-message sighting-success" role="status">
+                Thank you, the sighting was added.
+              </p>
             }
 
             @if (sightingError()) {
-              <p class="sighting-error" role="alert">{{ sightingError() }}</p>
+              <p class="error-message sighting-error" role="alert">{{ sightingError() }}</p>
             }
 
             @if (draft()) {

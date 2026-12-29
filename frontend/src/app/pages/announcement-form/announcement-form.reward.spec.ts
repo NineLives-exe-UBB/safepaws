@@ -98,7 +98,7 @@ describe('AnnouncementForm (reward)', () => {
     await submit();
 
     expect(update).not.toHaveBeenCalled();
-    expect(element.textContent).toContain('Enter a whole number from 1 to 10000.');
+    expect(element.textContent).toContain('Reward must be a whole number between 1 and 10000 lei.');
   });
 
   it('should be only for a lost pet, and not block a found animal', async () => {

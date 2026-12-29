@@ -60,19 +60,6 @@
   box-shadow: var(--shadow-focus);
 }
 
-.field-error,
-.form-error {
-  color: var(--color-error);
-  font-size: 0.875rem;
-}
-
-.form-error {
-  margin: 0;
-  padding: 12px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-error-light);
-}
-
 .auth-card button {
   padding: 13px;
   border: none;

@@ -98,14 +98,14 @@ describe('TagPage', () => {
   it('should not let the user buy without a name', async () => {
     await render();
     expect(buyButton().disabled).toBe(true);
-    expect(element.querySelector('.hint')).not.toBeNull();
+    expect(element.querySelector('.field-hint')).not.toBeNull();
 
     await typeName('   ');
     expect(buyButton().disabled).toBe(true);
 
     await typeName('Mira');
     expect(buyButton().disabled).toBe(false);
-    expect(element.querySelector('.hint')).toBeNull();
+    expect(element.querySelector('.field-hint')).toBeNull();
   });
 
   it('should go to the checkout with the choices in the URL', async () => {

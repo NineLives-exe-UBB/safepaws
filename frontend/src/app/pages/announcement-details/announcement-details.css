@@ -10,18 +10,6 @@
   text-decoration: underline;
 }
 
-.message {
-  padding: 24px;
-  border-radius: var(--radius-card);
-  background-color: var(--color-surface);
-  text-align: center;
-}
-
-.message.error,
-.status-error {
-  color: var(--color-error);
-}
-
 .details {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -234,20 +222,9 @@
   color: var(--color-error);
 }
 
-.sighting-success {
-  margin: 10px 0 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-success-light);
-  color: var(--color-success);
-}
-
+.sighting-success,
 .sighting-error {
-  margin: 10px 0 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-error-light);
-  color: var(--color-error);
+  margin-top: 10px;
 }
 
 .sighting-form {
@@ -284,12 +261,6 @@
 
 .sighting-form textarea {
   resize: vertical;
-}
-
-.field-error {
-  margin: 0;
-  color: var(--color-error);
-  font-size: 0.9rem;
 }
 
 .sighting-form .actions {

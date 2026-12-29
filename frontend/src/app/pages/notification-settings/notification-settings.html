@@ -5,7 +5,7 @@
   </p>
 
   @if (loading()) {
-    <p class="status">Loading your area...</p>
+    <p class="status-message">Loading your area...</p>
   } @else {
     <div class="card">
       @if (savedArea(); as area) {
@@ -16,7 +16,7 @@
         <p class="current">You have no saved area, so you get no new notifications.</p>
       }
 
-      <p class="hint">Click on the map to choose the center of your area.</p>
+      <p class="field-hint">Click on the map to choose the center of your area.</p>
 
       <app-map
         [center]="view()?.center ?? null"
@@ -51,12 +51,12 @@
       </div>
 
       @if (successMessage()) {
-        <p class="success" role="status">{{ successMessage() }}</p>
+        <p class="success-message" role="status">{{ successMessage() }}</p>
       }
     </div>
   }
 
   @if (errorMessage()) {
-    <p class="error" role="alert">{{ errorMessage() }}</p>
+    <p class="error-message" role="alert">{{ errorMessage() }}</p>
   }
 </section>

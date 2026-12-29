@@ -7,7 +7,7 @@
   @if (loading()) {
     <div class="status-message">Loading conversations...</div>
   } @else if (error()) {
-    <div class="status-message error">
+    <div class="error-message">
       {{ error() }}
     </div>
   } @else if (conversations().length === 0) {

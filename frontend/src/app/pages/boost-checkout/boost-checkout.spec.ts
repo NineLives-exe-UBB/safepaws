@@ -139,7 +139,7 @@ describe('BoostCheckout', () => {
       await render({ ...announcement, ...change });
 
       expect(find('form')).toBeNull();
-      expect(text('.error-text')).toBe(message);
+      expect(text('.error-message')).toBe(message);
     });
 
     it.each([
@@ -150,13 +150,13 @@ describe('BoostCheckout', () => {
       http.expectOne(announcementUrl).flush({}, { status, statusText: 'Error' });
       await fixture.whenStable();
 
-      expect(text('.error-text')).toBe(message);
+      expect(text('.error-message')).toBe(message);
     });
 
     it('should not ask the backend for an id that is not a number', async () => {
       await create('abc');
 
-      expect(text('.error-text')).toBe('Announcement not found.');
+      expect(text('.error-message')).toBe('Announcement not found.');
     });
   });
 
@@ -300,7 +300,7 @@ describe('BoostCheckout', () => {
 
       await answer({ message }, status);
 
-      expect(text('.payment-error')).toBe(shown);
+      expect(text('.error-message')).toBe(shown);
       expect(payButton().disabled).toBe(false);
       expect(field('cardNumber').value).toBe('4242 4242 4242 4242');
     });
@@ -318,7 +318,7 @@ describe('BoostCheckout', () => {
         400,
       );
 
-      expect(text('.payment-error')).toBe('CVC must have 3 digits.');
+      expect(text('.error-message')).toBe('CVC must have 3 digits.');
     });
 
     it('should explain a failure without a message, and let the user try again', async () => {
@@ -326,10 +326,10 @@ describe('BoostCheckout', () => {
       await fill();
       await submit();
       await answer({}, 500);
-      expect(text('.payment-error')).toBe('Could not make the payment. Please try again.');
+      expect(text('.error-message')).toBe('Could not make the payment. Please try again.');
 
       await submit();
-      expect(find('.payment-error')).toBeNull();
+      expect(find('.error-message')).toBeNull();
       await answer({ boostedUntil: '2026-12-19T18:00:00' });
     });
   });

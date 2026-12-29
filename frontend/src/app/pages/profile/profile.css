@@ -67,25 +67,6 @@ form {
   color: var(--color-text-subtle);
 }
 
-.field-error,
-.feedback.error {
-  color: var(--color-error);
-}
-
-.feedback {
-  margin: 0;
-}
-
-.feedback.error {
-  padding: 10px 12px;
-  border-radius: var(--radius-control);
-  background: var(--color-error-light);
-}
-
-.feedback.success {
-  color: var(--color-success);
-}
-
 button,
 .primary-link,
 .secondary-button {
@@ -134,22 +115,6 @@ button:disabled {
 
 .section-heading h2 {
   margin-bottom: 6px;
-}
-
-.state-message,
-.empty-state {
-  color: var(--color-text-muted);
-}
-
-.empty-state {
-  padding: 28px 16px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-card);
-  text-align: center;
-}
-
-.empty-state p {
-  margin: 0 0 16px;
 }
 
 .announcement-list {
