@@ -46,6 +46,7 @@
         <span>{{ draft().length }}/1000</span>
 
         <button
+          class="button"
           type="submit"
           [disabled]="!draft().trim() || sending() || draft().trim().length > 1000"
         >

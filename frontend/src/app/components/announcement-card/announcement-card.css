@@ -121,14 +121,4 @@
   z-index: 1;
   align-self: flex-start;
   margin-top: 12px;
-  padding: 8px 14px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.poster-button:hover {
-  background-color: var(--color-primary-dark);
 }

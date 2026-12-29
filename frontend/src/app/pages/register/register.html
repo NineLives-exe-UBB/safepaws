@@ -114,7 +114,7 @@
         <p class="error-message" role="alert">{{ errorMessage() }}</p>
       }
 
-      <button type="submit" [disabled]="submitting()">
+      <button class="button" type="submit" [disabled]="submitting()">
         {{ submitting() ? 'Creating account...' : 'Create account' }}
       </button>
     </form>

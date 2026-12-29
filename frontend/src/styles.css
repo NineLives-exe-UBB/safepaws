@@ -158,3 +158,55 @@ h1 {
 .field-hint {
   color: var(--color-text-subtle);
 }
+
+/* Buttons, and links that look like buttons */
+.button,
+.button-secondary,
+.button-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-primary-dark);
+  background-color: var(--color-primary-dark);
+}
+
+.button-secondary {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.button-secondary:hover:not(:disabled) {
+  background-color: var(--color-primary-light);
+}
+
+.button-danger {
+  border-color: var(--color-error);
+  background-color: var(--color-error);
+}
+
+.button-danger:hover:not(:disabled) {
+  background-color: var(--color-error-light-hover);
+  color: var(--color-error);
+}
+
+.button:disabled,
+.button-secondary:disabled,
+.button-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

@@ -81,7 +81,9 @@
       <p class="shipping">+ shipping {{ shipping }} lei, added at checkout</p>
     </div>
 
-    <button type="button" class="buy" [disabled]="!canBuy()" (click)="buy()">Buy one!</button>
+    <button type="button" class="button buy" [disabled]="!canBuy()" (click)="buy()">
+      Buy one!
+    </button>
 
     @if (!canBuy()) {
       <p class="field-hint">Type your pet's name to continue.</p>

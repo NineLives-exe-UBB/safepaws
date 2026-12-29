@@ -60,26 +60,6 @@
   box-shadow: var(--shadow-focus);
 }
 
-.auth-card button {
-  padding: 13px;
-  border: none;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.auth-card button:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.auth-card button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .auth-footer {
   margin: 24px 0 0;
   text-align: center;

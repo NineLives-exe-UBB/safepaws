@@ -109,16 +109,6 @@
   margin: 12px 18px 0;
 }
 
-.empty-state button {
-  padding: 8px 14px;
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-control);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  cursor: pointer;
-}
-
 .back-link {
   margin-top: 20px;
 }

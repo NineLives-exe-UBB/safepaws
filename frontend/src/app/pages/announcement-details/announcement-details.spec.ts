@@ -315,7 +315,7 @@ describe('AnnouncementDetails', () => {
   });
 
   describe('status', () => {
-    const statusButton = () => element.querySelector<HTMLButtonElement>('.button.secondary')!;
+    const statusButton = () => element.querySelector<HTMLButtonElement>('.status-button')!;
 
     it('should show the status button to the owner', async () => {
       await render();
@@ -333,7 +333,7 @@ describe('AnnouncementDetails', () => {
 
       await render();
 
-      expect(element.querySelector('.button.secondary')).toBeNull();
+      expect(element.querySelector('.status-button')).toBeNull();
       expect(updateStatus).not.toHaveBeenCalled();
     });
 
@@ -342,7 +342,7 @@ describe('AnnouncementDetails', () => {
 
       await render();
 
-      expect(element.querySelector('.button.secondary')).toBeNull();
+      expect(element.querySelector('.status-button')).toBeNull();
       expect(updateStatus).not.toHaveBeenCalled();
     });
 
@@ -653,7 +653,7 @@ describe('AnnouncementDetails', () => {
 
     describe('deleting', () => {
       const deleteButton = () =>
-        element.querySelector<HTMLButtonElement>('.leaflet-popup .button.danger');
+        element.querySelector<HTMLButtonElement>('.leaflet-popup .button-danger');
 
       async function open(index: number): Promise<void> {
         markers()[index].openPopup();
@@ -802,7 +802,7 @@ describe('AnnouncementDetails', () => {
         await render();
         await click(46.78, 23.63);
 
-        element.querySelector<HTMLButtonElement>('.sighting-form .secondary')!.click();
+        element.querySelector<HTMLButtonElement>('.sighting-form .button-secondary')!.click();
         await fixture.whenStable();
 
         expect(element.querySelector('.sighting-form')).toBeNull();
@@ -986,7 +986,7 @@ describe('AnnouncementDetails', () => {
 
         markers()[1].openPopup();
         await fixture.whenStable();
-        element.querySelector<HTMLButtonElement>('.leaflet-popup .button.danger')!.click();
+        element.querySelector<HTMLButtonElement>('.leaflet-popup .button-danger')!.click();
         await fixture.whenStable();
 
         expect(element.querySelector('.sighting-success')).toBeNull();

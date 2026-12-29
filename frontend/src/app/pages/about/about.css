@@ -74,19 +74,6 @@ p {
   margin-bottom: 16px;
 }
 
-.button {
-  display: inline-block;
-  padding: 10px 16px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  text-decoration: none;
-}
-
-.button:hover {
-  background-color: var(--color-primary-dark);
-}
-
 @media (max-width: 960px) {
   .stats {
     grid-template-columns: repeat(3, 1fr);

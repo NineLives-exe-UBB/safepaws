@@ -41,7 +41,7 @@
         <p class="success-message" role="status">{{ profileMessage() }}</p>
       }
 
-      <button type="submit" [disabled]="savingProfile()">
+      <button class="button" type="submit" [disabled]="savingProfile()">
         {{ savingProfile() ? 'Saving...' : 'Save changes' }}
       </button>
     </form>
@@ -127,7 +127,7 @@
         <p class="success-message" role="status">{{ passwordMessage() }}</p>
       }
 
-      <button type="submit" [disabled]="changingPassword()">
+      <button class="button" type="submit" [disabled]="changingPassword()">
         {{ changingPassword() ? 'Changing...' : 'Change password' }}
       </button>
     </form>
@@ -139,7 +139,7 @@
         <h2 id="my-announcements-heading">My announcements</h2>
         <p>Announcements you have posted.</p>
       </div>
-      <a class="secondary-button" routerLink="/announcements/new">Create announcement</a>
+      <a class="button-secondary" routerLink="/announcements/new">Create announcement</a>
     </div>
 
     @switch (announcementsState()) {
@@ -149,7 +149,7 @@
 
       @case ('error') {
         <p class="error-message" role="alert">{{ announcementsError() }}</p>
-        <button type="button" class="secondary-button" (click)="retryAnnouncements()">
+        <button type="button" class="button-secondary" (click)="retryAnnouncements()">
           Try again
         </button>
       }
@@ -158,9 +158,7 @@
         @if (announcements().length === 0) {
           <div class="empty-state">
             <p>You have no announcements yet.</p>
-            <a class="primary-link" routerLink="/announcements/new">
-              Create your first announcement
-            </a>
+            <a class="button" routerLink="/announcements/new"> Create your first announcement </a>
           </div>
         } @else {
           <div class="announcement-list">

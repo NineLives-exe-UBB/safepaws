@@ -116,23 +116,7 @@ select:focus {
 .place {
   margin-top: 20px;
   padding: 14px;
-  border: none;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
   font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.place:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.place:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .summary {
@@ -221,14 +205,8 @@ select:focus {
   color: var(--color-success);
 }
 
-.button {
-  display: inline-block;
+.confirmation .button {
   margin-top: 10px;
-  padding: 10px 16px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  text-decoration: none;
 }
 
 @media (max-width: 600px) {

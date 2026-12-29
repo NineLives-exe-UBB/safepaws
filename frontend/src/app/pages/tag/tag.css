@@ -147,23 +147,7 @@ legend {
 
 .buy {
   padding: 14px;
-  border: none;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
   font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.buy:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.buy:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 @media (max-width: 960px) {

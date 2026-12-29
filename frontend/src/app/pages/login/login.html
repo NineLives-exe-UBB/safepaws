@@ -44,7 +44,7 @@
         <p class="error-message" role="alert">{{ errorMessage() }}</p>
       }
 
-      <button type="submit" [disabled]="submitting()">
+      <button class="button" type="submit" [disabled]="submitting()">
         {{ submitting() ? 'Logging in...' : 'Log in' }}
       </button>
     </form>

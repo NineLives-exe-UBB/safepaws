@@ -36,35 +36,6 @@ select {
   font: inherit;
 }
 
-.button {
-  padding: 10px 16px;
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.button:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.button.secondary {
-  background-color: var(--color-surface);
-  color: var(--color-primary);
-}
-
-.button.secondary:hover:not(:disabled) {
-  background-color: var(--color-primary-light);
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .success-message,
 .error-message {
   margin-top: 14px;
@@ -83,7 +54,8 @@ select {
     flex: 1;
   }
 
-  .controls .button {
+  .controls .button,
+  .controls .button-secondary {
     flex-basis: 100%;
   }
 }

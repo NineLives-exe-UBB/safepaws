@@ -169,37 +169,6 @@
   margin-top: 20px;
 }
 
-.button {
-  padding: 10px 16px;
-  border: none;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.button:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.button.secondary {
-  border: 1px solid var(--color-primary);
-  background-color: var(--color-surface);
-  color: var(--color-primary);
-}
-
-.button.secondary:hover:not(:disabled) {
-  background-color: var(--color-primary-light);
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .location {
   grid-column: 1 / -1;
 }
@@ -278,24 +247,14 @@
   font-size: 0.9rem;
 }
 
-.button.danger {
-  background-color: var(--color-error);
-}
-
-.button.danger:hover:not(:disabled) {
-  background-color: var(--color-error-light-hover);
-  color: var(--color-error);
-}
-
 @media (max-width: 700px) {
   .details {
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
   }
 
-  .actions .button {
+  .actions > * {
     flex: 1;
-    text-align: center;
   }
 
   .sighting-form {

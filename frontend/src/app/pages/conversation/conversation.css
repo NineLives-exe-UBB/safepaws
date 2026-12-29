@@ -129,26 +129,6 @@
   font-size: 0.85rem;
 }
 
-.form-footer button {
-  padding: 10px 18px;
-  border: none;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.form-footer button:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.form-footer button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 @media (max-width: 600px) {
   .message-list {
     min-height: 250px;
