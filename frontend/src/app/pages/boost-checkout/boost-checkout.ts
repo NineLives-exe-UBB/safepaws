@@ -4,26 +4,29 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { DemoCards } from '../../components/demo-cards/demo-cards';
 import { Announcement, SPECIES_LABELS } from '../../models/announcement.model';
 import { BOOST_DAYS, BOOST_PRICE_LEI } from '../../models/boost.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
+import {
+  CARD_VALIDATORS,
+  emailValidator,
+  formatCardNumberInput,
+  formatExpiryInput,
+  toCardDetails,
+} from '../../shared/card-form';
 import { DATE_FORMAT } from '../../shared/date-format';
 import { backendErrorMessage } from '../../shared/messages';
-import {
-  CARD_DIGITS,
-  cardNumberValidator,
-  emailValidator,
-  onlyDigits,
-} from '../../shared/card-form';
 
 type PageState = 'loading' | 'form' | 'paid' | 'unavailable';
 
 const MAX_EMAIL_LENGTH = 255;
 
+/** Paying for a boost of an announcement with a demo card. Only for the owner of an active announcement. */
 @Component({
   selector: 'app-boost-checkout',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, DemoCards, ReactiveFormsModule, RouterLink],
   templateUrl: './boost-checkout.html',
   styleUrl: './boost-checkout.css',
 })
@@ -59,10 +62,10 @@ export class BoostCheckout {
   );
 
   protected readonly form = this.fb.nonNullable.group({
-    holderName: ['', [Validators.required, Validators.pattern(/\S/)]],
-    cardNumber: ['', [Validators.required, cardNumberValidator]],
-    expiry: ['', [Validators.required, Validators.pattern(/^(0[1-9]|1[0-2])\/\d{2}$/)]],
-    cvc: ['', [Validators.required, Validators.pattern(/^\d{3}$/)]],
+    holderName: ['', CARD_VALIDATORS.holderName],
+    cardNumber: ['', CARD_VALIDATORS.cardNumber],
+    expiry: ['', CARD_VALIDATORS.expiry],
+    cvc: ['', CARD_VALIDATORS.cvc],
     email: ['', [emailValidator, Validators.maxLength(MAX_EMAIL_LENGTH)]],
   });
 
@@ -76,28 +79,12 @@ export class BoostCheckout {
     return control.invalid && control.touched;
   }
 
-  /** Shows the digits in groups of 4, keeping the cursor after the digit it was after. */
   protected formatCardNumber(input: HTMLInputElement): void {
-    const cursor = input.selectionStart ?? input.value.length;
-    const digitsBefore = onlyDigits(input.value.slice(0, cursor)).length;
-    const formatted = onlyDigits(input.value)
-      .slice(0, CARD_DIGITS)
-      .replace(/(\d{4})(?=\d)/g, '$1 ');
-
-    input.value = formatted;
-    this.form.controls.cardNumber.setValue(formatted);
-
-    const position = digitsBefore + Math.floor(Math.max(digitsBefore - 1, 0) / 4);
-    input.setSelectionRange(position, position);
+    this.form.controls.cardNumber.setValue(formatCardNumberInput(input));
   }
 
-  /** Puts the slash of MM/YY in by itself. */
   protected formatExpiry(input: HTMLInputElement): void {
-    const digits = onlyDigits(input.value).slice(0, 4);
-    const formatted = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-
-    input.value = formatted;
-    this.form.controls.expiry.setValue(formatted);
+    this.form.controls.expiry.setValue(formatExpiryInput(input));
   }
 
   protected pay(): void {
@@ -107,24 +94,14 @@ export class BoostCheckout {
       return;
     }
 
-    const { holderName, cardNumber, expiry, cvc, email } = this.form.getRawValue();
-    const [month, year] = expiry.split('/');
+    const { email, ...card } = this.form.getRawValue();
     const trimmedEmail = email.trim();
 
     this.paying.set(true);
     this.errorMessage.set('');
 
     this.announcementService
-      .boost(this.announcementId, {
-        card: {
-          cardNumber: onlyDigits(cardNumber),
-          holderName: holderName.trim(),
-          expMonth: Number(month),
-          expYear: 2000 + Number(year),
-          cvc,
-        },
-        email: trimmedEmail || null,
-      })
+      .boost(this.announcementId, { card: toCardDetails(card), email: trimmedEmail || null })
       .subscribe({
         next: ({ boostedUntil }) => {
           this.paying.set(false);

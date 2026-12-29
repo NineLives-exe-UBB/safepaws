@@ -156,16 +156,7 @@
         </div>
 
         @if (paymentMethod() === 'CARD') {
-          <div class="demo">
-            <h3>Demo mode — no real payment</h3>
-            <p>Use one of these test cards, with any holder name and the CVC 123.</p>
-            <ul>
-              <li><code>4242 4242 4242 4242</code>, 12/30: the payment goes through.</li>
-              <li><code>4000 0000 0000 0002</code>, 12/30: the card is declined.</li>
-              <li><code>4000 0000 0000 9995</code>, 12/30: not enough funds.</li>
-              <li><code>4000 0000 0000 0069</code>, 12/25: the card has expired.</li>
-            </ul>
-          </div>
+          <app-demo-cards [headingLevel]="3" />
 
           <label for="holderName">Holder name</label>
           <input id="holderName" type="text" formControlName="holderName" autocomplete="off" />

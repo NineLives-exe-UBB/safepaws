@@ -1,7 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DemoCards } from '../../components/demo-cards/demo-cards';
 
 import { TagPreview } from '../../components/tag-preview/tag-preview';
 import {
@@ -19,29 +20,19 @@ import {
 import { PaymentMethod } from '../../models/payment.model';
 import { TagOrderService } from '../../services/tag-order.service';
 import {
-  cardNumberValidator,
+  CARD_VALIDATORS,
+  CardField,
   emailValidator,
-  EXPIRY_PATTERN,
   formatCardNumberInput,
   formatExpiryInput,
-  onlyDigits,
+  toCardDetails,
 } from '../../shared/card-form';
 import { backendErrorMessage } from '../../shared/messages';
-
-type CardField = 'holderName' | 'cardNumber' | 'expiry' | 'cvc';
-
-/** Checked only when the user pays by card. */
-const CARD_VALIDATORS: Record<CardField, ValidatorFn[]> = {
-  holderName: [Validators.required, Validators.pattern(/\S/)],
-  cardNumber: [Validators.required, cardNumberValidator],
-  expiry: [Validators.required, Validators.pattern(EXPIRY_PATTERN)],
-  cvc: [Validators.required, Validators.pattern(/^\d{3}$/)],
-};
 
 /** The order of a SafePaws Tag: delivery, payment (demo card or cash on delivery) and summary. */
 @Component({
   selector: 'app-tag-checkout',
-  imports: [ReactiveFormsModule, RouterLink, TagPreview],
+  imports: [ReactiveFormsModule, RouterLink, TagPreview, DemoCards],
   templateUrl: './tag-checkout.html',
   styleUrl: './tag-checkout.css',
 })
@@ -126,7 +117,6 @@ export class TagCheckout {
     }
 
     const value = this.form.getRawValue();
-    const [month, year] = value.expiry.split('/');
     const email = value.email.trim();
 
     const request: TagOrderRequest = {
@@ -142,16 +132,7 @@ export class TagCheckout {
       county: value.county,
       postalCode: value.postalCode.trim(),
       paymentMethod: value.paymentMethod,
-      card:
-        value.paymentMethod === 'CARD'
-          ? {
-              cardNumber: onlyDigits(value.cardNumber),
-              holderName: value.holderName.trim(),
-              expMonth: Number(month),
-              expYear: 2000 + Number(year),
-              cvc: value.cvc,
-            }
-          : null,
+      card: value.paymentMethod === 'CARD' ? toCardDetails(value) : null,
     };
 
     this.placing.set(true);

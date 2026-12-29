@@ -73,28 +73,6 @@ h1 {
 
 .demo {
   margin-bottom: 16px;
-  padding: 14px 16px;
-  border: 1px dashed var(--color-primary);
-  border-radius: var(--radius-card);
-  background-color: var(--color-primary-light);
-}
-
-.demo h2 {
-  margin: 0 0 6px;
-  font-size: 1rem;
-}
-
-.demo p {
-  margin: 0 0 6px;
-}
-
-.demo ul {
-  margin: 0;
-  padding-left: 18px;
-}
-
-.demo code {
-  white-space: nowrap;
 }
 
 form {

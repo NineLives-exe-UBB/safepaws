@@ -117,29 +117,6 @@ select:focus {
 
 .demo {
   margin-top: 8px;
-  padding: 12px 16px;
-  border: 1px dashed var(--color-primary);
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary-light);
-}
-
-.demo h3 {
-  margin: 0 0 4px;
-  color: var(--color-primary);
-  font-size: 1rem;
-}
-
-.demo p {
-  margin: 0 0 6px;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
-.demo ul {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
 }
 
 .cash-note {
