@@ -7,7 +7,6 @@ import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.Message;
-import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
 import com.ninelives.safepaws.repository.MessageRepository;
 import com.ninelives.safepaws.repository.UserRepository;
@@ -17,10 +16,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
+import static com.ninelives.safepaws.support.TestEntities.user;
+import static com.ninelives.safepaws.support.TestEntities.withId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -56,15 +56,9 @@ class MessageServiceTest {
     @InjectMocks
     private MessageService messageService;
 
-    private static User user(long id) {
-        User user = new User("u" + id + "@safepaws.dev", "hash", "User " + id);
-        ReflectionTestUtils.setField(user, "id", id);
-        return user;
-    }
-
     private void announcementOwnedByAna() {
         Announcement announcement = new Announcement();
-        ReflectionTestUtils.setField(announcement, "id", ANNOUNCEMENT);
+        withId(announcement, ANNOUNCEMENT);
         announcement.setOwner(user(ANA));
         when(announcementRepository.findById(ANNOUNCEMENT)).thenReturn(Optional.of(announcement));
     }
@@ -77,7 +71,7 @@ class MessageServiceTest {
         when(userRepository.getReferenceById(anyLong())).thenAnswer(call -> user(call.getArgument(0)));
         when(messageRepository.saveAndFlush(any())).thenAnswer(call -> {
             Message message = call.getArgument(0);
-            ReflectionTestUtils.setField(message, "id", 99L);
+            withId(message, 99L);
             return message;
         });
     }

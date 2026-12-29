@@ -16,16 +16,15 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 
+import static com.ninelives.safepaws.support.SecurityTestSupport.logInAs;
+import static com.ninelives.safepaws.support.SecurityTestSupport.logOut;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
@@ -73,8 +72,7 @@ class BoostServiceIntegrationTest {
     void setUp() {
         originalBalance = cardBalance();
 
-        User owner = userRepository.findByEmail("ana@safepaws.dev")
-                .orElseThrow();
+        User owner = userRepository.findByEmail("ana@safepaws.dev").orElseThrow();
 
         Announcement announcement = new Announcement();
         announcement.setOwner(owner);
@@ -89,17 +87,12 @@ class BoostServiceIntegrationTest {
                 .saveAndFlush(announcement)
                 .getId();
 
-        // Simulate the real owner being logged in
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(
-                        owner.getId(), null, List.of()
-                )
-        );
+        logInAs(owner.getId());
     }
 
     @AfterEach
     void cleanUp() {
-        SecurityContextHolder.clearContext();
+        logOut();
 
         if (announcementId != null) {
             jdbcTemplate.update(

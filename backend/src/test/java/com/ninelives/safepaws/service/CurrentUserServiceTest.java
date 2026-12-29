@@ -12,14 +12,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.util.ReflectionTestUtils;
 
-import java.util.List;
 import java.util.Optional;
 
+import static com.ninelives.safepaws.support.SecurityTestSupport.logInAs;
+import static com.ninelives.safepaws.support.SecurityTestSupport.logOut;
+import static com.ninelives.safepaws.support.TestEntities.withId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -36,7 +34,7 @@ class CurrentUserServiceTest {
 
     private static User user(Long id) {
         User user = new User("owner@example.com", "hashed-password", "Test Owner");
-        ReflectionTestUtils.setField(user, "id", id);
+        withId(user, id);
         return user;
     }
 
@@ -46,24 +44,14 @@ class CurrentUserServiceTest {
         return announcement;
     }
 
-    private static void loginAs(Long userId) {
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                userId,
-                null,
-                List.of(new SimpleGrantedAuthority("ROLE_USER"))
-        );
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-    }
-
     @AfterEach
     void clearSecurityContext() {
-        SecurityContextHolder.clearContext();
+        logOut();
     }
 
     @Test
     void currentUserIdReturnsLoggedInUser() {
-        loginAs(5L);
+        logInAs(5L);
 
         assertThat(currentUserService.currentUserId()).isEqualTo(5L);
     }
@@ -77,7 +65,7 @@ class CurrentUserServiceTest {
     @Test
     void currentUserReturnsLoggedInUser() {
         User owner = user(5L);
-        loginAs(5L);
+        logInAs(5L);
 
         when(userRepository.findById(5L)).thenReturn(Optional.of(owner));
 
@@ -86,7 +74,7 @@ class CurrentUserServiceTest {
 
     @Test
     void currentUserRejectsUnknownUser() {
-        loginAs(99L);
+        logInAs(99L);
 
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
@@ -96,7 +84,7 @@ class CurrentUserServiceTest {
 
     @Test
     void ownerCanModifyOwnAnnouncement() {
-        loginAs(5L);
+        logInAs(5L);
         Announcement announcement = announcement(user(5L));
 
         assertThatCode(() -> currentUserService.requireOwner(announcement))
@@ -105,7 +93,7 @@ class CurrentUserServiceTest {
 
     @Test
     void differentUserCannotModifyAnnouncement() {
-        loginAs(8L);
+        logInAs(8L);
         Announcement announcement = announcement(user(5L));
 
         assertThatThrownBy(() -> currentUserService.requireOwner(announcement))

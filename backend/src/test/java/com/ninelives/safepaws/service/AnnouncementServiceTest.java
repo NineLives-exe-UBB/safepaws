@@ -26,13 +26,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static com.ninelives.safepaws.support.TestEntities.withCreatedAt;
+import static com.ninelives.safepaws.support.TestEntities.withId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -73,8 +74,8 @@ class AnnouncementServiceTest {
      */
     private static Announcement storedAnnouncement(Long id, Species species, String petName) {
         Announcement announcement = new Announcement();
-        ReflectionTestUtils.setField(announcement, "id", id);
-        ReflectionTestUtils.setField(announcement, "createdAt", CREATED_AT);
+        withId(announcement, id);
+        withCreatedAt(announcement, CREATED_AT);
         announcement.setType(AnnouncementType.LOST);
         announcement.setSpecies(species);
         announcement.setPetName(petName);
@@ -93,7 +94,7 @@ class AnnouncementServiceTest {
 
     private static User testUser() {
         User user = new User("owner@example.com", "hashed-password", "Test Owner");
-        ReflectionTestUtils.setField(user, "id", 5L);
+        withId(user, 5L);
         return user;
     }
 
@@ -274,7 +275,7 @@ class AnnouncementServiceTest {
     void findByIdShowsTimesWithoutFractionsOfASecond() {
         Announcement announcement = storedAnnouncement(1L, Species.CAT, "Mitzi");
         announcement.setEventDate(EVENT_DATE.withNano(123_456_789));
-        ReflectionTestUtils.setField(announcement, "createdAt", CREATED_AT.withNano(987_654_321));
+        withCreatedAt(announcement, CREATED_AT.withNano(987_654_321));
         when(announcementRepository.findById(1L)).thenReturn(Optional.of(announcement));
 
         AnnouncementResponse response = announcementService.findById(1L);
@@ -566,28 +567,21 @@ class AnnouncementServiceTest {
     @Test
     void boostedAnnouncementsComeFirstWithNewestSorting() {
         LocalDateTime now = LocalDateTime.now();
-
         Announcement regular = storedAnnouncement(1L, Species.CAT, "Regular");
         Announcement boostedNewer = storedAnnouncement(2L, Species.DOG, "Boosted Newer");
         Announcement expired = storedAnnouncement(3L, Species.CAT, "Expired");
         Announcement boostedOlder = storedAnnouncement(4L, Species.DOG, "Boosted Older");
-
         boostedNewer.setBoostedUntil(now.plusDays(2));
         boostedOlder.setBoostedUntil(now.plusDays(1));
         expired.setBoostedUntil(now.minusDays(1));
-
-        // Repository already returns announcements in newest-first order
+        // the database already returns them newest first
         when(announcementRepository.findAll(anySpecification(), any(Sort.class)))
                 .thenReturn(List.of(regular, boostedNewer, expired, boostedOlder));
 
-        List<AnnouncementSummaryResponse> result =
-                announcementService.findAll(AnnouncementFilter.none());
+        List<AnnouncementSummaryResponse> result = announcementService.findAll(AnnouncementFilter.none());
 
-        // Active boosts first, preserving order inside both groups
-        assertThat(result)
-                .extracting(AnnouncementSummaryResponse::id)
-                .containsExactly(2L, 4L, 1L, 3L);
-
+        // active boosts first, and each group keeps its order
+        assertThat(result).extracting(AnnouncementSummaryResponse::id).containsExactly(2L, 4L, 1L, 3L);
         assertThat(result.get(0).boostedUntil()).isNotNull();
         assertThat(result.get(2).boostedUntil()).isNull();
     }
@@ -595,71 +589,37 @@ class AnnouncementServiceTest {
     @Test
     void boostedAnnouncementsComeFirstWithOldestSorting() {
         LocalDateTime now = LocalDateTime.now();
-
         Announcement regularOldest = storedAnnouncement(1L, Species.CAT, "Regular Oldest");
         Announcement boostedOldest = storedAnnouncement(2L, Species.DOG, "Boosted Oldest");
         Announcement boostedNewer = storedAnnouncement(3L, Species.CAT, "Boosted Newer");
         Announcement regularNewest = storedAnnouncement(4L, Species.DOG, "Regular Newest");
-
         boostedOldest.setBoostedUntil(now.plusDays(1));
         boostedNewer.setBoostedUntil(now.plusDays(2));
-
         when(announcementRepository.findAll(anySpecification(), any(Sort.class)))
-                .thenReturn(List.of(
-                        regularOldest, boostedOldest, boostedNewer, regularNewest
-                ));
+                .thenReturn(List.of(regularOldest, boostedOldest, boostedNewer, regularNewest));
+        AnnouncementFilter oldestFirst =
+                new AnnouncementFilter(null, null, null, null, null, null, null, null, null, "oldest");
 
-        AnnouncementFilter filter = new AnnouncementFilter(
-                null, null, null, null, null, null,
-                null, null, null, "oldest"
-        );
+        List<AnnouncementSummaryResponse> result = announcementService.findAll(oldestFirst);
 
-        List<AnnouncementSummaryResponse> result =
-                announcementService.findAll(filter);
-
-        assertThat(result)
-                .extracting(AnnouncementSummaryResponse::id)
-                .containsExactly(2L, 3L, 1L, 4L);
+        assertThat(result).extracting(AnnouncementSummaryResponse::id).containsExactly(2L, 3L, 1L, 4L);
     }
 
     @Test
     void boostedAnnouncementsComeFirstWithClosestSorting() {
         LocalDateTime now = LocalDateTime.now();
-
-        Announcement regularNear = at(
-                storedAnnouncement(1L, Species.CAT, "Regular Near"),
-                46.7690, 23.5900
-        );
-
-        Announcement boostedFar = at(
-                storedAnnouncement(2L, Species.DOG, "Boosted Far"),
-                46.7880, 23.6510
-        );
-
-        Announcement boostedNear = at(
-                storedAnnouncement(3L, Species.CAT, "Boosted Near"),
-                46.7730, 23.5900
-        );
-
-        Announcement regularFar = at(
-                storedAnnouncement(4L, Species.DOG, "Regular Far"),
-                46.7740, 23.5900
-        );
-
+        Announcement regularNear = at(storedAnnouncement(1L, Species.CAT, "Regular Near"), 46.7690, 23.5900);
+        Announcement boostedFar = at(storedAnnouncement(2L, Species.DOG, "Boosted Far"), 46.7880, 23.6510);
+        Announcement boostedNear = at(storedAnnouncement(3L, Species.CAT, "Boosted Near"), 46.7730, 23.5900);
+        Announcement regularFar = at(storedAnnouncement(4L, Species.DOG, "Regular Far"), 46.7740, 23.5900);
         boostedFar.setBoostedUntil(now.plusDays(1));
         boostedNear.setBoostedUntil(now.plusDays(1));
-
         when(announcementRepository.findAll(anySpecification(), any(Sort.class)))
-                .thenReturn(List.of(
-                        regularNear, boostedFar, boostedNear, regularFar
-                ));
+                .thenReturn(List.of(regularNear, boostedFar, boostedNear, regularFar));
 
-        List<AnnouncementSummaryResponse> result =
-                announcementService.findAll(locationFilter(null, "closest"));
+        List<AnnouncementSummaryResponse> result = announcementService.findAll(locationFilter(null, "closest"));
 
-        assertThat(result)
-                .extracting(AnnouncementSummaryResponse::id)
-                .containsExactly(3L, 2L, 1L, 4L);
+        assertThat(result).extracting(AnnouncementSummaryResponse::id).containsExactly(3L, 2L, 1L, 4L);
     }
 
     @Test
