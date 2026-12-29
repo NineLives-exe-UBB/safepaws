@@ -11,6 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 
+/**
+ * Demo payments: the card is checked against the test cards of the demo_card table, never a real one,
+ * and the amount is taken from its balance. Wrong details or an expired card give 400; a declined card
+ * or too little money give 402. Only the last 4 digits come back, the only part that is ever saved.
+ */
 @Service
 public class DemoPaymentService {
 
@@ -22,77 +27,46 @@ public class DemoPaymentService {
 
     @Transactional
     public String charge(CardDetails card, BigDecimal amount) {
-
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new PaymentException(
-                    HttpStatus.BAD_REQUEST, "Invalid payment amount"
-            );
+        if (amount == null || amount.signum() <= 0) {
+            throw new PaymentException(HttpStatus.BAD_REQUEST, "Invalid payment amount");
         }
-
-        // Check the format before searching the database
-        if (card == null
-                || card.cardNumber() == null
-                || !card.cardNumber().matches("[0-9]{16}")
-                || card.holderName() == null
-                || card.holderName().isBlank()
-                || card.expMonth() == null
-                || card.expMonth() < 1
-                || card.expMonth() > 12
-                || card.expYear() == null
-                || card.expYear() < 2000
-                || card.expYear() > 2099
-                || card.cvc() == null
-                || !card.cvc().matches("[0-9]{3}")) {
+        // the format first, so a malformed card never reaches the database
+        if (!hasValidFormat(card)) {
             throw invalidCard();
         }
 
-        // Find and lock the card
-        DemoCard demoCard = demoCardRepository
-                .findByCardNumberForUpdate(card.cardNumber())
-                .orElseThrow(this::invalidCard);
-
-        // Verify the card details
+        // locked, so two payments at the same time cannot both spend the same balance
+        DemoCard demoCard = demoCardRepository.findByCardNumberForUpdate(card.cardNumber())
+                .orElseThrow(DemoPaymentService::invalidCard);
         if (!demoCard.getCvc().equals(card.cvc())
                 || demoCard.getExpMonth() != card.expMonth()
                 || demoCard.getExpYear() != card.expYear()) {
             throw invalidCard();
         }
-
-        // Check expiration
-        YearMonth expiration = YearMonth.of(
-                demoCard.getExpYear(), demoCard.getExpMonth()
-        );
-
-        if (expiration.isBefore(YearMonth.now())) {
-            throw new PaymentException(
-                    HttpStatus.BAD_REQUEST, "The card has expired"
-            );
+        if (YearMonth.of(demoCard.getExpYear(), demoCard.getExpMonth()).isBefore(YearMonth.now())) {
+            throw new PaymentException(HttpStatus.BAD_REQUEST, "The card has expired");
         }
-
-        // Check declined cards
         if (demoCard.isAlwaysDeclined()) {
-            throw new PaymentException(
-                    HttpStatus.PAYMENT_REQUIRED, "The card was declined"
-            );
+            throw new PaymentException(HttpStatus.PAYMENT_REQUIRED, "The card was declined");
         }
-
-        // Check available balance
         if (demoCard.getBalance().compareTo(amount) < 0) {
-            throw new PaymentException(
-                    HttpStatus.PAYMENT_REQUIRED, "Insufficient funds"
-            );
+            throw new PaymentException(HttpStatus.PAYMENT_REQUIRED, "Insufficient funds");
         }
 
-        // Deduct money from the demo card
         demoCard.setBalance(demoCard.getBalance().subtract(amount));
-
-        // Return only the last four digits
         return card.cardNumber().substring(12);
     }
 
-    private PaymentException invalidCard() {
-        return new PaymentException(
-                HttpStatus.BAD_REQUEST, "Card details are invalid"
-        );
+    private static boolean hasValidFormat(CardDetails card) {
+        return card != null
+                && card.cardNumber() != null && card.cardNumber().matches("\\d{16}")
+                && card.holderName() != null && !card.holderName().isBlank()
+                && card.expMonth() != null && card.expMonth() >= 1 && card.expMonth() <= 12
+                && card.expYear() != null && card.expYear() >= 2000 && card.expYear() <= 2099
+                && card.cvc() != null && card.cvc().matches("\\d{3}");
+    }
+
+    private static PaymentException invalidCard() {
+        return new PaymentException(HttpStatus.BAD_REQUEST, "Card details are invalid");
     }
 }

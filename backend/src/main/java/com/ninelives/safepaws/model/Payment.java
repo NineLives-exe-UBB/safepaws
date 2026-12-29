@@ -14,6 +14,10 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * A demo card payment: either for a boost (announcement set) or for a SafePaws Tag order (tag order set),
+ * never both. Only the last 4 digits of the card are kept.
+ */
 @Entity
 @Table(name = "payment")
 public class Payment {
@@ -50,8 +54,10 @@ public class Payment {
     protected Payment() {
     }
 
-    public Payment(User user, Announcement announcement,
-                   BigDecimal amount, String cardLast4) {
+    /**
+     * A card payment for boosting an announcement.
+     */
+    public Payment(User user, Announcement announcement, BigDecimal amount, String cardLast4) {
         this.user = user;
         this.announcement = announcement;
         this.amount = amount;

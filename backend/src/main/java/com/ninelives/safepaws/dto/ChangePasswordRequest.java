@@ -1,6 +1,7 @@
 package com.ninelives.safepaws.dto;
 
 import com.ninelives.safepaws.validation.MaxUtf8Bytes;
+import com.ninelives.safepaws.validation.PasswordRules;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 

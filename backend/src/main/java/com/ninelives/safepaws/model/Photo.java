@@ -15,6 +15,9 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 
+/**
+ * A photo of an announcement, kept in the database. The first photo of an announcement is its main one.
+ */
 @Entity
 @Table(name = "photo")
 public class Photo {

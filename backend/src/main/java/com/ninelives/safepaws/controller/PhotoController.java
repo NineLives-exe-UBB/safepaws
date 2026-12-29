@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,13 +30,10 @@ public class PhotoController {
         this.photoService = photoService;
     }
 
-    @PostMapping(value = "/announcements/{id}/photos",
-            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<List<PhotoResponse>> upload(
-            @PathVariable Long id,
-            @RequestPart("files") MultipartFile[] files) {
-        List<PhotoResponse> photos = photoService.upload(id, files);
-        return ResponseEntity.status(HttpStatus.CREATED).body(photos);
+    @PostMapping(value = "/announcements/{id}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<PhotoResponse> upload(@PathVariable Long id, @RequestPart("files") MultipartFile[] files) {
+        return photoService.upload(id, files);
     }
 
     @GetMapping("/photos/{id}")
