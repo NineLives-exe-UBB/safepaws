@@ -1,7 +1,7 @@
 import { Component, input, OnDestroy, signal } from '@angular/core';
 
 import { AnnouncementSummary, SPECIES_LABELS } from '../../models/announcement.model';
-import { TYPE_LABELS } from '../../models/announcement-filters.model';
+import { TYPE_LABELS } from '../../models/announcement.model';
 
 type ShareFields = Pick<AnnouncementSummary, 'id' | 'type' | 'species' | 'petName' | 'area'>;
 

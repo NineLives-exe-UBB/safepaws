@@ -3,7 +3,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { AnnouncementSummary, SPECIES_LABELS } from '../../models/announcement.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { RouterLink } from '@angular/router';
-import { TYPE_LABELS } from '../../models/announcement-filters.model';
+import { TYPE_LABELS } from '../../models/announcement.model';
 import { DATE_FORMAT } from '../../shared/date-format';
 import { AnnouncementBadges } from '../announcement-badges/announcement-badges';
 

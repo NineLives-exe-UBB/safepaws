@@ -10,9 +10,10 @@ import { Stats } from '../models/stats.model';
 })
 export class StatsService {
   private readonly http = inject(HttpClient);
+  private readonly apiUrl = environment.apiUrl;
 
   /** Public: no login needed. */
   getStats(): Observable<Stats> {
-    return this.http.get<Stats>(`${environment.apiUrl}/stats`);
+    return this.http.get<Stats>(`${this.apiUrl}/stats`);
   }
 }

@@ -32,8 +32,8 @@ const MAX_TIMER_MS = 2_147_483_647;
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly apiUrl = environment.apiUrl;
   private readonly router = inject(Router);
-  private readonly authUrl = `${environment.apiUrl}/auth`;
 
   private readonly session = signal<Session | null>(null);
   private expiryTimer?: ReturnType<typeof setTimeout>;
@@ -49,7 +49,7 @@ export class AuthService {
   }
 
   login(request: LoginRequest): Observable<User> {
-    return this.http.post<LoginResponse>(`${this.authUrl}/login`, request).pipe(
+    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, request).pipe(
       tap((response) => this.start(this.toSession(response))),
       map((response) => response.user),
     );
@@ -58,7 +58,7 @@ export class AuthService {
   /** Creates the account and logs in with it, because registering does not log the user in. */
   register(request: RegisterRequest): Observable<User> {
     return this.http
-      .post<User>(`${this.authUrl}/register`, request)
+      .post<User>(`${this.apiUrl}/auth/register`, request)
       .pipe(switchMap(() => this.login({ email: request.email, password: request.password })));
   }
 

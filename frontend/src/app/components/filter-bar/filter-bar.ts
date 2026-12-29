@@ -2,16 +2,14 @@ import { Component, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, merge } from 'rxjs';
-import { SPECIES_LABELS } from '../../models/announcement.model';
+import { SPECIES_LABELS, STATUS_LABELS, TYPE_LABELS } from '../../models/announcement.model';
 import {
   AnnouncementFilters,
   DEFAULT_FILTERS,
   LocationStatus,
   RADIUS_OPTIONS_KM,
   SORT_LABELS,
-  STATUS_LABELS,
   TEXT_FILTER_MAX_LENGTH,
-  TYPE_LABELS,
   hasActiveFilters,
 } from '../../models/announcement-filters.model';
 

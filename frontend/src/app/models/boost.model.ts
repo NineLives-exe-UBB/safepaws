@@ -1,5 +1,6 @@
 import { AnnouncementStatus } from './announcement.model';
-import { CardDetails } from './tag.model';
+import { CardDetails } from './payment.model';
+
 export const BOOST_DAYS = 7;
 export const BOOST_PRICE_LEI = 9.99;
 

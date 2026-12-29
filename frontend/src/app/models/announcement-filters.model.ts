@@ -3,6 +3,8 @@ import {
   AnnouncementType,
   SPECIES_LABELS,
   Species,
+  STATUS_LABELS,
+  TYPE_LABELS,
 } from './announcement.model';
 
 export type SortOption = 'newest' | 'oldest' | 'closest';
@@ -33,16 +35,6 @@ export const DEFAULT_FILTERS: AnnouncementFilters = {
   area: '',
   radiusKm: null,
   sort: 'newest',
-};
-
-export const TYPE_LABELS: Record<AnnouncementType, string> = {
-  LOST: 'Lost',
-  FOUND: 'Found',
-};
-
-export const STATUS_LABELS: Record<AnnouncementStatus, string> = {
-  ACTIVE: 'Active',
-  RESOLVED: 'Resolved',
 };
 
 export const SORT_LABELS: Record<SortOption, string> = {

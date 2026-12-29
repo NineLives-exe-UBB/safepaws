@@ -8,15 +8,15 @@ import {
   COD_FEE,
   COLOR_LABELS,
   COUNTIES,
-  fromQueryParams,
+  tagChoicesFromQueryParams,
   orderTotals,
-  PaymentMethod,
   SHAPE_LABELS,
   TagChoices,
   TagOrderRequest,
   TagOrderResponse,
-  toQueryParams,
+  tagChoicesToQueryParams,
 } from '../../models/tag.model';
+import { PaymentMethod } from '../../models/payment.model';
 import { TagOrderService } from '../../services/tag-order.service';
 import {
   cardNumberValidator,
@@ -57,10 +57,10 @@ export class TagCheckout {
   protected readonly codFee = COD_FEE;
 
   /** The tag chosen on the /tag page, from the URL; null when the link is wrong. */
-  protected readonly choices: TagChoices | null = fromQueryParams((name) =>
+  protected readonly choices: TagChoices | null = tagChoicesFromQueryParams((name) =>
     this.route.snapshot.queryParamMap.get(name),
   );
-  protected readonly queryParams = this.choices ? toQueryParams(this.choices) : {};
+  protected readonly queryParams = this.choices ? tagChoicesToQueryParams(this.choices) : {};
 
   protected readonly placing = signal(false);
   protected readonly errorMessage = signal('');

@@ -1,10 +1,10 @@
 import {
   COUNTIES,
-  fromQueryParams,
+  tagChoicesFromQueryParams,
   orderTotals,
   priceBreakdown,
   TagChoices,
-  toQueryParams,
+  tagChoicesToQueryParams,
   unitPrice,
 } from './tag.model';
 
@@ -82,11 +82,11 @@ describe('tag model', () => {
     it('should keep the choices through the URL', () => {
       const chosen = choices({ shape: 'BONE', color: 'TURQUOISE', quantity: 4 });
 
-      expect(fromQueryParams(params(toQueryParams(chosen)))).toEqual(chosen);
+      expect(tagChoicesFromQueryParams(params(tagChoicesToQueryParams(chosen)))).toEqual(chosen);
     });
 
     it('should trim the pet name', () => {
-      expect(toQueryParams(choices({ petName: '  Mira ' }))['name']).toBe('Mira');
+      expect(tagChoicesToQueryParams(choices({ petName: '  Mira ' }))['name']).toBe('Mira');
     });
 
     it.each([
@@ -102,7 +102,7 @@ describe('tag model', () => {
       ['a quantity of 6', { name: 'Mira', shape: 'ROUND', color: 'SILVER', quantity: '6' }],
       ['a quantity of 1.5', { name: 'Mira', shape: 'ROUND', color: 'SILVER', quantity: '1.5' }],
     ])('should refuse %s', (_case, values) => {
-      expect(fromQueryParams(params(values))).toBeNull();
+      expect(tagChoicesFromQueryParams(params(values))).toBeNull();
     });
   });
 

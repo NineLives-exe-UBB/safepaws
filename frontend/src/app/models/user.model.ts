@@ -28,3 +28,14 @@ export interface Session {
   expiresAtMs: number;
   user: User;
 }
+
+/** The body of PUT /users/me. */
+export interface UpdateProfileRequest {
+  displayName: string;
+}
+
+/** The body of PUT /users/me/password. */
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}

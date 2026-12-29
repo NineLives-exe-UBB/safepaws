@@ -10,9 +10,10 @@ import { TagOrderRequest, TagOrderResponse } from '../models/tag.model';
 })
 export class TagOrderService {
   private readonly http = inject(HttpClient);
+  private readonly apiUrl = environment.apiUrl;
 
   /** The backend calculates the prices, charges a card order and sends the confirmation email. */
   placeOrder(request: TagOrderRequest): Observable<TagOrderResponse> {
-    return this.http.post<TagOrderResponse>(`${environment.apiUrl}/tag-orders`, request);
+    return this.http.post<TagOrderResponse>(`${this.apiUrl}/tag-orders`, request);
   }
 }

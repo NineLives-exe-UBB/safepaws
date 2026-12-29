@@ -13,7 +13,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Announcement, SPECIES_LABELS } from '../../models/announcement.model';
 import { AnnouncementService } from '../../services/announcement.service';
-import { TYPE_LABELS } from '../../models/announcement-filters.model';
+import { TYPE_LABELS } from '../../models/announcement.model';
 import { MapView } from '../../components/map/map';
 import { Coordinates, MapPin } from '../../models/map.model';
 import { MAX_NOTE_LENGTH, Sighting } from '../../models/sighting.model';

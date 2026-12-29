@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { AnnouncementSummary } from '../../models/announcement.model';
-import { STATUS_LABELS, TYPE_LABELS } from '../../models/announcement-filters.model';
+import { STATUS_LABELS, TYPE_LABELS } from '../../models/announcement.model';
 import { AuthService } from '../../services/auth.service';
 import { AnnouncementService } from '../../services/announcement.service';
 import { UserService } from '../../services/user.service';

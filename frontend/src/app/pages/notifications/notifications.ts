@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { TYPE_LABELS } from '../../models/announcement-filters.model';
+import { TYPE_LABELS } from '../../models/announcement.model';
 import { AreaNotification } from '../../models/notification.model';
 import { NotificationService } from '../../services/notification.service';
 import { DATE_FORMAT } from '../../shared/date-format';

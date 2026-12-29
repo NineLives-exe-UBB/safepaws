@@ -10,6 +10,16 @@ export const SPECIES_LABELS: Record<Species, string> = {
   OTHER: 'Other',
 };
 
+export const TYPE_LABELS: Record<AnnouncementType, string> = {
+  LOST: 'Lost',
+  FOUND: 'Found',
+};
+
+export const STATUS_LABELS: Record<AnnouncementStatus, string> = {
+  ACTIVE: 'Active',
+  RESOLVED: 'Resolved',
+};
+
 export interface AnnouncementRequest {
   type: AnnouncementType;
   species: Species;
