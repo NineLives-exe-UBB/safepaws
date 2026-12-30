@@ -124,6 +124,12 @@ describe('BoostCheckout', () => {
       expect(find('.payment')?.firstElementChild?.classList).toContain('demo');
     });
 
+    it('should fill in the name on the card with the name of the user', async () => {
+      await render();
+
+      expect(find<HTMLInputElement>('#holderName')?.value).toBe('Ana Pop');
+    });
+
     it('should label the email as only for the confirmation', async () => {
       await render();
 
@@ -135,6 +141,11 @@ describe('BoostCheckout', () => {
     it.each([
       ['another user', { ownerId: 8 }, 'You can only boost your own announcements.'],
       ['a resolved one', { status: 'RESOLVED' }, 'Only active announcements can be boosted.'],
+      [
+        'one that is already boosted',
+        { boostedUntil: '2099-01-01T10:00:00' },
+        'This announcement is already boosted.',
+      ],
     ] as const)('should not show the form for %s', async (_name, change, message) => {
       await render({ ...announcement, ...change });
 
@@ -198,8 +209,8 @@ describe('BoostCheckout', () => {
 
       await submit();
 
+      // the name on the card is already filled in with the name of the user
       expect(errors()).toEqual([
-        'Enter the name on the card.',
         'Enter the card number.',
         'Enter the expiry date.',
         'Enter the CVC.',

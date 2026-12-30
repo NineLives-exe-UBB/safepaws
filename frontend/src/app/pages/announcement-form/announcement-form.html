@@ -387,10 +387,16 @@
     }
 
     <div class="form-actions">
+      @if (editId) {
+        <a class="button-secondary cancel-button" [routerLink]="['/announcements', editId]">
+          Cancel
+        </a>
+      }
+
       <button
         type="submit"
         class="button submit-button"
-        [disabled]="submitting() || loadingAnnouncement()"
+        [disabled]="submitting() || loadingAnnouncement() || !hasChanges()"
       >
         {{ submitting() ? 'Submitting...' : editId ? 'Save changes' : 'Submit announcement' }}
       </button>

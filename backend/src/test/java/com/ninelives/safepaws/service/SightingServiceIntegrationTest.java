@@ -49,7 +49,7 @@ class SightingServiceIntegrationTest {
     @BeforeEach
     void setUp() {
         announcementId = jdbcTemplate.queryForObject(
-                "SELECT id FROM announcement WHERE contact_phone = '0700000001'",
+                "SELECT id FROM announcement WHERE pet_name = 'Mitzi'",
                 Long.class
         );
 

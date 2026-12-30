@@ -40,10 +40,11 @@
         placeholder="Write your message..."
         [value]="draft()"
         (input)="updateDraft($event)"
+        (keydown.enter)="sendOnEnter($event)"
       ></textarea>
 
       <div class="form-footer">
-        <span>{{ draft().length }}/1000</span>
+        <span>{{ draft().length }}/1000 · Enter to send, Shift+Enter for a new line</span>
 
         <button
           class="button"

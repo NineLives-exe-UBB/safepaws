@@ -11,6 +11,7 @@ import { AnnouncementDetails } from './announcement-details';
 import { signal } from '@angular/core';
 import { User } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
+import { LastFilters } from '../../services/last-filters';
 import { SightingService } from '../../services/sighting.service';
 import { Sighting, SightingRequest } from '../../models/sighting.model';
 import { MapView } from '../../components/map/map';
@@ -162,6 +163,16 @@ describe('AnnouncementDetails', () => {
       await render();
 
       expect(element.querySelector('.back-link')?.getAttribute('href')).toBe('/announcements');
+    });
+
+    it('should link back to the list with the filters last used on it', async () => {
+      await render();
+      TestBed.inject(LastFilters).queryParams.set({ species: 'CAT', color: 'grey' });
+      fixture.detectChanges();
+
+      expect(element.querySelector('.back-link')?.getAttribute('href')).toBe(
+        '/announcements?species=CAT&color=grey',
+      );
     });
   });
 
@@ -428,6 +439,22 @@ describe('AnnouncementDetails', () => {
 
       expect(boostLink()?.textContent?.trim()).toBe('Boost for 7 days · 9.99 lei');
       expect(boostLink()?.getAttribute('href')).toBe('/announcements/9/boost');
+    });
+
+    it('should show until when it is boosted instead of offering a new boost', async () => {
+      getById.mockReturnValue(of({ ...announcement, boostedUntil: '2099-01-01T10:00:00' }));
+      await render();
+
+      expect(boostLink()).toBeNull();
+      expect(text('.boosted-until')).toBe('Boosted until 01 Jan 2099, 10:00');
+    });
+
+    it('should offer the boost again once the last one has ended', async () => {
+      getById.mockReturnValue(of({ ...announcement, boostedUntil: '2020-01-01T10:00:00' }));
+      await render();
+
+      expect(boostLink()).not.toBeNull();
+      expect(element.querySelector('.boosted-until')).toBeNull();
     });
 
     it('should not offer it for a resolved announcement', async () => {

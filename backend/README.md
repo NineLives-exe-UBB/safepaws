@@ -74,7 +74,7 @@ To start again from the demo data (and get recent demo dates before a demo), run
 | `POST` | `/announcements/{id}/photos` | Uploads photos, JPG or PNG, max 5 MB each and 5 per announcement (token) |
 | `GET` | `/photos/{id}` | One photo |
 | `GET` | `/announcements/{id}/poster` | The printable A4 PDF poster, with a QR code to the announcement |
-| `POST` | `/announcements/{id}/boost` | Boosts an active announcement for 7 days, 9.99 lei with a demo card (token, owner only) |
+| `POST` | `/announcements/{id}/boost` | Boosts an active announcement for 7 days, 9.99 lei with a demo card; not again while a boost is running (token, owner only) |
 | `POST` | `/announcements/{id}/messages` | Sends a message about an announcement (token) |
 | `GET` | `/announcements/{id}/messages?with={userId}` | One conversation, oldest first; marks it as read (token) |
 | `GET` | `/conversations` | All my conversations, newest first (token) |
@@ -113,12 +113,12 @@ src/main/java/db/migration/
 └── V4            Java migration that loads the demo photos
 src/main/resources/
 ├── application.properties
-├── db/migration/     SQL migrations (V1, V2, V3, V5 to V10)
+├── db/migration/     SQL migrations (V1, V2, V3, V5 to V11)
 ├── db/demo-photos/   demo images loaded by V4
 └── fonts/            DejaVu Sans and DejaVu Sans Bold, for the Romanian letters on the poster
 ```
 
-The next migration is `V11`. Merged migrations are never edited; a fix goes in a new migration. SQL and Java migrations share version numbers, so check both folders before choosing one.
+The next migration is `V12`. Merged migrations are never edited; a fix goes in a new migration. SQL and Java migrations share version numbers, so check both folders before choosing one.
 
 ## Testing & Code Coverage
 The repository and migration tests run against a real PostgreSQL instance started by Testcontainers, so Docker must be running. To run the test suite and verify the 70% JaCoCo coverage threshold:

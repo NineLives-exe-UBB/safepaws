@@ -1,7 +1,6 @@
 import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 
-import { AnnouncementSummary, SPECIES_LABELS } from '../../models/announcement.model';
-import { TYPE_LABELS } from '../../models/announcement.model';
+import { AnnouncementSummary, kindLabel } from '../../models/announcement.model';
 
 type ShareFields = Pick<AnnouncementSummary, 'id' | 'type' | 'species' | 'petName' | 'area'>;
 
@@ -10,7 +9,7 @@ const COPIED_MESSAGE_MS = 3000;
 
 /** E.g. "Lost cat: Mira, near Mănăștur. Help bring them home:" — the link comes after it. */
 export function shareText({ type, species, petName, area }: ShareFields): string {
-  const what = `${TYPE_LABELS[type]} ${SPECIES_LABELS[species].toLowerCase()}`;
+  const what = kindLabel(type, species);
   const name = petName?.trim();
 
   return type === 'LOST'

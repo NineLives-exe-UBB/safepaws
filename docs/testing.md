@@ -8,12 +8,12 @@ Both parts fail the build when coverage is under 70%.
 
 | Part | Command | What it needs | Last run (30 Dec) |
 |---|---|---|---|
-| backend | `cd backend && ./mvnw clean verify` | Docker running (the repository, migration and integration tests start a PostgreSQL with Testcontainers) | 549 tests, 97.3% instructions (86.7% branches) |
-| frontend | `cd frontend && npm run test:coverage` | `npm ci` after every pull that changes `package-lock.json` | 678 tests, 98.7% statements (98.6% lines, 95.5% branches) |
+| backend | `cd backend && ./mvnw clean verify` | Docker running (the repository, migration and integration tests start a PostgreSQL with Testcontainers) | 555 tests, 97.3% instructions (86.7% branches) |
+| frontend | `cd frontend && npm run test:coverage` | `npm ci` after every pull that changes `package-lock.json` | 704 tests, 98.3% statements (98.2% lines, 95.2% branches) |
 
 The test counts are the numbers the runners report, including each case of a parameterized test. Coverage reports: `backend/target/site/jacoco/index.html` and `frontend/coverage/index.html`.
 
-The backend threshold is in `pom.xml` (JaCoCo instruction coverage, `verify` phase). The frontend threshold is in `angular.json` (`coverageThresholds`: statements, branches, functions and lines) and applies to the total, not per file. The report includes every file in `src/app` (`coverageInclude`; only the specs, the test helpers in `src/app/testing/` and `app.config.ts` are left out), so a page without tests shows up with 0% instead of being missing. The fewest branches are covered in `shared/route-reuse.ts` (75%, one line) and the profile page (87.5%). Formatting is checked with `npm run format:check`.
+The backend threshold is in `pom.xml` (JaCoCo instruction coverage, `verify` phase). The frontend threshold is in `angular.json` (`coverageThresholds`: statements, branches, functions and lines) and applies to the total, not per file. The report includes every file in `src/app` (`coverageInclude`; only the specs, the test helpers in `src/app/testing/` and `app.config.ts` are left out), so a page without tests shows up with 0% instead of being missing. The fewest branches are covered in `shared/route-reuse.ts` (75%, one line). Formatting is checked with `npm run format:check`.
 
 All CI jobs (backend tests, frontend tests and production build, secret scan, Flyway migration guard) run on every pull request through GitHub Actions (`.github/workflows/ci.yml`) and are required before merging into `main`.
 
@@ -24,7 +24,7 @@ Where the tests live:
   - `service/`: unit tests with mocked repositories (announcements, filters and distances, status, photos, QR code, poster, login and register, JWT, owner check, messages, sightings, notifications, profile, boosts, demo payments, tag orders, statistics, emails), plus the integration tests against PostgreSQL (`AuthServiceIntegrationTest`, `MessageServiceIntegrationTest`, `SightingServiceIntegrationTest`, `NotificationServiceIntegrationTest`, `UserServiceIntegrationTest`, `BoostServiceIntegrationTest`, `DemoPaymentServiceIntegrationTest`, `TagOrderServiceIntegrationTest`).
   - `dto/`: plain unit tests for the request rules: the `GET /announcements` filter (`AnnouncementFilterTest`), announcements, register, login, password change, sightings, tag orders, and the time format (`ApiTimeTest`).
   - `model/`: the boost rule (`AnnouncementTest`) and the Romanian counties (`RomanianCountiesTest`).
-  - `repository/`: `@DataJpaTest` tests against a real PostgreSQL started by Testcontainers: the repository, the filter specifications (`AnnouncementSpecificationsTest`), the users (`UserRepositoryTest`) and the migrations (`SearchSupportMigrationTest`, `DemoDataMigrationTest`, `DemoPhotosMigrationTest`, `UserAccountsMigrationTest`, `MessagesAndSightingsMigrationTest`, `NotificationsMigrationTest`, `PaymentsMigrationTest`). The demo data tests fail if a migration adds an incomplete announcement or one without exactly one main photo.
+  - `repository/`: `@DataJpaTest` tests against a real PostgreSQL started by Testcontainers: the repository, the filter specifications (`AnnouncementSpecificationsTest`), the users (`UserRepositoryTest`) and the migrations (`SearchSupportMigrationTest`, `DemoDataMigrationTest`, `DemoPhotosMigrationTest`, `UserAccountsMigrationTest`, `MessagesAndSightingsMigrationTest`, `NotificationsMigrationTest`, `PaymentsMigrationTest`, `DemoContactsMigrationTest`). The demo data tests fail if a migration adds an incomplete announcement or one without exactly one main photo.
   - `config/`: Swagger UI and the API docs open without a token (`SwaggerAccessTest`).
   - `support/`: helpers shared by the tests, not tests themselves: `TestEntities` (ready-made users and announcements) and `SecurityTestSupport` (logging a user in for a test).
 - frontend: a `*.spec.ts` next to each component, page, service and the filters model, run with Vitest (jsdom, no browser needed), plus `app.routes.spec.ts`, which loads every lazy page. Shared helpers are in `src/app/testing/`: `auth.testing.ts` (a fake token and a logged-in user) and `fixtures.ts` (the test announcements).
@@ -38,9 +38,9 @@ Where the tests live:
 
 The frontend calls the backend on port 8080 of the host it was opened from (`http://localhost:8080` on the laptop). To test from a phone, follow "Opening the app from a phone" in `usage-guide.md`. If port 8080 is taken, start the backend with `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8099` for API testing only; UI testing needs the backend on 8080.
 
-Test data comes from the Flyway migrations (`V2` to `V10`, see `database.md`): 22 announcements (12 LOST, 10 FOUND; 17 ACTIVE, 5 RESOLVED; 10 without a pet name; all with coordinates) in 8 cities (Cluj-Napoca and nearby, Brașov, Timișoara, Iași, Sibiu, Oradea), and 25 photos. Every announcement has exactly one main photo; Mitzi and Rex keep photo ids 1 and 2, and announcements 9, 13 and 21 have 2 photos each (gallery). `Iosefin, Timisoara` and `Tatarasi, Iasi` are written without diacritics on purpose, for the search. The dates of the announcements added in `V3` depend on when the migration ran, so scenarios don't use exact dates. To test an announcement without photos or without coordinates, create one through the API (with a token, see section M).
+Test data comes from the Flyway migrations (`V2` to `V11`, see `database.md`): 22 announcements (12 LOST, 10 FOUND; 17 ACTIVE, 5 RESOLVED; 10 without a pet name; all with coordinates) in 8 cities (Cluj-Napoca and nearby, Brașov, Timișoara, Iași, Sibiu, Oradea), and 25 photos. Every announcement has exactly one main photo; Mitzi and Rex keep photo ids 1 and 2, and announcements 9, 13 and 21 have 2 photos each (gallery). `Iosefin, Timisoara` and `Tatarasi, Iasi` are written without diacritics on purpose, for the search. The dates of the announcements added in `V3` depend on when the migration ran, so scenarios don't use exact dates. To test an announcement without photos or without coordinates, create one through the API (with a token, see section M).
 
-Accounts (`V6`): `ana@safepaws.dev`, `mihai@safepaws.dev` and `elena@safepaws.dev`, password `SafePaws1!` (user ids 1, 2 and 3). Every announcement has an owner (`V8`): of the 22 demo announcements Ana owns 8 (1, 4, 7, 10, 13, 16, 19, 22), Mihai 7 (2, 8, 9, 11, 12, 17, 20) and Elena 7 (3, 5, 6, 14, 15, 18, 21). Ready-made requests with these accounts are in `backend/auth.http`. The frontend keeps the session in local storage under `safepaws.session`. To reset the data: `docker compose down -v`, then start again.
+Accounts (`V6`): `ana@safepaws.dev`, `mihai@safepaws.dev` and `elena@safepaws.dev`, password `SafePaws1!` (user ids 1, 2 and 3). Every announcement has an owner (`V8`): of the 22 demo announcements Ana owns 8 (1, 4, 7, 10, 13, 16, 19, 22), Mihai 7 (2, 8, 9, 11, 12, 17, 20) and Elena 7 (3, 5, 6, 14, 15, 18, 21). Since `V11` the owner is also the contact of each of them: their display name and one phone per account (Ana `0700000101`, Mihai `0700000102`, Elena `0700000103`). Ready-made requests with these accounts are in `backend/auth.http`. The frontend keeps the session in local storage under `safepaws.session`. To reset the data: `docker compose down -v`, then start again.
 
 Messages, sightings and notifications (`V9`): Mitzi (announcement 1, Ana's, LOST and ACTIVE) has a trail of 4 sightings (3 from Mihai, 1 from Elena) and 6 messages in 2 conversations, Ana with Mihai and Ana with Elena. On a fresh database Ana and Elena have 1 unread message each and Mihai none. No account has a notification area and there are no notifications, so set an area first (Q4). Every demo announcement has a phone; create one without a phone through the form or the API (R1). The times of the demo messages and sightings depend on when the database was created, so scenarios don't use exact dates. `backend/auth.http` has ready-made requests for messages, sightings and notifications, with the main error cases.
 
@@ -203,6 +203,7 @@ Page `/map`. Owner: Luca.
 | H9 | no coordinates | create an announcement through the API without coordinates, open `/map` | no pin for it, the note `1 announcement has no location and is not on the map.` | ready |
 | H10 | backend down | stop the backend, open `/map` | error message, no crash | ready |
 | H11 | details link | click `View details` in a popup | opens the announcement details page | ready |
+| H12 | no sort | open `/map` | the filter bar has no `Sort by` (the list has it) | ready |
 
 ### I. Form, photo upload and location picker
 
@@ -242,7 +243,7 @@ Page `/announcements/:id`. Owner: Vanessza.
 | J7 | not found | open `/announcements/99999` and `/announcements/abc` | `Announcement not found`, with a link back to the list | ready |
 | J8 | resolved badge | open a RESOLVED announcement | `Resolved` badge next to the name, grey photo | ready |
 | J9 | backend down | stop the backend, open an announcement | `Could not load the announcement. Please try again later.`, no crash | ready |
-| J10 | back | click `← Back to announcements` | the list opens | ready |
+| J10 | back | on the list choose some filters (for example `Found`, `Cat`, `Oldest first`), open a card, click `← Back to announcements` | the list opens with the same filters, also in the URL | ready |
 
 ### K. Resolved status
 
@@ -266,15 +267,15 @@ Every page in Chrome DevTools with the iPhone SE size, and on a real phone (see 
 | ID | Scenario | Steps | Expected | Status |
 |---|---|---|---|---|
 | L1 | no side scrolling | open the list, the map, the form and a details page | nothing can be dragged left or right | ready |
-| L2 | header | open any page, logged out | the brand on top, the four links (`Announcements`, `Map`, `Log in`, `Register`; `About` is in the footer below 420 px) on one row below it, the current one highlighted | ready |
+| L2 | header | open any page, logged out | the brand on top, the four links (`Announcements`, `Map`, `Log in`, `Register`) on one row below it, the current one highlighted; `About` is only in the footer | ready |
 | L3 | filters | open the list | the filters are in two columns, `Clear filters` is full width | ready |
 | L4 | form and details | open the form and a details page | one column, buttons full width | ready |
 | L5 | same date everywhere | compare a card, its map popup, its details page, its poster, and the dates on `/messages` and in a conversation | the same date format, `30 Oct 2026, 18:00` | ready |
 | L6 | readable labels | check cards, details pages and posters | `Lost`, `Found`, `Cat`, never `LOST` written in the page text or `CAT` | ready |
-| L7 | accounts on a phone | open `/login`, `/register`, and the header logged in and logged out | no side scrolling, one column, the password rules one per line; logged in, the header takes two rows, with `Log out` on top (the display name is hidden on a phone) | ready |
+| L7 | accounts on a phone | open `/login`, `/register`, and the header logged in and logged out | no side scrolling, one column, the password rules one per line; logged in, the header takes two rows, with the brand and the display name on top | ready |
 | L8 | console | DevTools Console open, go through M and N in the browser | no errors except the expected `401`/`403`/`409` responses | ready |
 | L9 | messages and sightings on a phone | open `/messages`, a conversation, Mitzi's details with its trail and a sighting popup, the form and the edit page | nothing scrolls sideways; the message box and `Send message` fit; the map, its popups and the sighting form fit the width | ready |
-| L10 | header logged in | log in and look at the header on an iPhone SE, then at 700 px and over 960 px wide | two rows on the phone (`Post` instead of `Post announcement`, no display name) and at 700 px (with the display name); one row over 960 px | ready |
+| L10 | header logged in | log in and look at the header on an iPhone SE, then at 700 px and over 960 px wide | two rows on the phone (`Post` instead of `Post announcement`) and at 700 px, with the display name and its menu on the top row; one row over 960 px | ready |
 
 ### M. Accounts: register, log in, log out
 
@@ -282,7 +283,7 @@ Pages `/register` and `/login`, endpoints `POST /auth/register`, `POST /auth/log
 
 | ID | Scenario | Steps | Expected | Status |
 |---|---|---|---|---|
-| M1 | register | `/register`, a new email, a display name, `SafePaws1!` twice, `Create account` | logged in straight away, taken to the list; the header shows `Post announcement`, the display name and `Log out` | ready |
+| M1 | register | `/register`, a new email, a display name, `SafePaws1!` twice, `Create account` | logged in straight away, taken to the list; the header shows `Post announcement` and the display name with `▾` | ready |
 | M2 | same email twice | register again with the M1 email, then with it in capitals | `This email address is already registered.`; the API answers `409 Email is already registered` both times | ready |
 | M3 | weak password | passwords without an uppercase letter (`safepaws1!`), without a digit (`SafePaws!!`), without a special character (`SafePaws12`) | `Your password does not meet all the requirements.`, nothing sent; the API answers `400` with a field error on `password` | ready |
 | M4 | rules tick as you type | type `safepaws`, then `Safepaws`, `Safepaws1`, `Safepaws1!` | the rules turn from `•` to `✓` one by one: length, uppercase, digit, special character | ready |
@@ -291,11 +292,12 @@ Pages `/register` and `/login`, endpoints `POST /auth/register`, `POST /auth/log
 | M7 | log in | `/login` with `ana@safepaws.dev` / `SafePaws1!` | taken to the list (or to `returnUrl`), the header shows `Ana Pop` | ready |
 | M8 | wrong password | Ana with a wrong password, and an email without an account | `Invalid email or password.` for both, the same message; API `401` | ready |
 | M9 | email case and spaces | log in as `ANA@safepaws.dev` and as `  ana@safepaws.dev ` | both log in as Ana | ready |
-| M10 | log out | `Log out` in the header | the header shows `Log in` and `Register`, `Post announcement` is gone, `safepaws.session` is removed from local storage | ready |
+| M10 | log out | click the display name in the header, then `Log out` | the header shows `Log in` and `Register`, `Post announcement` is gone, `safepaws.session` is removed from local storage | ready |
 | M11 | refresh while logged in | log in, reload the page, close and reopen the tab | still logged in | ready |
 | M12 | auth pages while logged in | logged in, open `/login` and `/register` | taken to the list | ready |
 | M13 | who am I | `GET /auth/me` with Ana's token, then without a token | `200` with `id`, `email`, `displayName`; without a token `401 Authentication is required` | ready |
 | M14 | display name length | register with the display name `A`, then with 51 characters, then with `  Al  ` | `Display name must be between 2 and 50 characters.` twice, nothing sent; the API answers `400 displayName: Display name must be between 2 and 50 characters`; `Al` is accepted, without the spaces | ready |
+| M15 | account menu | logged in, click the display name in the header; then click outside the menu; open it again and press Esc; open it again and click `Profile` | a menu with `Profile` and `Log out` opens under the name; it closes on the outside click, on Esc and when the profile page opens | ready |
 
 ### N. Permissions and owners
 
@@ -333,7 +335,7 @@ Endpoints `POST` and `GET /announcements/{id}/messages` (`?with={userId}`), `GET
 | O7 | the owner answers | Ana sends without `recipientId`; with `recipientId: 2`; to Dan, who never wrote; to herself (`recipientId: 1`) | `400 recipientId: Recipient is required`; `201`; `400 Recipient has not written about this announcement` twice | ready |
 | O8 | body rules | send `""`, spaces only, 1001 characters, 1000 characters | `400 body: Message is required` twice, `400 Message must be at most 1000 characters`, `201` | ready |
 | O9 | unknown announcement and check order | send to and read `/announcements/99999/messages`; send `""` to it | `404 Announcement not found with id: 99999` twice; the empty body gives `400` first | ready |
-| O10 | send a message (UI) | log in as Mihai, open Mitzi, `Send a message`, write a message, `Send message` | the conversation page opens, the new message is at the end, on the right, and the box is emptied; the text is saved exactly as typed (no full stop added); 1000 characters are accepted | ready |
+| O10 | send a message (UI) | log in as Mihai, open Mitzi, `Send a message`, write a message, `Send message` | the conversation page opens, the new message is at the end, on the right, and the box is emptied; the text is saved exactly as typed (no full stop added); 1000 characters are accepted; `Enter` sends too, `Shift+Enter` adds a new line (`Enter to send, Shift+Enter for a new line` under the box) | ready |
 | O11 | messages page (UI) | log in as Ana, `Messages` in the header | the header shows the number of unread messages; the list shows both conversations, the unread one in bold with `N new messages`, the last message (`You: ...` when it is hers) and its date; a pet without a name shows its species | ready |
 | O12 | conversation page (UI) | open a conversation with many messages | opens at the newest message; my messages on the right, the other person's on the left; dates in the app format (`30 Oct 2026, 18:00`); a new message scrolls into view, but the list does not move while you read older messages | ready |
 | O13 | refresh every 30 seconds (UI) | Ana keeps the conversation open; Mihai sends a message through the API | the message appears within 30 seconds; the header count does not go up, because the open conversation marks it as read (ADR 015) | ready |
@@ -412,6 +414,17 @@ The whole flow in the browser, on a phone screen (DevTools, iPhone SE) with the 
 | S7 | no errors | the Console during S1 to S6 | no errors | ready |
 
 ## 4. Last run
+
+Run on 30 Dec 2026 on branch `fix/ui-polish`, after the browser pass on the laptop (every page, logged out and logged in) and its fixes: both test suites.
+
+| Area | Result |
+|---|---|
+| backend suite | pass, 555 tests, 97.3% instructions (86.7% branches), all 11 migrations applied from empty in every Testcontainers database |
+| frontend suite | pass, 704 tests, 98.3% statements (98.2% lines, 95.2% branches, 97.9% functions), every file of `src/app` in the report; `npm run format` left every file unchanged |
+
+The browser pass found the fixes listed in `decisions/vanessza-decisions.md` (the account menu, the details page buttons, the second boost, the demo contacts, and others), and the new or changed scenarios are H12, J10, L2, L7, L10, M1, M10, M15 and O10.
+
+Earlier run:
 
 Run on 30 Dec 2026 on branch `chore/code-cleanup` (`bb1c02f`), after the code cleanup: both test suites. The manual scenarios that the cleanup can change (B11, I16, M5, M14 and the checks in `test-plan.md`) are run in the browser before the pull request is merged.
 

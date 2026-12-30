@@ -10,6 +10,7 @@ import { AnnouncementSummary } from '../../models/announcement.model';
 import { DEFAULT_FILTERS, UserLocation } from '../../models/announcement-filters.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { LocationService } from '../../services/location.service';
+import { LastFilters } from '../../services/last-filters';
 import { AnnouncementList } from './announcement-list';
 import { testSummary } from '../../testing/fixtures';
 describe('AnnouncementList', () => {
@@ -96,6 +97,12 @@ describe('AnnouncementList', () => {
     );
     expect(element.querySelector<HTMLSelectElement>('#filter-species')?.value).toBe('CAT');
     expect(element.querySelector<HTMLInputElement>('#filter-color')?.value).toBe('grey');
+  });
+
+  it('should remember the filters for the way back from an announcement', async () => {
+    await setup({ url: '/announcements?species=CAT&color=grey' });
+
+    expect(TestBed.inject(LastFilters).queryParams()).toEqual({ species: 'CAT', color: 'grey' });
   });
 
   it('should put the filters in the URL when they change', async () => {

@@ -22,7 +22,8 @@ import java.util.Locale;
 
 /**
  * Boosting an announcement: the owner pays with a demo card and the announcement is shown first in
- * the list for 7 days. A new boost starts the 7 days again from now. The confirmation email is optional.
+ * the list for 7 days. A new boost can be bought only once the last one has ended. The confirmation
+ * email is optional.
  */
 @Service
 public class BoostService {
@@ -71,6 +72,9 @@ public class BoostService {
         if (announcement.getStatus() != AnnouncementStatus.ACTIVE) {
             throw new BadRequestException("Only active announcements can be boosted");
         }
+        if (announcement.isBoostedAt(LocalDateTime.now())) {
+            throw new BadRequestException("This announcement is already boosted");
+        }
 
         // after requireOwner, the owner is the logged-in user
         User owner = announcement.getOwner();
@@ -78,7 +82,6 @@ public class BoostService {
         paymentRepository.save(new Payment(owner, announcement, BOOST_PRICE, cardLast4));
 
         LocalDateTime paidAt = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
-        // a new boost starts the 7 days again, even if the previous one has not ended
         announcement.setBoostedUntil(paidAt.plusDays(BOOST_DAYS));
         announcementRepository.save(announcement);
 

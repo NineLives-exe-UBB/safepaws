@@ -68,6 +68,11 @@ describe('AnnouncementForm (reward)', () => {
     await render();
     expect(reward()!.value).toBe('200');
 
+    // another field changes, so there is something to save
+    const petName = element.querySelector<HTMLInputElement>('#petName')!;
+    petName.value = 'Rexy';
+    petName.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
     await submit();
 
     expect(sent()).toBe(200);
@@ -136,7 +141,7 @@ describe('AnnouncementForm (reward)', () => {
       ),
     );
     await render();
-
+    await typeReward('300');
     await submit();
 
     expect(element.textContent).toContain('Reward must be between 1 and 10000.');

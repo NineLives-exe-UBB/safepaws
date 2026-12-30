@@ -18,6 +18,7 @@ import {
   tagChoicesToQueryParams,
 } from '../../models/tag.model';
 import { PaymentMethod } from '../../models/payment.model';
+import { AuthService } from '../../services/auth.service';
 import { TagOrderService } from '../../services/tag-order.service';
 import {
   CARD_VALIDATORS,
@@ -41,6 +42,7 @@ export class TagCheckout {
   private readonly router = inject(Router);
   private readonly tagOrderService = inject(TagOrderService);
   private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
 
   protected readonly counties = COUNTIES;
   protected readonly shapeLabels = SHAPE_LABELS;
@@ -59,8 +61,11 @@ export class TagCheckout {
   /** Where the confirmation went; empty when no email was typed. */
   protected readonly confirmationEmail = signal('');
 
+  /** The name of the logged-in user: the likely buyer and card holder; both can be changed. */
+  private readonly userName = this.authService.user()?.displayName ?? '';
+
   protected readonly form = this.fb.nonNullable.group({
-    fullName: ['', [Validators.required, Validators.pattern(/\S/)]],
+    fullName: [this.userName, [Validators.required, Validators.pattern(/\S/)]],
     email: ['', emailValidator],
     phone: ['', [Validators.required, Validators.pattern(/^07\d{8}$/)]],
     address: ['', [Validators.required, Validators.pattern(/\S/)]],
@@ -68,7 +73,7 @@ export class TagCheckout {
     county: ['', Validators.required],
     postalCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     paymentMethod: ['CARD' as PaymentMethod],
-    holderName: [''],
+    holderName: [this.userName],
     cardNumber: [''],
     expiry: [''],
     cvc: [''],

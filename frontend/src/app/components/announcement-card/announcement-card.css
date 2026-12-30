@@ -1,7 +1,14 @@
+/* fills its cell of the grid, so every card of a row has the same height */
+:host {
+  display: block;
+  height: 100%;
+}
+
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%;
   overflow: hidden;
   border-radius: var(--radius-card);
   background-color: var(--color-surface);
@@ -74,6 +81,7 @@
 
 .details {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 4px;
   padding: 16px;
@@ -85,10 +93,16 @@
 }
 
 .pet-name {
-  margin: 0;
+  color: var(--color-text-muted);
   font-weight: 600;
 }
 
+/* the reward and the boost lie on the photo, so every card has the same lines of text */
+.photo app-announcement-badges {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+}
 .area,
 .date,
 .distance {
@@ -96,9 +110,14 @@
   color: var(--color-text-muted);
 }
 
+/* at the bottom of the card, so the buttons of a row are on one line */
 .poster-button {
   position: relative;
   z-index: 1;
   align-self: flex-start;
-  margin-top: 12px;
+  margin-top: auto;
+}
+
+.date {
+  margin-bottom: 8px;
 }

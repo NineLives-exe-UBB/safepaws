@@ -65,41 +65,107 @@
   font-weight: 700;
 }
 
+/* the main action of the header, so it is a button and not one more link */
+.nav a.post-link {
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  background-color: var(--color-on-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nav a.post-link:hover,
+.nav a.post-link.active {
+  opacity: 0.9;
+  text-decoration: none;
+}
+
 .short-label {
   display: none;
 }
 
-/* over 960px everything stays on one row: a long user name is the part that gets shorter */
 .account {
+  position: relative;
+  min-width: 0;
+}
+
+/* over 960px everything stays on one row: a long user name is the part that gets shorter */
+.account-button {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.user-name {
-  max-width: 200px;
-  min-width: 0;
-  overflow: hidden;
-  padding: 6px 8px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.logout-button {
-  padding: 8px 14px;
-  white-space: nowrap;
-  border: 1px solid var(--color-on-primary);
+  gap: 6px;
+  max-width: 220px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-on-primary);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.logout-button:hover {
+.account-button:hover,
+.account-button[aria-expanded='true'] {
+  border-color: var(--color-on-primary);
   background-color: var(--color-on-primary-hover);
+}
+
+.user-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caret {
+  font-size: 0.75rem;
+}
+
+/* looks like the list under the bell */
+.menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  /* above the panes and controls of a Leaflet map */
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card-hover);
+  text-align: left;
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-item + .menu-item {
+  border-top: 1px solid var(--color-border);
+}
+
+.menu-item:hover,
+.menu-item.active {
+  background-color: var(--color-primary-light);
+}
+
+.logout-button {
+  color: var(--color-error);
 }
 
 /* Too narrow for one row: the brand and the account on top, the links on their own row below. */
@@ -122,7 +188,7 @@
   }
 }
 
-/* On a phone the user name is left out and the links are shorter, so they fit on one line. */
+/* On a phone the links are shorter, so they fit on one line. */
 @media (max-width: 600px) {
   .header {
     padding: 12px 16px;
@@ -132,7 +198,10 @@
     font-size: 1.25rem;
   }
 
-  .user-name,
+  .account-button {
+    max-width: 160px;
+  }
+
   .long-label {
     display: none;
   }
@@ -141,13 +210,13 @@
     display: inline;
   }
 
-  .logout-button {
-    padding: 6px 12px;
-  }
-
   .nav {
     justify-content: space-between;
     gap: 6px;
+  }
+
+  .nav a.post-link {
+    padding: 6px 10px;
   }
 
   .messages-link {
@@ -160,16 +229,8 @@
     padding: 12px 10px;
   }
 
-  .about-link {
-    display: none;
-  }
-
   .nav a {
     font-size: 0.8125rem;
-  }
-
-  .logout-button {
-    font-size: 0.875rem;
   }
 
   .unread-count {
@@ -177,19 +238,4 @@
     height: 16px;
     padding: 0 3px;
   }
-}
-
-.profile-link {
-  padding: 6px 8px;
-  border-radius: var(--radius-control);
-  color: var(--color-on-primary);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.profile-link:hover,
-.profile-link.active {
-  background: var(--color-on-primary-hover);
-  text-decoration: underline;
 }

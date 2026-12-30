@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class NotificationsMigrationTest {
 
     // Mitzi, Ana's lost kitten, has the demo messages and sightings
-    private static final String MITZI = "SELECT id FROM announcement WHERE contact_phone = '0700000001'";
+    private static final String MITZI = "SELECT id FROM announcement WHERE pet_name = 'Mitzi'";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;

@@ -8,6 +8,8 @@ Written on 15 Dec 2026 against `main` at `d2d3a0b`.
 
 **Updated on 30 Dec 2026, after the code cleanup.** Every endpoint is now at the root: the ones that started with `/api` (boost, statistics, profile, tag orders) lost the prefix, and the paths below are the current ones. `GET /users/me` was removed (the logged-in user comes from `GET /auth/me`). Every feature of this plan is on `main`, so no scenario is waiting any more. The results in section 4 are those of the run of 15 and 16 Dec and are kept as they were; section L adds the checks for the bugs fixed by the cleanup, not run yet.
 
+**Updated again on 30 Dec 2026, after the browser pass (`fix/ui-polish`).** A second boost is now refused while the first one is running (B6, B13), and I3 and I4 describe the partner banners as they are built.
+
 ## 1. What is on main
 
 | Feature | Card | On `main` | Where |
@@ -74,16 +76,17 @@ The boost costs 9.99 lei and lasts 7 days. Owner: Patrick (backend), Luca (page)
 |---|---|---|---|---|
 | B1 | the page opens | on your own active announcement, press the boost button | `/announcements/:id/boost`, the page shows 9.99 lei and 7 days | ready |
 | B2 | the four cards are listed | look at the checkout page | all four numbers are printed with what each one does | ready |
-| B3 | a successful boost | pay with 4242 4242 4242 4242, 12/30, CVC 123, holder `SafePaws Demo` | the payment goes through, the announcement comes back boosted | ready |
+| B3 | a successful boost | pay with 4242 4242 4242 4242, 12/30, CVC 123 (the holder is already filled in with your display name) | the payment goes through, the announcement comes back boosted | ready |
 | B4 | it is shown first | after B3, open the list | the boosted announcement is above the others, with its badge | ready |
 | B5 | the end date | after B3, read the badge and the email | exactly 7 days after the payment, the same date in both | ready |
-| B6 | boosting twice | boost an already boosted announcement | the 7 days start again from now, they are not added to what was left | ready |
+| B6 | boosting twice | after B3, open the announcement, then open `/announcements/:id/boost` by hand; then send the boost again through the API (`backend/auth.http`, "Ana tries to boost Mitzi again") | no boost button, `Boosted until <date>` in its place; the boost page says `This announcement is already boosted.`; the API answers `400 This announcement is already boosted`, and nothing is paid (the card balance and `payment` unchanged) | ready |
 | B7 | someone else's announcement | log in as Mihai, open `/announcements/:id/boost` for one of Ana's | `403`, and no boost button on her announcement in the first place | ready |
 | B8 | a resolved announcement | mark one as resolved, then try to boost it | `400 Only active announcements can be boosted`, and the button is not offered | ready |
 | B9 | an announcement that does not exist | `/announcements/99999/boost` | a clear message, not a blank page | ready |
 | B10 | logged out | open the boost page without an account | sent to `/login` with `returnUrl`, and back to the boost page after logging in | ready |
 | B11 | the card is not kept | after a successful boost, look at the page and at `payment` in the database | only the last four digits are stored, never the full number and never the CVC | ready |
 | B12 | pressing pay twice | double click the pay button | one payment, one boost, 9.99 lei taken once | ready |
+| B13 | boosting again after the end | in psql set `boosted_until` of a boosted announcement to yesterday, reload it, boost it again | the boost button is back, the payment goes through, the new end is 7 days after the new payment | ready |
 
 ### C. The four demo cards
 
@@ -184,8 +187,8 @@ Owner: Vanessza.
 |---|---|---|---|---|
 | I1 | `/support` opens | go to `/support` | the support page, not the announcements list | ready |
 | I2 | a page that does not exist | `/suport`, misspelled | the not-found page, `This page does not exist`, with links to the announcements, the map and the About page | ready |
-| I3 | the banner is shown | open the pages that carry one | the banner is there, with a working link to `/support` | ready |
-| I4 | the banner can be dismissed | close it, then reload | it stays closed, and closing it does not move the rest of the page | ready |
+| I3 | the banners are shown | open any page on a screen wider than 1200 px (and taller than 640 px) | a partner banner on each side of the page, labelled `Partner`, changing every 8 seconds; they are pictures only, not links. On a narrower screen there are none. `/support` is reached from `Support our platform` in the footer | ready |
+| I4 | the banners stay in place | let them change a few times, scroll the page | the rest of the page does not move when a banner changes; with reduced motion turned on in the system, they change without the fade | ready |
 | I5 | the banner does not cover anything | at 375px and at 1440px | no button or text underneath it is hidden | ready |
 
 ### J. SafePaws Tag, personalization and prices
@@ -277,7 +280,7 @@ Run on the evening of 15 Dec 2026 on `main` at `d2d3a0b`, on a fresh database (`
 |---|---|
 | A, reward | pass, A1 to A7 and A8. `rewardAllowed: Reward can only be set for lost announcements` on a FOUND one, `Reward must be between 1 and 10000 lei` outside the limits, `Reward must be a whole number` for 12.5 |
 | B, boost | pass, B1 to B12. 9.99 lei and 7 days on the page, 7.000 days exactly in the answer, boosted announcements first in the list with their badge, 403 for another account, 400 on a resolved one, 404 on a missing one, 401 with no token |
-| B6, boosting twice | pass, the 7 days start again from the new payment (20:35:42 became 20:36:21), they are not added |
+| B6, boosting twice | pass at the time, the 7 days started again from the new payment (20:35:42 became 20:36:21). Since 30 Dec a second boost is refused while the first one runs, so B6 now expects `400 This announcement is already boosted` and has to be run again, with B13 |
 | B12, double click | pass, two clicks sent exactly one request |
 | C, the four demo cards | pass, C1 to C12. `The card was declined` 402, `Insufficient funds` 402, `The card has expired` 400, and `Card details are invalid` 400 for an unknown card, a wrong CVC and a wrong holder, the same message for all three |
 | C8, holder in another case | pass, `  safepaws demo  ` is accepted |

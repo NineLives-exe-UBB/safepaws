@@ -71,16 +71,18 @@
     </select>
   </div>
 
-  <div class="field">
-    <label for="filter-sort">Sort by</label>
-    <select id="filter-sort" formControlName="sort">
-      @for (option of sortOptions; track option[0]) {
-        <option [value]="option[0]" [disabled]="option[0] === 'closest' && !locationAvailable()">
-          {{ option[1] }}
-        </option>
-      }
-    </select>
-  </div>
+  @if (showSort()) {
+    <div class="field">
+      <label for="filter-sort">Sort by</label>
+      <select id="filter-sort" formControlName="sort">
+        @for (option of sortOptions; track option[0]) {
+          <option [value]="option[0]" [disabled]="option[0] === 'closest' && !locationAvailable()">
+            {{ option[1] }}
+          </option>
+        }
+      </select>
+    </div>
+  }
 
   @if (hasActiveFilters()) {
     <button type="button" class="button-secondary clear-button" (click)="clearFilters()">

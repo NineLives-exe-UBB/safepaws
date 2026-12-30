@@ -6,7 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { DemoCards } from '../../components/demo-cards/demo-cards';
 import { Announcement, SPECIES_LABELS } from '../../models/announcement.model';
-import { BOOST_DAYS, BOOST_PRICE_LEI } from '../../models/boost.model';
+import { BOOST_DAYS, BOOST_PRICE_LEI, isBoosted } from '../../models/boost.model';
 import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
 import {
@@ -63,7 +63,8 @@ export class BoostCheckout {
   );
 
   protected readonly form = this.fb.nonNullable.group({
-    holderName: ['', CARD_VALIDATORS.holderName],
+    // the owner pays for their own announcement, so their name is the likely one; it can be changed
+    holderName: [this.authService.user()?.displayName ?? '', CARD_VALIDATORS.holderName],
     cardNumber: ['', CARD_VALIDATORS.cardNumber],
     expiry: ['', CARD_VALIDATORS.expiry],
     cvc: ['', CARD_VALIDATORS.cvc],
@@ -133,6 +134,8 @@ export class BoostCheckout {
           this.unavailable('You can only boost your own announcements.');
         } else if (announcement.status !== 'ACTIVE') {
           this.unavailable('Only active announcements can be boosted.');
+        } else if (isBoosted(announcement.boostedUntil, announcement.status)) {
+          this.unavailable('This announcement is already boosted.');
         } else {
           this.announcement.set(announcement);
           this.state.set('form');

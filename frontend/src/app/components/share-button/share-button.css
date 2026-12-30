@@ -1,6 +1,14 @@
+:host {
+  display: block;
+}
+
+/* as wide as the place the page gives it */
 .share {
   position: relative;
-  display: inline-block;
+}
+
+.share-button {
+  width: 100%;
 }
 
 .menu {
@@ -45,15 +53,4 @@
   background-color: var(--color-success-light);
   color: var(--color-success);
   white-space: nowrap;
-}
-
-@media (max-width: 600px) {
-  :host {
-    flex: 1;
-  }
-
-  .share,
-  .share-button {
-    width: 100%;
-  }
 }

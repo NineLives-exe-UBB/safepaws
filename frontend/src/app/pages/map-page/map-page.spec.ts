@@ -103,6 +103,13 @@ describe('MapPage', () => {
     expect(element.querySelector('.leaflet-container')).toBeTruthy();
   });
 
+  it('should not offer a sort order, because the pins have none', async () => {
+    await setup();
+
+    expect(element.querySelector('#filter-sort')).toBeNull();
+    expect(element.querySelector('#filter-radius')).not.toBeNull();
+  });
+
   it('should show one pin for each announcement', async () => {
     await setup();
 

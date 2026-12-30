@@ -39,11 +39,15 @@ describe('TagPreview', () => {
     expect((await render({ shape: 'HEART' })).querySelector('path.body')).not.toBeNull();
   });
 
-  it('should draw the QR code on the round and heart tags, not on the bone', async () => {
-    expect((await render({ shape: 'ROUND' })).querySelectorAll('.qr').length).toBeGreaterThan(0);
-    expect((await render({ shape: 'HEART' })).querySelectorAll('.qr').length).toBeGreaterThan(0);
-    expect((await render({ shape: 'BONE' })).querySelectorAll('.qr')).toHaveLength(0);
-  });
+  it.each(['ROUND', 'BONE', 'HEART'] as const)(
+    'should draw the QR code and the brand on the %s tag',
+    async (shape) => {
+      const svg = await render({ shape });
+
+      expect(svg.querySelectorAll('.qr').length).toBeGreaterThan(0);
+      expect(svg.querySelector('.brand')?.textContent?.trim()).toBe('safepaws');
+    },
+  );
 
   it('should make long names smaller', async () => {
     expect((await render({ name: 'Mira' })).querySelector('.name')?.getAttribute('font-size')).toBe(
@@ -52,6 +56,14 @@ describe('TagPreview', () => {
     expect(
       (await render({ name: 'Bartholomew1' })).querySelector('.name')?.getAttribute('font-size'),
     ).toBe('17');
+  });
+
+  it('should use smaller letters on the bone', async () => {
+    expect(
+      (await render({ name: 'Mira', shape: 'BONE' }))
+        .querySelector('.name')
+        ?.getAttribute('font-size'),
+    ).toBe('20');
   });
 
   it('should describe the tag for screen readers', async () => {

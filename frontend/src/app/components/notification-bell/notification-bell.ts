@@ -4,8 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink } from '@angular/router';
 import { catchError, filter, merge, of, Subject, switchMap, timer } from 'rxjs';
 
-import { TYPE_LABELS } from '../../models/announcement.model';
-import { SPECIES_LABELS } from '../../models/announcement.model';
+import { kindLabel } from '../../models/announcement.model';
 import { AreaNotification } from '../../models/notification.model';
 import { NotificationService } from '../../services/notification.service';
 import { DATE_FORMAT } from '../../shared/date-format';
@@ -114,7 +113,7 @@ export class NotificationBell {
   protected title(notification: AreaNotification): string {
     const { type, species } = notification.announcement;
 
-    return `${TYPE_LABELS[type]} ${SPECIES_LABELS[species].toLowerCase()}`;
+    return kindLabel(type, species);
   }
 
   protected hasUnread(): boolean {

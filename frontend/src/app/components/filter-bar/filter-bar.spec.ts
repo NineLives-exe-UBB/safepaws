@@ -12,7 +12,11 @@ describe('FilterBar', () => {
   let emitted: AnnouncementFilters[];
 
   async function render(
-    inputs: { filters?: AnnouncementFilters; locationStatus?: LocationStatus } = {},
+    inputs: {
+      filters?: AnnouncementFilters;
+      locationStatus?: LocationStatus;
+      showSort?: boolean;
+    } = {},
   ): Promise<void> {
     fixture = TestBed.createComponent(FilterBar);
     Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
@@ -57,6 +61,14 @@ describe('FilterBar', () => {
       'Within 50 km',
       'Within 100 km',
     ]);
+  });
+
+  it('should leave out the sorting when the page does not want it', async () => {
+    await render();
+    expect(select('sort')).not.toBeNull();
+
+    await render({ showSort: false });
+    expect(element.querySelector('#filter-sort')).toBeNull();
   });
 
   it('should start with the default values', async () => {

@@ -42,6 +42,15 @@ describe('ShareButton', () => {
   });
 
   describe('shareText', () => {
+    it('should call another lost animal a pet and another found one an animal', () => {
+      expect(shareText({ ...lostCat, species: 'OTHER', petName: 'Bunny' })).toBe(
+        'Lost pet: Bunny, near Mănăștur. Help bring them home:',
+      );
+      expect(shareText({ ...lostCat, type: 'FOUND', species: 'OTHER', petName: null })).toBe(
+        'Found animal near Mănăștur. Is it yours?',
+      );
+    });
+
     it('should ask for help for a lost pet', () => {
       expect(shareText(lostCat)).toBe('Lost cat: Mira, near Mănăștur. Help bring them home:');
     });

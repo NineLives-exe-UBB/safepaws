@@ -1,6 +1,6 @@
 # Vanessza's decisions and messages
 
-Decisions and team messages for the cards "Announcement details page", "CSS variables", "UI polish and poster redesign", and for the fixes to the existing frontend and backend code before DEMO 1. The sections at the end have the contracts for DEMO 2 (user accounts, then messages, sightings and notifications), the cleanup before DEMO 2 and the code cleanup before the final evaluation.
+Decisions and team messages for the cards "Announcement details page", "CSS variables", "UI polish and poster redesign", and for the fixes to the existing frontend and backend code before DEMO 1. The sections at the end have the contracts for DEMO 2 (user accounts, then messages, sightings and notifications), the cleanup before DEMO 2, the code cleanup before the final evaluation and the browser pass after it.
 
 ## Decisions
 
@@ -413,7 +413,7 @@ A user chooses an area (a point and a radius). When a new announcement is posted
 - **Conversation page:** opens at the newest message, follows a new one, and does not move while the user reads older ones. Dates use `DATE_FORMAT`, and a pet without a name shows its species.
 - **"Send a message"** always links to the conversation; a guest goes through `loggedInGuard` to the login and comes back to the conversation.
 - **Unread count:** the header asks again right after a conversation is opened (`MessageService.conversationOpened$`), because the backend marks it as read then.
-- **Header:** two rows below 960px; below 600px without the display name and with "Post" instead of "Post announcement".
+- **Header:** two rows below 960px; below 600px without the display name and with "Post" instead of "Post announcement". *(Since 30 Dec the display name opens the account menu and is shown on a phone too; see the browser pass at the end.)*
 - **Coverage includes every file of `src/app`**, so a page without tests shows up with 0%. `npm run format` and `npm run format:check` run Prettier on `src`.
 - **One copy of every helper:** `safeReturnUrl` (`auth.service.ts`), `toDateTimeInputValue` (`shared/date-format.ts`), `withFullStop` (`shared/messages.ts`).
 
@@ -453,7 +453,7 @@ Branch `chore/code-cleanup`, one pull request with 26 commits, before the final 
 
 - **Shared styles:** the page title (`.page-heading`), the buttons, the form fields with `.field-error` and `.field-hint`, the messages (`.status-message`, `.empty-state`, `.error-message`, `.success-message`), `.panel`, `.back-link`, `.photo-label` and `.password-rules` are styled once in `styles.css`; a page only sets their spacing. The login and register pages share `shared/auth-page.css`, and their own CSS files are gone.
 - **A global name is never reused:** the bell's list was `.panel` and became `.dropdown`, and the photo label is `.photo-label`, apart from the type label on the profile.
-- **Three breakpoints only:** `960px`, `600px` and `420px`. Below 420px the header hides the "About" link, which stays in the footer.
+- **Three breakpoints only:** `960px`, `600px` and `420px`. Below 420px the header hides the "About" link, which stays in the footer. *(Since 30 Dec "About" is only in the footer.)*
 - **Rules like the backend:** `shared/account-rules.ts` (`displayNameValidator`, `PASSWORD_PATTERN`, `emailValidator`), with the same limits and messages as `validation/`. The backend's field errors are shown under their fields with `showFieldErrors` (`shared/messages.ts`).
 - **New shared pieces:** `<app-search-status>` (the loading, error and empty messages of the list and the map), `<app-demo-cards>` (the test cards box on both checkout pages), `shared/route-id.ts` (reading a positive id from the route) and `models/payment.model.ts`.
 - **Naming:** the `AuthService` field is called `authService` in every component; dates are inside `<time datetime>`; every test name starts with "should".
@@ -481,3 +481,54 @@ Branch `chore/code-cleanup`, one pull request with 26 commits, before the final 
 **Tudor**
 
 > Every file in `docs/` and the three README files were checked against the code and updated in the same PR: the paths without `/api`, the boost body, the 5-photo limit, the display name rule, the error format (`api.md`, section 4) and ADR 016 in `decisions.md`.
+
+---
+
+## Browser pass before the final evaluation
+
+Branch `fix/ui-polish`, after the code cleanup: every page opened in the browser on the laptop, logged out and logged in, and fixed where it looked wrong or behaved oddly. Phone sizes were not part of this pass.
+
+### Frontend
+
+- **Account menu in the header:** logged in, the header was crowded, so the display name with `▾` now opens a menu with **Profile** and **Log out**. It closes on a click outside it, on Esc and when a page opens. **Post announcement** is a white button, and **About** is only in the footer.
+- **Cards of the same height:** in a row of the list every card has the height of the tallest one, and **Download poster** sits at the bottom. The reward and boost badges are on the photo, next to the LOST / FOUND label, and the pet name is in the title, after the species (`Cat · Pufi`).
+- **Buttons on the details page:** links styled as buttons now have `box-sizing: border-box`, so they are as tall as the real buttons. **Send a message** (for everyone except the owner) is full width, with **Download poster** and **Share** as two halves below it. The owner's row has **Boost** (or `Boosted until <date>`), **Edit** and **Mark as resolved**.
+- **"Found other" is gone:** `kindLabel` in `models/announcement.model.ts` says "Lost pet" / "Found animal" for the species Other, everywhere a type and a species are shown together (details page, share text, notifications).
+- **Filters kept on the way back:** `LastFilters` (`services/last-filters.ts`) keeps the last filters of the list, so `← Back to announcements` opens the list as it was.
+- **Map without Sort by:** the order does not matter on a map, so the filter bar hides it there (`showSort`).
+- **Dropdown arrows:** every `select` has its own arrow, further from the edge.
+- **Edit page:** **Save changes** stays disabled until something changes, and **Cancel** goes back to the announcement. Cancel is a neutral button, not red, because it does not delete anything.
+- **Names filled in:** the holder name on the boost, the tag checkout and the support page, and the full name on the tag checkout, start with the display name; the user can change them.
+- **Messages:** **Enter** sends, **Shift+Enter** adds a new line, with a hint under the box.
+- **Profile:** the read-only email field shows the "not allowed" pointer (`input[readonly]`).
+- **Support page:** choosing an amount opens a card form under the buttons, and **Donate N lei** thanks the user. It is frontend only: nothing is sent to the backend and nothing is paid.
+- **Bone tag:** the bone keeps its shape, with the QR code on the left and the name and `SafePaws` next to it, in a smaller font for long names.
+- **About page:** new texts for "How it works", and the team: *a team of nine Computer Science students at BBU, in Cluj-Napoca, with the wish that no pet stays lost for long.*
+
+### Backend
+
+- **One boost at a time:** while a boost is running, `BoostService` answers `400 This announcement is already boosted`, checked after the `ACTIVE` check and before the card, so nothing is paid. A new boost can be bought once the last one has ended. Before, a second payment restarted the 7 days and the owner paid again for days they already had. The boost page shows the same message, and the details page shows `Boosted until <date>` instead of the button.
+- **`V11__demo_contacts_match_owners.sql`:** on "My announcements" Ana saw other people as the contact of her own announcements, because `V2` and `V3` were written before the accounts. `V11` makes every owner the contact of their own demo announcements, with one phone per account (Ana `0700000101`, Mihai `0700000102`, Elena `0700000103`). The migration tests now find the demo announcements by id or pet name, and `DemoContactsMigrationTest` checks the new contacts. Written by me as an exception, with Matei told; the next migration is `V12`, and only Matei writes migrations again.
+- **`auth.http`:** the boost requests run the card errors first, then the boost that works, then the second boost (`400`). The examples use Ana's new phone.
+
+### Messages
+
+**Everyone**
+
+> The browser pass is on `main` (PR `fix/ui-polish`). After pulling, run `docker compose down -v` and `docker compose up -d`, because `V11` changes the demo contacts. In IntelliJ, turn off **Actions on Save → Reformat code** for SQL files, or it reformats a migration as soon as you save it and its Flyway checksum changes.
+
+**Matei**
+
+> I added `V11__demo_contacts_match_owners.sql` (the demo contacts become their owners, with one phone per account), so your next migration is `V12`. The details are in the note at the end of `matei-decisions.md`.
+
+**Patrick and Luca**
+
+> A second boost is refused while the first one is running: `400 This announcement is already boosted`, before the card is checked. The boost page shows it, and the details page shows `Boosted until <date>` instead of the button.
+
+**Jessica**
+
+> New numbers: 555 backend tests (97.3% instructions, 86.7% branches) and 704 frontend tests (98.3% statements). New or changed scenarios: H12, J10, L2, L7, L10, M1, M10, M15 and O10 in `testing.md`, and B3, B6, B13, I3 and I4 in `test-plan.md`.
+
+**Tudor**
+
+> The docs and the three README files were updated in the same PR: the account menu, the second boost, `V11` and `V12`, the donation form, the map without sort, the edit page, Enter to send, the filters on the way back and the new test numbers.

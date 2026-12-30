@@ -7,6 +7,7 @@ import { Observable, of, Subject, throwError } from 'rxjs';
 import { Mock } from 'vitest';
 
 import { TagOrderRequest, TagOrderResponse } from '../../models/tag.model';
+import { AuthService } from '../../services/auth.service';
 import { TagOrderService } from '../../services/tag-order.service';
 import { TagCheckout } from './tag-checkout';
 
@@ -44,6 +45,7 @@ describe('TagCheckout', () => {
           { path: 'announcements', component: Empty },
         ]),
         { provide: TagOrderService, useValue: { placeOrder } },
+        { provide: AuthService, useValue: { user: () => ({ id: 1, displayName: 'Ana Pop' }) } },
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -115,6 +117,13 @@ describe('TagCheckout', () => {
     await open(address);
 
     expect(TestBed.inject(Router).url).toBe('/tag');
+  });
+
+  it('should fill in the full name and the name on the card with the name of the user', async () => {
+    await open();
+
+    expect(element.querySelector<HTMLInputElement>('#fullName')?.value).toBe('Ana Pop');
+    expect(element.querySelector<HTMLInputElement>('#holderName')?.value).toBe('Ana Pop');
   });
 
   it('should sum up the order with the shipping', async () => {

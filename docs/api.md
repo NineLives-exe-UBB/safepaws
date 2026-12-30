@@ -56,7 +56,7 @@ User accounts follow ADR 014 (`decisions.md`); the agreed DEMO 2 contract is in 
 | `POST /announcements` | 401 | ✅ (becomes the owner) | – |
 | `PUT /announcements/{id}` | 401 | 403 | ✅ |
 | `PATCH /announcements/{id}/status` | 401 | 403 | ✅ |
-| `POST /announcements/{id}/boost` | 401 | 403 | ✅ (active announcements only) |
+| `POST /announcements/{id}/boost` | 401 | 403 | ✅ (active announcements that are not boosted already) |
 | `POST /announcements/{id}/photos` | 401 | 403 | ✅ |
 | `POST /announcements/{id}/messages` | 401 | ✅ (always to the owner) | ✅ (only to someone who wrote) |
 | `GET /announcements/{id}/messages` | 401 | ✅ own conversation; 403 for anyone else's | ✅ |
@@ -356,7 +356,7 @@ Boosts an announcement for 7 days using the demo payment system.
 **Requirements:**
 - The announcement must have `ACTIVE` status.
 - Each boost costs 9.99 lei.
-- Purchasing another boost resets the expiration to 7 days from the new payment date.
+- While a boost is running, a new one cannot be bought (`400 This announcement is already boosted`). A new boost can be bought only once the last one has ended, and it lasts 7 days from the new payment.
 
 ##### Request Body (`application/json`)
 
@@ -410,7 +410,7 @@ Example (relevant field only):
 
 ##### Boost Behavior
 
-- An active boost lasts exactly 7 days from purchase.
+- An active boost lasts exactly 7 days from purchase, and the next one can be bought only after it ends.
 - Boosted announcements appear before regular announcements.
 - Existing sorting (`newest`, `oldest`, `closest`) is preserved within each group.
 - Expired boosts automatically lose priority.
@@ -426,7 +426,8 @@ Checked in this order; the first one that fails is returned, and nothing is paid
 3. `404 Not Found` (`Announcement not found with id: {id}`).
 4. `403 Forbidden` (`You can only change your own announcements`): the user is not the owner.
 5. `400 Bad Request` (`Only active announcements can be boosted`): the announcement is `RESOLVED`.
-6. Payment errors, with empty `fieldErrors`:
+6. `400 Bad Request` (`This announcement is already boosted`): its boost has not ended yet (`boostedUntil` is in the future and it is `ACTIVE`). The card is not checked.
+7. Payment errors, with empty `fieldErrors`:
    - `400 Bad Request` (`Card details are invalid`): a missing field, a card number that is not 16 digits, a CVC that is not 3 digits, a month or year out of range, an unknown card, or a CVC or expiry that does not match the card.
    - `400 Bad Request` (`The card has expired`).
    - `402 Payment Required` (`The card was declined`).
@@ -1183,6 +1184,7 @@ The table below catalogs the exact HTTP status codes, reason phrases, triggers, 
 | `400 Bad Request` | `Bad Request` | A boost without `card` (`BoostRequest`) | `Some fields are invalid` | `[{"field": "card", "message": "Card details are required"}]` |
 | `400 Bad Request` | `Bad Request` | A `CARD` tag order without `card` (`TagOrderService`) | `Some fields are invalid` | `[{"field": "card", "message": "Card details are required for a card payment"}]` |
 | `400 Bad Request` | `Bad Request` | Boosting a resolved announcement (`BoostService`) | `Only active announcements can be boosted` | `[]` (empty) |
+| `400 Bad Request` | `Bad Request` | Boosting an announcement whose boost has not ended yet (`BoostService`) | `This announcement is already boosted` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Missing, malformed, unknown or mismatching card details (`DemoPaymentService`, `PaymentException`) | `Card details are invalid` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | An expired demo card (`DemoPaymentService`) | `The card has expired` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | No files provided in upload (`PhotoService`) | `No files provided` | `[]` (empty) |

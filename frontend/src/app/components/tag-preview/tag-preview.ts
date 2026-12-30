@@ -11,16 +11,49 @@ interface QrPlace {
 /** Where everything goes on each shape, in the 200 × 200 drawing. */
 interface Layout {
   ringY: number;
+  qr: QrPlace;
+  /** Where the name and "safepaws" start, or their middle when they are centered. */
+  textX: number;
+  anchor: 'middle' | 'start';
   nameY: number;
-  qr: QrPlace | null;
-  brandY: number | null;
+  brandY: number;
+  /** Smaller letters, for the narrow middle of the bone. */
+  compact: boolean;
 }
 
 const LAYOUTS: Record<TagShape, Layout> = {
-  ROUND: { ringY: 24, nameY: 92, qr: { x: 86, y: 104, size: 28 }, brandY: 154 },
-  BONE: { ringY: 62, nameY: 116, qr: null, brandY: null },
-  HEART: { ringY: 42, nameY: 84, qr: { x: 88, y: 96, size: 24 }, brandY: 136 },
+  ROUND: {
+    ringY: 24,
+    qr: { x: 86, y: 104, size: 28 },
+    textX: 100,
+    anchor: 'middle',
+    nameY: 92,
+    brandY: 154,
+    compact: false,
+  },
+  // the middle of the bone is low but wide, so the QR code goes left and the text next to it
+  BONE: {
+    ringY: 62,
+    qr: { x: 48, y: 95, size: 26 },
+    textX: 82,
+    anchor: 'start',
+    nameY: 111,
+    brandY: 124,
+    compact: true,
+  },
+  HEART: {
+    ringY: 42,
+    qr: { x: 88, y: 96, size: 24 },
+    textX: 100,
+    anchor: 'middle',
+    nameY: 84,
+    brandY: 136,
+    compact: false,
+  },
 };
+
+/** The letters of the name for 1-6, 7-9 and 10-12 letters. */
+const FONT_SIZES = { normal: [28, 22, 17], compact: [20, 15, 11] };
 
 /** A drawn QR code, only for the look: 7 × 7 cells, 1 = dark. */
 const QR_PATTERN = ['1110111', '1010101', '1110111', '0001000', '1101011', '0010110', '1110101'];
@@ -47,8 +80,9 @@ export class TagPreview {
   /** Longer names get smaller letters, so they still fit on the tag. */
   protected readonly fontSize = computed(() => {
     const length = this.displayName().length;
+    const [short, medium, long] = FONT_SIZES[this.layout().compact ? 'compact' : 'normal'];
 
-    return length <= 6 ? 28 : length <= 9 ? 22 : 17;
+    return length <= 6 ? short : length <= 9 ? medium : long;
   });
 
   protected readonly label = computed(
