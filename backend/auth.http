@@ -93,7 +93,7 @@ Authorization: Bearer {{token}}
   "longitude": 23.5560,
   "area": "Mănăștur, Cluj-Napoca",
   "contactName": "Ana Pop",
-  "contactPhone": "0700000001"
+  "contactPhone": "0700000101"
 }
 
 ### Resolve announcement 1 as Ana (needs a token). Send "ACTIVE" to show it again.
@@ -137,7 +137,7 @@ Authorization: Bearer {{mihaiToken}}
   "longitude": 23.5560,
   "area": "Mănăștur, Cluj-Napoca",
   "contactName": "Ana Pop",
-  "contactPhone": "0700000001"
+  "contactPhone": "0700000101"
 }
 
 ### Without a token, changing an announcement returns 401 Unauthorized "Authentication is required".
@@ -523,24 +523,8 @@ GET {{baseUrl}}/users/me/announcements
 ### Boost: 9.99 lei for 7 days at the top of the list, paid with a demo card (V10).
 ### Only the owner, only ACTIVE announcements. The card has the same shape as in a tag order.
 
-### Ana boosts Mitzi with the card that works. Returns 200 with the announcement and its new
-### boostedUntil. The confirmation email appears in Mailpit (http://localhost:8025).
-POST {{baseUrl}}/announcements/{{announcementId}}/boost
-Content-Type: application/json
-Authorization: Bearer {{token}}
-
-{
-  "card": {
-    "cardNumber": "4242424242424242",
-    "holderName": "Ana Pop",
-    "expMonth": 12,
-    "expYear": 2030,
-    "cvc": "123"
-  },
-  "email": "ana@safepaws.dev"
-}
-
 ### The card that is always declined. Returns 402 Payment Required "The card was declined".
+### The card errors come first: once Mitzi is boosted, a new boost is refused before any card is checked.
 POST {{baseUrl}}/announcements/{{announcementId}}/boost
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -597,6 +581,39 @@ Authorization: Bearer {{token}}
     "expMonth": 12,
     "expYear": 2030,
     "cvc": "999"
+  }
+}
+
+### Ana boosts Mitzi with the card that works. Returns 200 with the announcement and its new
+### boostedUntil. The confirmation email appears in Mailpit (http://localhost:8025).
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "Ana Pop",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  },
+  "email": "ana@safepaws.dev"
+}
+
+### Ana tries to boost Mitzi again while the boost is running.
+### Returns 400 Bad Request "This announcement is already boosted"; nothing is paid.
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "Ana Pop",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
   }
 }
 

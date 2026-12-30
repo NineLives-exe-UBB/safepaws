@@ -289,9 +289,7 @@ describe('Header', () => {
     await logIn();
     openMenu();
 
-    compiled
-      .querySelector<HTMLElement>('.brand')!
-      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
 
     expect(compiled.querySelector('.menu')).toBeNull();

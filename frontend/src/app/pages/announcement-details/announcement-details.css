@@ -130,7 +130,6 @@
   font-weight: 700;
 }
 
-/* every button of a row keeps its own height, so the row does not stretch them */
 .actions {
   display: flex;
   flex-wrap: wrap;
