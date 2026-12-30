@@ -11,9 +11,14 @@ import {
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-import { Announcement, SPECIES_LABELS } from '../../models/announcement.model';
+import {
+  Announcement,
+  kindLabel,
+  SPECIES_LABELS,
+  TYPE_LABELS,
+} from '../../models/announcement.model';
 import { AnnouncementService } from '../../services/announcement.service';
-import { TYPE_LABELS } from '../../models/announcement.model';
+import { LastFilters } from '../../services/last-filters';
 import { MapView } from '../../components/map/map';
 import { Coordinates, MapPin } from '../../models/map.model';
 import { MAX_NOTE_LENGTH, Sighting } from '../../models/sighting.model';
@@ -27,7 +32,7 @@ import { AuthService } from '../../services/auth.service';
 import { SightingService } from '../../services/sighting.service';
 import { backendErrorMessage } from '../../shared/messages';
 import { AnnouncementBadges } from '../../components/announcement-badges/announcement-badges';
-import { BOOST_DAYS, BOOST_PRICE_LEI } from '../../models/boost.model';
+import { BOOST_DAYS, BOOST_PRICE_LEI, isBoosted } from '../../models/boost.model';
 import { ShareButton } from '../../components/share-button/share-button';
 import { routeId } from '../../shared/route-id';
 
@@ -46,11 +51,13 @@ export class AnnouncementDetails {
   private readonly fb = inject(FormBuilder);
 
   protected readonly authService = inject(AuthService);
+  protected readonly lastFilters = inject(LastFilters);
   protected readonly dateFormat = DATE_FORMAT;
   protected readonly dayFormat = DAY_FORMAT;
   protected readonly timeFormat = TIME_FORMAT;
   protected readonly boostDays = BOOST_DAYS;
   protected readonly boostPrice = BOOST_PRICE_LEI;
+  protected readonly isBoosted = isBoosted;
 
   protected readonly state = signal<PageState>('loading');
   protected readonly announcement = signal<Announcement | null>(null);
@@ -88,9 +95,7 @@ export class AnnouncementDetails {
   protected readonly subtitle = computed(() => {
     const announcement = this.announcement();
 
-    return announcement
-      ? `${TYPE_LABELS[announcement.type]} ${SPECIES_LABELS[announcement.species].toLowerCase()}`
-      : '';
+    return announcement ? kindLabel(announcement.type, announcement.species) : '';
   });
 
   protected readonly typeLabel = computed(() => {

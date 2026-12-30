@@ -1,4 +1,6 @@
-<a class="back-link" routerLink="/announcements">← Back to announcements</a>
+<a class="back-link" routerLink="/announcements" [queryParams]="lastFilters.queryParams()">
+  ← Back to announcements
+</a>
 
 @switch (state()) {
   @case ('loading') {
@@ -120,15 +122,42 @@
             }
           </div>
 
-          <div class="actions">
-            <a class="button" [href]="posterUrl()" download>Download poster</a>
+          <div class="actions main-actions">
+            @if (!isOwner() && announcement.ownerId != null) {
+              <a
+                class="button message-link"
+                [routerLink]="['/messages', announcement.id, announcement.ownerId]"
+              >
+                Send a message
+              </a>
+            }
+
+            <a class="button-secondary" [href]="posterUrl()" download>Download poster</a>
 
             @if (announcement.status === 'ACTIVE') {
               <app-share-button [announcement]="announcement" />
             }
+          </div>
 
-            @if (isOwner()) {
-              <a class="button" [routerLink]="['/announcements', announcement.id, 'edit']">
+          @if (isOwner()) {
+            <div class="actions main-actions owner-actions">
+              @if (isBoosted(announcement.boostedUntil, announcement.status)) {
+                <p class="boosted-until">
+                  Boosted until
+                  <time [attr.datetime]="announcement.boostedUntil">{{
+                    announcement.boostedUntil | date: dateFormat
+                  }}</time>
+                </p>
+              } @else if (announcement.status === 'ACTIVE') {
+                <a class="button boost" [routerLink]="['/announcements', announcement.id, 'boost']">
+                  Boost for {{ boostDays }} days · {{ boostPrice }} lei
+                </a>
+              }
+
+              <a
+                class="button-secondary"
+                [routerLink]="['/announcements', announcement.id, 'edit']"
+              >
                 Edit
               </a>
 
@@ -140,21 +169,8 @@
               >
                 {{ announcement.status === 'ACTIVE' ? 'Mark as resolved' : 'Mark as active' }}
               </button>
-
-              @if (announcement.status === 'ACTIVE') {
-                <a class="button boost" [routerLink]="['/announcements', announcement.id, 'boost']">
-                  Boost for {{ boostDays }} days · {{ boostPrice }} lei
-                </a>
-              }
-            } @else if (announcement.ownerId != null) {
-              <a
-                class="button message-link"
-                [routerLink]="['/messages', announcement.id, announcement.ownerId]"
-              >
-                Send a message
-              </a>
-            }
-          </div>
+            </div>
+          }
 
           @if (statusError()) {
             <p class="error-message" role="alert">Could not update the status. Please try again.</p>

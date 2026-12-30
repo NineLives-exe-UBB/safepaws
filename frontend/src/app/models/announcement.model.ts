@@ -15,6 +15,21 @@ export const TYPE_LABELS: Record<AnnouncementType, string> = {
   FOUND: 'Found',
 };
 
+/**
+ * "Lost cat", "Found dog"; an animal that is not a cat or a dog is a "Lost pet" or a "Found animal",
+ * like on the poster.
+ */
+export function kindLabel(type: AnnouncementType, species: Species): string {
+  const animal =
+    species !== 'OTHER'
+      ? SPECIES_LABELS[species].toLowerCase()
+      : type === 'LOST'
+        ? 'pet'
+        : 'animal';
+
+  return `${TYPE_LABELS[type]} ${animal}`;
+}
+
 export const STATUS_LABELS: Record<AnnouncementStatus, string> = {
   ACTIVE: 'Active',
   RESOLVED: 'Resolved',

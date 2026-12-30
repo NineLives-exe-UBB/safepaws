@@ -18,6 +18,7 @@ import {
   tagChoicesToQueryParams,
 } from '../../models/tag.model';
 import { PaymentMethod } from '../../models/payment.model';
+import { AuthService } from '../../services/auth.service';
 import { TagOrderService } from '../../services/tag-order.service';
 import {
   CARD_VALIDATORS,
@@ -41,6 +42,7 @@ export class TagCheckout {
   private readonly router = inject(Router);
   private readonly tagOrderService = inject(TagOrderService);
   private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
 
   protected readonly counties = COUNTIES;
   protected readonly shapeLabels = SHAPE_LABELS;
@@ -68,7 +70,8 @@ export class TagCheckout {
     county: ['', Validators.required],
     postalCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     paymentMethod: ['CARD' as PaymentMethod],
-    holderName: [''],
+    // the buyer is usually the one who pays, so their name is the likely one; it can be changed
+    holderName: [this.authService.user()?.displayName ?? ''],
     cardNumber: [''],
     expiry: [''],
     cvc: [''],

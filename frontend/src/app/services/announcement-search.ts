@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, distinctUntilChanged, filter, map, of, switchMap, tap } from 'rxjs';
@@ -15,6 +15,7 @@ import {
   withoutLocationFilters,
 } from '../models/announcement-filters.model';
 import { AnnouncementService } from './announcement.service';
+import { LastFilters } from './last-filters';
 import { LocationService } from './location.service';
 
 /**
@@ -28,6 +29,7 @@ export class AnnouncementSearch {
   private readonly locationService = inject(LocationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly lastFilters = inject(LastFilters);
 
   private readonly urlFilters = toSignal(
     this.route.queryParamMap.pipe(
@@ -63,6 +65,8 @@ export class AnnouncementSearch {
   });
 
   constructor() {
+    // the filters as they are in the URL, also the ones that need a location the browser refused
+    effect(() => this.lastFilters.queryParams.set(toQueryParams(this.urlFilters())));
     this.locationService.getCurrentLocation().then((location) => {
       this.location.set(location);
       this.locationStatus.set(location ? 'granted' : 'denied');

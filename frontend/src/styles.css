@@ -134,6 +134,23 @@ textarea {
   resize: vertical;
 }
 
+/* The browser draws its own arrow, against the right edge and in its own size; this one keeps a
+   margin and makes a select exactly as tall as a text field next to it. */
+select {
+  appearance: none;
+  padding-right: 36px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+    linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+}
+
 input:disabled,
 select:disabled,
 textarea:disabled {
@@ -167,6 +184,8 @@ input[readonly] {
 .button,
 .button-secondary,
 .button-danger {
+  /* a link that looks like a button is as tall as a real one, whose height already includes these */
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;

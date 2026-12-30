@@ -15,21 +15,21 @@
     @if (announcement().status === 'RESOLVED') {
       <span class="resolved-badge">Resolved</span>
     }
+    <app-announcement-badges
+      [status]="announcement().status"
+      [reward]="announcement().reward"
+      [boostedUntil]="announcement().boostedUntil"
+    />
   </div>
   <div class="details">
     <h2 class="species">
       <a class="card-link" [routerLink]="['/announcements', announcement().id]">
         {{ speciesLabel() }}
       </a>
+      @if (announcement().petName) {
+        <span class="pet-name">· {{ announcement().petName }}</span>
+      }
     </h2>
-    @if (announcement().petName) {
-      <p class="pet-name">{{ announcement().petName }}</p>
-    }
-    <app-announcement-badges
-      [status]="announcement().status"
-      [reward]="announcement().reward"
-      [boostedUntil]="announcement().boostedUntil"
-    />
     <p class="area">{{ announcement().area }}</p>
     @if (distanceText(); as distance) {
       <p class="distance">{{ distance }}</p>

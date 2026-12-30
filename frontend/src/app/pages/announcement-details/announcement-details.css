@@ -130,11 +130,40 @@
   font-weight: 700;
 }
 
+/* every button of a row keeps its own height, so the row does not stretch them */
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
+}
+
+/* the main action takes a whole row; the others share the next row in two equal halves */
+.main-actions > * {
+  flex: 1 1 calc(50% - 5px);
+}
+
+.main-actions > .button {
+  flex-basis: 100%;
+}
+
+/* in place of the boost button while a boost is running: a new one would only start again */
+.main-actions > .boosted-until {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: var(--radius-control);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* what only the owner can do, set apart from what everyone can do */
+.owner-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
 }
 
 .location {
