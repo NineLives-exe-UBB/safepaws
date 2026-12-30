@@ -5,11 +5,11 @@ import { AnnouncementSearch } from '../../services/announcement-search';
 import { SearchStatus } from '../../components/search-status/search-status';
 
 @Component({
+  selector: 'app-announcement-list',
   imports: [AnnouncementCard, FilterBar, SearchStatus],
   providers: [AnnouncementSearch],
-  selector: 'app-announcement-list',
-  styleUrl: './announcement-list.css',
   templateUrl: './announcement-list.html',
+  styleUrl: './announcement-list.css',
 })
 export class AnnouncementList {
   protected readonly search = inject(AnnouncementSearch);

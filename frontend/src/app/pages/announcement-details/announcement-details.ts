@@ -25,7 +25,7 @@ import {
 } from '../../shared/date-format';
 import { AuthService } from '../../services/auth.service';
 import { SightingService } from '../../services/sighting.service';
-import { withFullStop } from '../../shared/messages';
+import { backendErrorMessage } from '../../shared/messages';
 import { AnnouncementBadges } from '../../components/announcement-badges/announcement-badges';
 import { BOOST_DAYS, BOOST_PRICE_LEI } from '../../models/boost.model';
 import { ShareButton } from '../../components/share-button/share-button';
@@ -34,10 +34,10 @@ import { routeId } from '../../shared/route-id';
 type PageState = 'loading' | 'loaded' | 'not-found' | 'error';
 
 @Component({
-  imports: [AnnouncementBadges, DatePipe, MapView, ReactiveFormsModule, RouterLink, ShareButton],
   selector: 'app-announcement-details',
-  styleUrl: './announcement-details.css',
+  imports: [AnnouncementBadges, DatePipe, MapView, ReactiveFormsModule, RouterLink, ShareButton],
   templateUrl: './announcement-details.html',
+  styleUrl: './announcement-details.css',
 })
 export class AnnouncementDetails {
   private readonly announcementService = inject(AnnouncementService);
@@ -318,7 +318,9 @@ export class AnnouncementDetails {
           this.sightingSaved.set(true);
         },
         error: (error: unknown) => {
-          this.sightingFormError.set(this.saveErrorMessage(error));
+          this.sightingFormError.set(
+            backendErrorMessage(error, 'Could not save the sighting. Please try again.'),
+          );
           this.savingSighting.set(false);
         },
       });
@@ -383,23 +385,5 @@ export class AnnouncementDetails {
     }
 
     return null;
-  }
-
-  /** The messages of the backend have no full stop, the ones on the page have. */
-  private saveErrorMessage(error: unknown): string {
-    if (error instanceof HttpErrorResponse && error.status === 400) {
-      const fieldErrors: { message: string }[] = error.error?.fieldErrors ?? [];
-      const messages = fieldErrors.map(({ message }) => message);
-
-      if (messages.length === 0 && typeof error.error?.message === 'string') {
-        messages.push(error.error.message);
-      }
-
-      if (messages.length > 0) {
-        return messages.map((message) => withFullStop(message)).join(' ');
-      }
-    }
-
-    return 'Could not save the sighting. Please try again.';
   }
 }

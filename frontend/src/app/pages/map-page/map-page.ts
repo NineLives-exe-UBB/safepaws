@@ -12,11 +12,11 @@ const USER_ZOOM = 13;
 type Mappable = AnnouncementSummary & { latitude: number; longitude: number };
 
 @Component({
+  selector: 'app-map-page',
   imports: [AnnouncementPopup, FilterBar, MapView, SearchStatus],
   providers: [AnnouncementSearch],
-  selector: 'app-map-page',
-  styleUrl: './map-page.css',
   templateUrl: './map-page.html',
+  styleUrl: './map-page.css',
 })
 export class MapPage {
   protected readonly search = inject(AnnouncementSearch);

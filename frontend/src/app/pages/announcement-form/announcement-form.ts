@@ -18,7 +18,7 @@ import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
 import { LocationService } from '../../services/location.service';
 import { toDateTimeInputValue } from '../../shared/date-format';
-import { withFullStop } from '../../shared/messages';
+import { showFieldErrors } from '../../shared/messages';
 import { routeId } from '../../shared/route-id';
 
 /** Long enough to read the success message before the details page opens. */
@@ -47,10 +47,10 @@ function rewardValidator(control: AbstractControl): ValidationErrors | null {
 
 /** Creating an announcement, or editing one on /announcements/:id/edit, with its photos. */
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, MapView],
   selector: 'app-announcement-form',
-  styleUrl: './announcement-form.css',
+  imports: [MapView, ReactiveFormsModule, RouterLink],
   templateUrl: './announcement-form.html',
+  styleUrl: './announcement-form.css',
 })
 export class AnnouncementForm implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -267,7 +267,7 @@ export class AnnouncementForm implements OnInit {
       error: (error: unknown) => {
         this.submitting.set(false);
         this.errorMessage.set(
-          this.showFieldErrors(error)
+          showFieldErrors(this.form, error, { coordinates: ['latitude', 'longitude'] })
             ? 'Some details are not valid. Please check the highlighted fields.'
             : 'Could not create the announcement. Please check your information and try again.',
         );
@@ -342,7 +342,7 @@ export class AnnouncementForm implements OnInit {
           return;
         }
         this.errorMessage.set(
-          this.showFieldErrors(error)
+          showFieldErrors(this.form, error, { coordinates: ['latitude', 'longitude'] })
             ? 'Some details are not valid. Please check the highlighted fields.'
             : 'Could not save the changes. Please check your information and try again.',
         );
@@ -393,28 +393,6 @@ export class AnnouncementForm implements OnInit {
   private clearPreviews(): void {
     this.previewUrls().forEach((url) => URL.revokeObjectURL(url));
     this.previewUrls.set([]);
-  }
-
-  /** Shows the backend's validation errors next to their fields. Returns false if none matched a field. */
-  private showFieldErrors(error: unknown): boolean {
-    if (!(error instanceof HttpErrorResponse) || error.status !== 400) {
-      return false;
-    }
-    const fieldErrors: { field: string; message: string }[] = error.error?.fieldErrors ?? [];
-    let shown = false;
-    for (const { field, message } of fieldErrors) {
-      // the backend reports a missing half of the coordinates as "coordinates"
-      const names = field === 'coordinates' ? ['latitude', 'longitude'] : [field];
-      for (const name of names) {
-        const control = this.form.get(name);
-        if (control) {
-          control.setErrors({ ...control.errors, server: withFullStop(message) });
-          control.markAsTouched();
-          shown = true;
-        }
-      }
-    }
-    return shown;
   }
 
   private optionalText(value: string | null | undefined): string | undefined {

@@ -8,10 +8,10 @@ import { DATE_FORMAT } from '../../shared/date-format';
 import { AnnouncementBadges } from '../announcement-badges/announcement-badges';
 
 @Component({
-  imports: [AnnouncementBadges, DatePipe, RouterLink],
   selector: 'app-announcement-card',
-  styleUrl: './announcement-card.css',
+  imports: [AnnouncementBadges, DatePipe, RouterLink],
   templateUrl: './announcement-card.html',
+  styleUrl: './announcement-card.css',
 })
 export class AnnouncementCard {
   private readonly announcementService = inject(AnnouncementService);

@@ -6,8 +6,8 @@ import { isBoosted } from '../../models/boost.model';
 /** "Reward: 200 lei" and "Boosted", each only when it applies. Nothing when neither does. */
 @Component({
   selector: 'app-announcement-badges',
-  styleUrl: './announcement-badges.css',
   templateUrl: './announcement-badges.html',
+  styleUrl: './announcement-badges.css',
 })
 export class AnnouncementBadges {
   readonly status = input.required<AnnouncementStatus>();

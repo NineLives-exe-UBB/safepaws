@@ -13,7 +13,7 @@ import { NotificationBell } from '../notification-bell/notification-bell';
   styleUrl: './header.css',
 })
 export class Header {
-  protected readonly auth = inject(AuthService);
+  protected readonly authService = inject(AuthService);
 
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
@@ -29,7 +29,7 @@ export class Header {
 
   constructor() {
     effect((onCleanup) => {
-      if (!this.auth.isLoggedIn()) {
+      if (!this.authService.isLoggedIn()) {
         this.unreadCount.set(0);
         return;
       }
@@ -49,7 +49,7 @@ export class Header {
   }
 
   protected logout(): void {
-    this.auth.logout();
+    this.authService.logout();
     this.router.navigate(['/announcements']);
   }
 }

@@ -29,8 +29,8 @@ export function shareUrl(id: number): string {
  */
 @Component({
   selector: 'app-share-button',
-  styleUrl: './share-button.css',
   templateUrl: './share-button.html',
+  styleUrl: './share-button.css',
 })
 export class ShareButton {
   readonly announcement = input.required<ShareFields>();
@@ -44,11 +44,11 @@ export class ShareButton {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
   }
 
-  protected get text(): string {
+  private get text(): string {
     return shareText(this.announcement());
   }
 
-  protected get url(): string {
+  private get url(): string {
     return shareUrl(this.announcement().id);
   }
 

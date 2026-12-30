@@ -35,8 +35,8 @@ const POPUP_OPTIONS: L.PopupOptions = {
 
 @Component({
   selector: 'app-map',
-  styleUrl: './map.css',
   templateUrl: './map.html',
+  styleUrl: './map.css',
   encapsulation: ViewEncapsulation.None,
 })
 export class MapView {

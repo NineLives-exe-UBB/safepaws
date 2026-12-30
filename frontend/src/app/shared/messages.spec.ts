@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { backendErrorMessage, withFullStop } from './messages';
+import { FormControl, FormGroup } from '@angular/forms';
+import { backendErrorMessage, showFieldErrors, withFullStop } from './messages';
 
 describe('withFullStop', () => {
   it('should add a full stop when there is none', () => {
@@ -70,5 +71,46 @@ describe('backendErrorMessage', () => {
 
   it('should fall back when the message is not text', () => {
     expect(backendErrorMessage(httpError(400, { message: 42 }), fallback)).toBe(fallback);
+  });
+});
+
+describe('showFieldErrors', () => {
+  const form = () =>
+    new FormGroup({
+      email: new FormControl(''),
+      latitude: new FormControl(0),
+      longitude: new FormControl(0),
+    });
+
+  const badRequest = (fieldErrors: { field: string; message: string }[]) =>
+    new HttpErrorResponse({ status: 400, error: { fieldErrors } });
+
+  it('should put the message under its field, with a full stop', () => {
+    const group = form();
+
+    expect(
+      showFieldErrors(group, badRequest([{ field: 'email', message: 'Email is required' }])),
+    ).toBe(true);
+    expect(group.controls.email.getError('server')).toBe('Email is required.');
+    expect(group.controls.email.touched).toBe(true);
+  });
+
+  it('should send a backend field to the form fields of its alias', () => {
+    const group = form();
+    const error = badRequest([
+      { field: 'coordinates', message: 'Latitude and longitude go together' },
+    ]);
+
+    showFieldErrors(group, error, { coordinates: ['latitude', 'longitude'] });
+
+    expect(group.controls.latitude.hasError('server')).toBe(true);
+    expect(group.controls.longitude.hasError('server')).toBe(true);
+  });
+
+  it('should return false when no field matched or the error is not a 400', () => {
+    expect(showFieldErrors(form(), badRequest([{ field: 'unknown', message: 'Nope' }]))).toBe(
+      false,
+    );
+    expect(showFieldErrors(form(), new HttpErrorResponse({ status: 500 }))).toBe(false);
   });
 });

@@ -9,7 +9,7 @@ import { AuthService } from '../../services/auth.service';
 import { AnnouncementService } from '../../services/announcement.service';
 import { UserService } from '../../services/user.service';
 import { DATE_FORMAT } from '../../shared/date-format';
-import { backendErrorMessage, withFullStop } from '../../shared/messages';
+import { backendErrorMessage } from '../../shared/messages';
 import {
   checkPasswordRules,
   displayNameValidator,
@@ -28,7 +28,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 })
 export class Profile implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly auth = inject(AuthService);
+  private readonly authService = inject(AuthService);
   private readonly userService = inject(UserService);
   private readonly announcementService = inject(AnnouncementService);
 
@@ -49,7 +49,10 @@ export class Profile implements OnInit {
   protected readonly changingPassword = signal(false);
 
   protected readonly profileForm = this.fb.nonNullable.group({
-    displayName: [this.auth.user()?.displayName ?? '', [Validators.required, displayNameValidator]],
+    displayName: [
+      this.authService.user()?.displayName ?? '',
+      [Validators.required, displayNameValidator],
+    ],
   });
 
   protected readonly passwordForm = this.fb.nonNullable.group(
@@ -66,14 +69,14 @@ export class Profile implements OnInit {
   }
 
   protected get email(): string {
-    return this.auth.user()?.email ?? '';
+    return this.authService.user()?.email ?? '';
   }
 
   protected get newPasswordRules(): PasswordRule[] {
     return checkPasswordRules(this.passwordForm.controls.newPassword.value);
   }
 
-  protected loadAnnouncements(): void {
+  private loadAnnouncements(): void {
     this.announcementsState.set('loading');
     this.announcementsError.set('');
 
@@ -117,7 +120,7 @@ export class Profile implements OnInit {
 
     this.userService.updateProfile({ displayName }).subscribe({
       next: (updatedUser) => {
-        this.auth.updateCurrentUser(updatedUser);
+        this.authService.updateCurrentUser(updatedUser);
         this.profileForm.controls.displayName.setValue(updatedUser.displayName);
         this.profileMessage.set('Name updated.');
         this.savingProfile.set(false);
@@ -158,6 +161,4 @@ export class Profile implements OnInit {
   protected retryAnnouncements(): void {
     this.loadAnnouncements();
   }
-
-  protected readonly withFullStop = withFullStop;
 }

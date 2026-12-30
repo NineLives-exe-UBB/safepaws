@@ -8,10 +8,10 @@ import { AnnouncementBadges } from '../announcement-badges/announcement-badges';
 
 /** What the map shows when a pin is clicked. */
 @Component({
-  imports: [AnnouncementBadges, DatePipe, RouterLink],
   selector: 'app-announcement-popup',
-  styleUrl: './announcement-popup.css',
+  imports: [AnnouncementBadges, DatePipe, RouterLink],
   templateUrl: './announcement-popup.html',
+  styleUrl: './announcement-popup.css',
 })
 export class AnnouncementPopup {
   private readonly announcementService = inject(AnnouncementService);

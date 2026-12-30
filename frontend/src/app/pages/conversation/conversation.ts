@@ -30,16 +30,16 @@ export class ConversationPage {
   private readonly route = inject(ActivatedRoute);
   private readonly messageService = inject(MessageService);
   private readonly announcementService = inject(AnnouncementService);
-  private readonly auth = inject(AuthService);
+  private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly announcementId = Number(this.route.snapshot.paramMap.get('announcementId'));
 
-  protected readonly withUserId = Number(this.route.snapshot.paramMap.get('withUserId'));
+  private readonly withUserId = Number(this.route.snapshot.paramMap.get('withUserId'));
 
-  protected readonly currentUserId = computed(() => this.auth.user()?.id ?? null);
+  protected readonly currentUserId = computed(() => this.authService.user()?.id ?? null);
 
-  protected readonly announcement = signal<Announcement | null>(null);
+  private readonly announcement = signal<Announcement | null>(null);
 
   /** The name of the pet, or its species when it has no name, like on the details page. */
   protected readonly petLabel = computed(() => {
@@ -62,7 +62,7 @@ export class ConversationPage {
   /** How many messages the list showed after the last render. */
   private shownMessageCount = 0;
 
-  protected readonly isOwner = computed(() => {
+  private readonly isOwner = computed(() => {
     const ownerId = this.announcement()?.ownerId;
     const userId = this.currentUserId();
 

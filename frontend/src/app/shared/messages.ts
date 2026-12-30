@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { FormGroup } from '@angular/forms';
 
 /** The backend writes its messages without a full stop; every message the app shows ends with one. */
 export function withFullStop(message: string): string {
@@ -38,4 +39,36 @@ export function backendErrorMessage(error: unknown, fallback: string): string {
   const message: unknown = error.error?.message;
 
   return typeof message === 'string' && message.trim() ? withFullStop(message) : fallback;
+}
+
+/**
+ * Puts every field error of a 400 under its field, as the `server` error. Returns false when none
+ * matched a field, so the page shows a general message instead. `aliases` sends a backend field to
+ * other form fields, e.g. `coordinates` to the latitude and the longitude.
+ */
+export function showFieldErrors(
+  form: FormGroup,
+  error: unknown,
+  aliases: Record<string, string[]> = {},
+): boolean {
+  if (!(error instanceof HttpErrorResponse) || error.status !== 400) {
+    return false;
+  }
+
+  const fieldErrors: { field: string; message: string }[] = error.error?.fieldErrors ?? [];
+  let shown = false;
+
+  for (const { field, message } of fieldErrors) {
+    for (const name of aliases[field] ?? [field]) {
+      const control = form.get(name);
+
+      if (control) {
+        control.setErrors({ ...control.errors, server: withFullStop(message) });
+        control.markAsTouched();
+        shown = true;
+      }
+    }
+  }
+
+  return shown;
 }

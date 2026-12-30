@@ -16,10 +16,10 @@ import {
 const TEXT_DEBOUNCE_MS = 300;
 
 @Component({
-  imports: [ReactiveFormsModule],
   selector: 'app-filter-bar',
-  styleUrl: './filter-bar.css',
+  imports: [ReactiveFormsModule],
   templateUrl: './filter-bar.html',
+  styleUrl: './filter-bar.css',
 })
 export class FilterBar {
   /** The filters to show, e.g. the ones read from the URL. */

@@ -22,7 +22,6 @@ export class Notifications implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly dateFormat = DATE_FORMAT;
-  protected readonly typeLabels = TYPE_LABELS;
 
   protected readonly notifications = signal<AreaNotification[]>([]);
   protected readonly filter = signal<NotificationFilter>('all');
@@ -33,7 +32,7 @@ export class Notifications implements OnInit {
     this.loadNotifications();
   }
 
-  protected loadNotifications(): void {
+  private loadNotifications(): void {
     this.state.set('loading');
     this.errorMessage.set('');
 

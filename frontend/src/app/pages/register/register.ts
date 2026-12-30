@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, safeReturnUrl } from '../../services/auth.service';
-import { withFullStop } from '../../shared/messages';
+import { showFieldErrors } from '../../shared/messages';
 import {
   checkPasswordRules,
   displayNameValidator,
@@ -78,33 +78,17 @@ export class Register {
   }
 
   private showBackendErrors(error: unknown): void {
-    if (error instanceof HttpErrorResponse) {
-      const fieldErrors: { field: string; message: string }[] = error.error?.fieldErrors ?? [];
+    if (showFieldErrors(this.form, error)) {
+      return;
+    }
 
-      if (fieldErrors.length > 0) {
-        for (const fieldError of fieldErrors) {
-          const control = this.form.get(fieldError.field);
-
-          if (control) {
-            control.setErrors({
-              ...control.errors,
-              server: withFullStop(fieldError.message),
-            });
-            control.markAsTouched();
-          }
-        }
-
-        return;
-      }
-
-      if (error.status === 409) {
-        this.form.controls.email.setErrors({
-          ...this.form.controls.email.errors,
-          server: 'This email address is already registered.',
-        });
-        this.form.controls.email.markAsTouched();
-        return;
-      }
+    if (error instanceof HttpErrorResponse && error.status === 409) {
+      this.form.controls.email.setErrors({
+        ...this.form.controls.email.errors,
+        server: 'This email address is already registered.',
+      });
+      this.form.controls.email.markAsTouched();
+      return;
     }
 
     this.errorMessage.set('Could not create your account. Please try again.');
