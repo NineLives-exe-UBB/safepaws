@@ -81,8 +81,9 @@ sequenceDiagram
 
 *Key Characteristics:*
 - Without query parameters the backend returns only `ACTIVE` announcements, newest `eventDate` first. Filters, distance and sorting are all done by the backend; the pages show the results in the order received.
+- Announcements with an active boost come first, in the chosen order, then the others. A boost counts only while the announcement is `ACTIVE` (`Announcement.isBoostedAt`).
 - Raw image bytes (`BYTEA`), longer details (`breed`, `color`, `distinctiveMarks`) and contact details are omitted from `GET /announcements`. Images are loaded on demand via `/photos/{id}`.
-- The list page and the map page each provide their own `AnnouncementSearch` instance, which reads the filters from the URL, asks the browser for the location when a radius or "Closest first" needs it, and calls the backend.
+- The list page and the map page each provide their own `AnnouncementSearch` instance, which reads the filters from the URL, asks the browser for the location when a radius or "Closest first" needs it, and calls the backend. Both show the same loading, error and empty messages through `<app-search-status>`.
 
 ---
 
@@ -116,6 +117,10 @@ sequenceDiagram
 
     Angular-->>User: Displays a success message, then opens the new announcement's details page (/announcements/15)
 ```
+
+*Key Characteristics:*
+- An announcement has at most 5 photos, counting the ones it already has, so editing cannot go over the limit either. Each one is a JPG or PNG up to 5 MB, checked by its content and not only by its declared type; one bad file stops the whole upload.
+- The first photo of an announcement becomes its main photo. If the announcement is saved but the photos fail, submitting again only sends the photos.
 
 ---
 
@@ -175,7 +180,7 @@ sequenceDiagram
 
 *Key Characteristics:*
 - The poster is generated on every request, so it always shows the current status (a resolved announcement gets a `RESOLVED` badge and a grey photo).
-- The QR code points to `FRONTEND_URL` from `.env`, so it can be scanned from a phone only when that is the laptop's IP (see `usage-guide.md`).
+- The QR code points to `FRONTEND_URL` from `.env`, so it can be scanned from a phone only when that is the laptop's IP (see `usage-guide.md`). The address is built in one place, `FrontendLinks`, which the boost email uses too.
 
 ---
 
@@ -190,12 +195,12 @@ safepaws/
 │   ├── src/main/java/
 │   │   ├── com/ninelives/safepaws/
 │   │   │   ├── controller/               # REST endpoints (Announcement, Photo, Auth, Message, Sighting, Notification, User, Boost, TagOrder and Stats controllers)
-│   │   │   ├── service/                  # Business logic (AnnouncementService, PhotoService, PosterService, QrCodeService, AuthService, JwtService, CurrentUserService, MessageService, SightingService, NotificationService, GeoDistance, UserService, BoostService, DemoPaymentService, TagOrderService, StatsService, EmailService)
+│   │   │   ├── service/                  # Business logic (AnnouncementService, PhotoService, PosterService, QrCodeService, FrontendLinks, AuthService, JwtService, CurrentUserService, MessageService, SightingService, NotificationService, GeoDistance, UserService, BoostService, DemoPaymentService, TagOrderService, StatsService, EmailService)
 │   │   │   ├── repository/               # Spring Data JPA repositories, AnnouncementSpecifications (filters), PhotoMetadata
 │   │   │   ├── model/                    # JPA entities (Announcement, Photo, User, Message, Sighting, Notification, DemoCard, TagOrder, Payment) and enums
 │   │   │   ├── dto/                      # Request/response records, AnnouncementFilter, ErrorResponse
-│   │   │   ├── exception/                # GlobalExceptionHandler and custom exceptions
-│   │   │   ├── validation/               # Custom validation (@MaxUtf8Bytes for passwords, @WholeNumber for the notification radius and the reward, @RomanianCounty)
+│   │   │   ├── exception/                # GlobalExceptionHandler and the ApiException hierarchy (NotFound, Forbidden, BadRequest, InvalidRequest, Unauthorized, Payment...)
+│   │   │   ├── validation/               # Rules shared by several requests (PasswordRules, DisplayNameRules, EmailRules, CoordinateRules) and custom checks (@MaxUtf8Bytes for passwords, @WholeNumber for the notification radius and the reward, @RomanianCounty)
 │   │   │   └── config/                   # CorsConfig, SecurityConfig, JwtAuthenticationFilter, PasswordConfig, OpenApiConfig
 │   │   └── db/migration/                 # Java Flyway migrations (V4__Seed_demo_photos)
 │   ├── src/main/resources/
@@ -203,17 +208,18 @@ safepaws/
 │   │   ├── db/migration/                 # SQL Flyway migrations (V1 to V3, V5 to V10)
 │   │   ├── db/demo-photos/               # Demo images loaded by V4 (sources in SOURCES.md)
 │   │   └── fonts/                        # DejaVu Sans and DejaVu Sans Bold, used by the PDF poster (Romanian diacritics)
-│   └── src/test/                         # Tests mirroring src/main (JUnit 5, Mockito, Testcontainers)
+│   └── src/test/                         # Tests mirroring src/main (JUnit 5, Mockito, Testcontainers); shared helpers in support/ (TestEntities, SecurityTestSupport)
 ├── frontend/                             # Angular 22 SPA
 │   └── src/
 │       ├── app/
 │       │   ├── pages/                    # announcement-list, announcement-form (post and edit), announcement-details, map-page, login, register, messages, conversation, notifications, notification-settings, profile, boost-checkout, about, support, tag, tag-checkout, not-found
-│       │   ├── components/               # header, footer, notification-bell, announcement-card, announcement-popup, announcement-badges, share-button, tag-preview, partner-banners, filter-bar, map
+│       │   ├── components/               # header, footer, notification-bell, announcement-card, announcement-popup, announcement-badges, share-button, tag-preview, partner-banners, filter-bar, map, search-status, demo-cards
 │       │   ├── services/                 # AnnouncementService, AuthService, MessageService, SightingService, NotificationService, UserService, StatsService, TagOrderService (HTTP), auth guards and interceptor, LocationService (browser location), AnnouncementSearch
-│       │   ├── models/                   # Types: Announcement, Photo, User, Message, Sighting, Notification, boost, stats, tag prices and options, filters and labels, MapPin, Coordinates
-│       │   └── shared/                   # Leaflet icon helper, DATE_FORMAT and toDateTimeInputValue (dates), withFullStop and backendErrorMessage (backend messages), the route reuse rule, the card form helpers
+│       │   ├── models/                   # Types: Announcement, Photo, User, Message, Sighting, Notification, boost, payment, stats, tag prices and options, filters and labels, MapPin, Coordinates
+│       │   ├── shared/                   # The account rules (display name, password, email), withFullStop, backendErrorMessage and showFieldErrors (backend messages), the card form helpers, DATE_FORMAT and toDateTimeInputValue (dates), routeId and the route reuse rule, the Leaflet icon helper, the styles of the login and register pages
+│       │   └── testing/                  # Test helpers: the test announcements (fixtures.ts) and fakeToken
 │       ├── environments/                 # Backend API base URL (same host the page was opened from, port 8080)
-│       └── styles.css                    # Global styles and the CSS variables (colors, shadows, corners)
+│       └── styles.css                    # Global styles, the shared classes and the CSS variables (colors, shadows, corners)
 ├── docs/                                 # Project documentation
 ├── docker-compose.yml                    # Starts the PostgreSQL 17 database and Mailpit (local emails)
 └── README.md                             # Project overview
@@ -225,12 +231,18 @@ safepaws/
 
 ### Frontend Styling
 - Every color, shadow and corner radius is a CSS variable in `frontend/src/styles.css`, named by its role (`--color-primary`, `--color-text-muted`, `--color-error`, `--radius-control`...). Components use them with `var(--name)`, never hex codes (ADR 012 in `decisions.md`).
-- Dates are shown with `DATE_FORMAT` (`shared/date-format.ts`), and types and species with `TYPE_LABELS` and `SPECIES_LABELS`.
-- Below 600px wide the layout switches to one column (filters in two columns). The header has its own breakpoint: below 960px it takes two rows (the brand and the account on top, the links below), and below 600px it hides the display name and shortens "Post announcement" to "Post".
+- The pieces every page has are styled once, in `styles.css`: the page title (`.page-heading` and `h1`), the buttons (`.button`, `.button-secondary`, `.button-danger`), the form fields (`input`, `select`, `textarea`, `.field-error`, `.field-hint`), the messages (`.status-message`, `.empty-state`, `.error-message`, `.success-message`), `.panel`, `.back-link` and `.photo-label`. A page only sets their spacing.
+- Dates are shown with `DATE_FORMAT` (`shared/date-format.ts`) inside a `<time datetime>`, and types and species with `TYPE_LABELS` and `SPECIES_LABELS`.
+- There are three breakpoints, `960px`, `600px` and `420px`. Below 600px wide the layout switches to one column (filters in two columns). The header takes two rows below 960px (the brand and the account on top, the links below), hides the display name and shortens "Post announcement" to "Post" below 600px, and hides the "About" link below 420px.
 
 ### Configuration & Phone Access
 - Values that differ between machines come from `.env` (ADR 013): the database settings, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL` (the address in the poster QR code and in the boost email link), and `MAIL_HOST` / `MAIL_PORT` (the SMTP server, Mailpit by default).
 - The frontend calls the backend on port 8080 of the host it was opened from, so the app also works from a phone on the same Wi-Fi when opened at the laptop's IP.
+
+### Error Handling
+- Every error answer has the same JSON body (`ErrorResponse`): the status, its name, a message, the field errors (empty when the error is not about one field) and the time. `GlobalExceptionHandler` builds it for validation errors, unreadable bodies, wrong types and every `ApiException`; anything unexpected becomes a `500` without internal details. The `401` for a missing or invalid token is written by `SecurityConfig` with the same body.
+- Services throw one of the `ApiException` subclasses (`NotFoundException`, `ForbiddenException`, `BadRequestException`, `InvalidRequestException` with field errors, `PaymentException`...), each with its HTTP status, never `ResponseStatusException`.
+- The rules used by several requests are written once in `validation/` (`PasswordRules`, `DisplayNameRules`, `EmailRules`, `CoordinateRules`), so the same value is accepted or refused everywhere. The frontend uses the same rules in `shared/account-rules.ts` and shows the backend's field errors under their fields (`showFieldErrors`).
 
 ### Demo Payments & Emails
 - **Payments:** `DemoPaymentService` charges one of the demo cards of `V10` (`demo_card` table): it checks the card details, the expiry and the balance, then lowers the balance. It is used by `BoostService` (9.99 lei) and `TagOrderService` (card orders). Only the last 4 digits are saved, in `payment`. Nothing is paid for real (see `business-model.md`).
@@ -260,9 +272,9 @@ User accounts with JWT login (ADR 014 in `decisions.md`; endpoints and errors in
 ### How it works today
 - **Accounts:** `POST /auth/register` creates a user in the `users` table (`V6`). The email is trimmed and saved in lowercase; the password is stored only as a BCrypt hash (`PasswordConfig`). Three demo accounts are seeded by `V6` (see the root `README.md`).
 - **Login:** `POST /auth/login` checks the password and returns a JWT from `JwtService`: HS256, signed with `JWT_SECRET` (`.env`, at least 32 characters, otherwise the backend does not start), with the user id as subject, valid for 24 hours. The server keeps no session (`SessionCreationPolicy.STATELESS`), so restarting the backend does not log anyone out, and a token cannot be revoked before it expires.
-- **Requests:** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>`. A valid token makes the user id the authenticated principal; an invalid or expired token is ignored, so public endpoints still work.
-- **Rules (`SecurityConfig`):** public are `POST /auth/register` and `/auth/login`, and `GET` on announcements, photos, posters, an announcement's sightings and `/api/stats` (also Swagger UI and `/v3/api-docs`). Everything else needs a valid token, otherwise `401 Authentication is required`: `GET /auth/me`, creating and changing announcements and photos, messages and conversations, adding and deleting sightings, and notifications. CSRF is disabled (no cookies are used) and CORS uses `CorsConfig`.
-- **Frontend:** `AuthService` keeps the token, its expiry and the user in the browser's local storage, and logs the user out when the token expires. `authInterceptor` adds the `Authorization` header to every backend request; when the backend answers `401` to a request that had a token, the user is sent to `/login` with the page they were on as `returnUrl`. The header shows **Messages** (with the unread count), the notification bell, **Post announcement**, the display name and **Log out** only when logged in. Route guards (`auth.guards.ts`): `loggedInGuard` sends a guest who opens `/announcements/new`, `/announcements/:id/edit`, `/messages`, a conversation or `/notifications/settings` to `/login` with that page as `returnUrl`; `guestGuard` sends a logged-in user who opens `/login` or `/register` to `/announcements`.
+- **Requests:** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>`. A valid token makes the user id the authenticated principal; an invalid or expired token is ignored, so public endpoints still work. Services get the logged-in user from `CurrentUserService` only, never from the request.
+- **Rules (`SecurityConfig`):** public are `POST /auth/register` and `/auth/login`, and `GET` on announcements, photos, posters, an announcement's sightings and `/stats` (also Swagger UI and `/v3/api-docs`). Everything else needs a valid token, otherwise `401 Authentication is required`: `GET /auth/me`, creating and changing announcements and photos, boosts, messages and conversations, adding and deleting sightings, notifications, the profile and tag orders. CSRF is disabled (no cookies are used) and CORS uses `CorsConfig`.
+- **Frontend:** `AuthService` keeps the token, its expiry and the user in the browser's local storage, and logs the user out when the token expires. `authInterceptor` adds the `Authorization` header to every backend request; when the backend answers `401` to a request that had a token, the user is sent to `/login` with the page they were on as `returnUrl`. The header shows **Messages** (with the unread count), the notification bell, **Post announcement**, the display name and **Log out** only when logged in. Route guards (`auth.guards.ts`): `loggedInGuard` sends a guest who opens `/announcements/new`, `/announcements/:id/edit`, `/announcements/:id/boost`, `/messages`, a conversation, `/notifications`, `/notifications/settings`, `/profile` or `/tag/checkout` to `/login` with that page as `returnUrl`; `guestGuard` sends a logged-in user who opens `/login` or `/register` to `/announcements`.
 - **Owner check:** `CurrentUserService.requireOwner()` lets only the owner edit an announcement, change its status, add photos or boost it; another user gets `403 Forbidden` (`You can only change your own announcements`). Checks run in the order `401`, `400`, `404`, `403`. `POST /announcements` saves the logged-in user as the owner, and `V8` makes `owner_id` required.
 - **`ownerId`** is in the responses of `GET /announcements/{id}`, `POST`, `PUT` and `PATCH` (not in the list), so the details page shows **Edit** and **Mark as resolved** / **Mark as active** only to the owner, and **Send a message** to everyone else. The edit page checks it too, and shows `You can only change your own announcements.` to anyone else.
 - **Messages and sightings:** `MessageService` lets a non-owner write only to the owner, and the owner answer only someone who wrote; only the two people in a conversation can read it. `SightingService` lets the reporter or the announcement owner delete a sighting. Both answer `403` otherwise (the exact errors are in `api.md`, sections 3.5 and 3.7).

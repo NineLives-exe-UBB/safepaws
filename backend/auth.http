@@ -19,7 +19,6 @@
 #
 # Tokens are valid for 24 hours. Most requests change the data; to get the demo data back,
 # run `docker compose down -v`, then `docker compose up -d` and start the backend again.
-# The profile, stats, boost and tag order endpoints start with /api (see docs/api.md, section 1).
 # Boosts and card tag orders use the demo cards of V10 (no real payment); confirmation emails
 # go to Mailpit, http://localhost:8025 (see backend/README.md).
 
@@ -306,9 +305,9 @@ DELETE {{baseUrl}}/sightings/{{sightingId}}
 Authorization: Bearer {{mihaiToken}}
 
 ### ------------------------------------------------------------------------------------------
-### Notifications (API only, no page in the app yet; all need a token). A user chooses an area
-### (a point and a radius of 1 to 20 whole km); every new announcement with coordinates inside
-### it creates a notification for them. The author is never notified about their own announcement.
+### Notifications (all need a token). A user chooses an area (a point and a radius of 1 to 20
+### whole km); every new announcement with coordinates inside it creates a notification for
+### them. The author is never notified about their own announcement.
 
 ### Mihai has no area yet. Returns 404 Not Found "Notification area is not set".
 GET {{baseUrl}}/notifications/area
@@ -388,7 +387,7 @@ Authorization: Bearer {{mihaiToken}}
 
 ### The numbers on the About page: reunited pets, active lost and found announcements,
 ### sightings and users.
-GET {{baseUrl}}/api/stats
+GET {{baseUrl}}/stats
 
 ### ------------------------------------------------------------------------------------------
 ### Rewards: an optional whole number of lei from 1 to 10000, only on LOST announcements.
@@ -441,14 +440,10 @@ Authorization: Bearer {{token}}
 }
 
 ### ------------------------------------------------------------------------------------------
-### Profile (all need a token)
-
-### Ana's profile: id, email, display name and when the account was created.
-GET {{baseUrl}}/api/users/me
-Authorization: Bearer {{token}}
+### Profile (all need a token). Ana's own details come from GET /auth/me at the top.
 
 ### Ana changes her display name. Returns 200 with the updated profile.
-PUT {{baseUrl}}/api/users/me
+PUT {{baseUrl}}/users/me
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -458,7 +453,7 @@ Authorization: Bearer {{token}}
 
 ### A display name of one character.
 ### Returns 400 Bad Request, field error "displayName: Display name must be between 2 and 50 characters".
-PUT {{baseUrl}}/api/users/me
+PUT {{baseUrl}}/users/me
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -467,7 +462,7 @@ Authorization: Bearer {{token}}
 }
 
 ### Ana's display name back to the demo value.
-PUT {{baseUrl}}/api/users/me
+PUT {{baseUrl}}/users/me
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -477,7 +472,7 @@ Authorization: Bearer {{token}}
 
 ### A wrong current password.
 ### Returns 400 Bad Request, field error "currentPassword: Current password is incorrect".
-PUT {{baseUrl}}/api/users/me/password
+PUT {{baseUrl}}/users/me/password
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -488,7 +483,7 @@ Authorization: Bearer {{token}}
 
 ### The same password again.
 ### Returns 400 Bad Request, field error "newPassword: New password must be different from the current password".
-PUT {{baseUrl}}/api/users/me/password
+PUT {{baseUrl}}/users/me/password
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -498,7 +493,7 @@ Authorization: Bearer {{token}}
 }
 
 ### Ana changes her password. Returns 204 No Content; her token keeps working.
-PUT {{baseUrl}}/api/users/me/password
+PUT {{baseUrl}}/users/me/password
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -508,7 +503,7 @@ Authorization: Bearer {{token}}
 }
 
 ### And back to the demo password, so the logins above keep working. Returns 204.
-PUT {{baseUrl}}/api/users/me/password
+PUT {{baseUrl}}/users/me/password
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -518,95 +513,107 @@ Authorization: Bearer {{token}}
 }
 
 ### All of Ana's announcements, active and resolved, newest event first.
-GET {{baseUrl}}/api/users/me/announcements
+GET {{baseUrl}}/users/me/announcements
 Authorization: Bearer {{token}}
 
 ### Without a token, the profile returns 401 Unauthorized "Authentication is required".
-GET {{baseUrl}}/api/users/me
+GET {{baseUrl}}/users/me/announcements
 
 ### ------------------------------------------------------------------------------------------
 ### Boost: 9.99 lei for 7 days at the top of the list, paid with a demo card (V10).
-### Only the owner, only ACTIVE announcements. Note the /api prefix.
+### Only the owner, only ACTIVE announcements. The card has the same shape as in a tag order.
 
 ### Ana boosts Mitzi with the card that works. Returns 200 with the announcement and its new
 ### boostedUntil. The confirmation email appears in Mailpit (http://localhost:8025).
-POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "cardNumber": "4242424242424242",
-  "holderName": "Ana Pop",
-  "expMonth": 12,
-  "expYear": 2030,
-  "cvc": "123",
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "Ana Pop",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  },
   "email": "ana@safepaws.dev"
 }
 
 ### The card that is always declined. Returns 402 Payment Required "The card was declined".
-POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "cardNumber": "4000000000000002",
-  "holderName": "Ana Pop",
-  "expMonth": 12,
-  "expYear": 2030,
-  "cvc": "123"
+  "card": {
+    "cardNumber": "4000000000000002",
+    "holderName": "Ana Pop",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  }
 }
 
 ### The card with 5 lei. Returns 402 Payment Required "Insufficient funds".
-POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "cardNumber": "4000000000009995",
-  "holderName": "Ana Pop",
-  "expMonth": 12,
-  "expYear": 2030,
-  "cvc": "123"
+  "card": {
+    "cardNumber": "4000000000009995",
+    "holderName": "Ana Pop",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  }
 }
 
 ### The expired card (12/2025). Returns 400 Bad Request "The card has expired".
-POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "cardNumber": "4000000000000069",
-  "holderName": "Ana Pop",
-  "expMonth": 12,
-  "expYear": 2025,
-  "cvc": "123"
+  "card": {
+    "cardNumber": "4000000000000069",
+    "holderName": "Ana Pop",
+    "expMonth": 12,
+    "expYear": 2025,
+    "cvc": "123"
+  }
 }
 
 ### A wrong CVC. Returns 400 Bad Request "Card details are invalid".
-POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "cardNumber": "4242424242424242",
-  "holderName": "Ana Pop",
-  "expMonth": 12,
-  "expYear": 2030,
-  "cvc": "999"
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "Ana Pop",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "999"
+  }
 }
 
 ### Mihai tries to boost Ana's announcement.
 ### Returns 403 Forbidden "You can only change your own announcements"; nothing is paid.
-POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
 Content-Type: application/json
 Authorization: Bearer {{mihaiToken}}
 
 {
-  "cardNumber": "4242424242424242",
-  "holderName": "Mihai Rus",
-  "expMonth": 12,
-  "expYear": 2030,
-  "cvc": "123"
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "Mihai Rus",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  }
 }
 
 ### Ana resolves Mitzi, to try boosting a resolved announcement.
@@ -619,16 +626,18 @@ Authorization: Bearer {{token}}
 }
 
 ### Boosting a resolved announcement. Returns 400 Bad Request "Only active announcements can be boosted".
-POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "cardNumber": "4242424242424242",
-  "holderName": "Ana Pop",
-  "expMonth": 12,
-  "expYear": 2030,
-  "cvc": "123"
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "Ana Pop",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  }
 }
 
 ### Mitzi active again.
@@ -641,15 +650,17 @@ Authorization: Bearer {{token}}
 }
 
 ### Without a token, boosting returns 401 Unauthorized "Authentication is required".
-POST {{baseUrl}}/api/announcements/{{announcementId}}/boost
+POST {{baseUrl}}/announcements/{{announcementId}}/boost
 Content-Type: application/json
 
 {
-  "cardNumber": "4242424242424242",
-  "holderName": "Ana Pop",
-  "expMonth": 12,
-  "expYear": 2030,
-  "cvc": "123"
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "Ana Pop",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  }
 }
 
 ### ------------------------------------------------------------------------------------------
@@ -659,7 +670,7 @@ Content-Type: application/json
 
 ### Mihai orders 2 gold heart tags by card: (29 + 5 + 8) x 2 + 15 = 99 lei. Returns 201 with
 ### the order number and the prices. The confirmation email appears in Mailpit.
-POST {{baseUrl}}/api/tag-orders
+POST {{baseUrl}}/tag-orders
 Content-Type: application/json
 Authorization: Bearer {{mihaiToken}}
 
@@ -686,7 +697,7 @@ Authorization: Bearer {{mihaiToken}}
 }
 
 ### One round silver tag, cash on delivery, without an email: 29 + 15 + 5 = 49 lei. Returns 201.
-POST {{baseUrl}}/api/tag-orders
+POST {{baseUrl}}/tag-orders
 Content-Type: application/json
 Authorization: Bearer {{mihaiToken}}
 
@@ -706,7 +717,7 @@ Authorization: Bearer {{mihaiToken}}
 
 ### A card order without the card.
 ### Returns 400 Bad Request, field error "card: Card details are required for a card payment".
-POST {{baseUrl}}/api/tag-orders
+POST {{baseUrl}}/tag-orders
 Content-Type: application/json
 Authorization: Bearer {{mihaiToken}}
 
@@ -726,7 +737,7 @@ Authorization: Bearer {{mihaiToken}}
 
 ### Invalid fields. Returns 400 Bad Request with one field error each: petName (more than 12
 ### characters), quantity (1 to 5), phone (07 followed by 8 digits), county, postalCode (6 digits).
-POST {{baseUrl}}/api/tag-orders
+POST {{baseUrl}}/tag-orders
 Content-Type: application/json
 Authorization: Bearer {{mihaiToken}}
 
@@ -746,7 +757,7 @@ Authorization: Bearer {{mihaiToken}}
 
 ### A card order with the card with 5 lei. Returns 402 Payment Required "Insufficient funds";
 ### nothing is saved.
-POST {{baseUrl}}/api/tag-orders
+POST {{baseUrl}}/tag-orders
 Content-Type: application/json
 Authorization: Bearer {{mihaiToken}}
 
@@ -772,7 +783,7 @@ Authorization: Bearer {{mihaiToken}}
 }
 
 ### Without a token, ordering returns 401 Unauthorized "Authentication is required".
-POST {{baseUrl}}/api/tag-orders
+POST {{baseUrl}}/tag-orders
 Content-Type: application/json
 
 {

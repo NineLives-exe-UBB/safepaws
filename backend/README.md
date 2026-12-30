@@ -71,9 +71,10 @@ To start again from the demo data (and get recent demo dates before a demo), run
 | `GET` | `/announcements/{id}` | One announcement with all its details |
 | `PUT` | `/announcements/{id}` | Edits an announcement (token) |
 | `PATCH` | `/announcements/{id}/status` | Marks an announcement as `RESOLVED` or `ACTIVE` (token) |
-| `POST` | `/announcements/{id}/photos` | Uploads photos, JPG or PNG, max 5 MB each (token) |
+| `POST` | `/announcements/{id}/photos` | Uploads photos, JPG or PNG, max 5 MB each and 5 per announcement (token) |
 | `GET` | `/photos/{id}` | One photo |
 | `GET` | `/announcements/{id}/poster` | The printable A4 PDF poster, with a QR code to the announcement |
+| `POST` | `/announcements/{id}/boost` | Boosts an active announcement for 7 days, 9.99 lei with a demo card (token, owner only) |
 | `POST` | `/announcements/{id}/messages` | Sends a message about an announcement (token) |
 | `GET` | `/announcements/{id}/messages?with={userId}` | One conversation, oldest first; marks it as read (token) |
 | `GET` | `/conversations` | All my conversations, newest first (token) |
@@ -85,15 +86,13 @@ To start again from the demo data (and get recent demo dates before a demo), run
 | `GET` | `/notifications` | My last 50 notifications, newest first (token) |
 | `GET` | `/notifications/unread-count` | How many notifications I have not read (token) |
 | `PATCH` | `/notifications/{id}/read`, `/notifications/read-all` | Marks one or all notifications as read (token) |
-| `GET` | `/api/users/me` | My profile (token) |
-| `PUT` | `/api/users/me` | Changes my display name (token) |
-| `PUT` | `/api/users/me/password` | Changes my password (token) |
-| `GET` | `/api/users/me/announcements` | All my announcements, active and resolved (token) |
-| `POST` | `/api/announcements/{id}/boost` | Boosts an active announcement for 7 days, 9.99 lei with a demo card (token, owner only) |
-| `POST` | `/api/tag-orders` | Orders SafePaws Tags, by demo card or cash on delivery (token) |
-| `GET` | `/api/stats` | Public statistics for the About page |
+| `PUT` | `/users/me` | Changes my display name (token) |
+| `PUT` | `/users/me/password` | Changes my password (token) |
+| `GET` | `/users/me/announcements` | All my announcements, active and resolved (token) |
+| `POST` | `/tag-orders` | Orders SafePaws Tags, by demo card or cash on delivery (token) |
+| `GET` | `/stats` | Public statistics for the About page |
 
-"(token)" means the request needs `Authorization: Bearer <token>`, from `POST /auth/login`; without it the answer is `401`. Everything else is public. The newer endpoints start with `/api`, the older ones do not (see `docs/api.md`, section 1). Only the owner may edit an announcement, change its status or add photos; another user gets `403`. The notifications have no page in the frontend yet, so they are used only through the API.
+"(token)" means the request needs `Authorization: Bearer <token>`, from `POST /auth/login`; without it the answer is `401`. Everything else is public. Only the owner may edit an announcement, change its status, add photos or boost it; another user gets `403`. Every error has the same JSON body (status, error, message, field errors and time).
 
 The requests, responses and error messages are in `docs/api.md`. Ready-made requests with the demo accounts are in [`auth.http`](auth.http) (IntelliJ HTTP Client).
 
@@ -106,9 +105,12 @@ src/main/java/com/ninelives/safepaws/
 ├── repository/   database access and the list filters
 ├── model/        JPA entities and enums
 ├── dto/          request and response records
-├── exception/    error handling (one JSON format for every error)
-├── validation/   custom validation (password length in UTF-8 bytes, whole numbers, Romanian counties)
+├── exception/    error handling: one ApiException hierarchy and one JSON format for every error
+├── validation/   the rules shared by several requests (password, display name, email, coordinates)
+│                 and custom checks (password length in UTF-8 bytes, whole numbers, Romanian counties)
 └── config/       CORS, Spring Security and the JWT filter, BCrypt password encoder, Swagger "Authorize" button
+src/main/java/db/migration/
+└── V4            Java migration that loads the demo photos
 src/main/resources/
 ├── application.properties
 ├── db/migration/     SQL migrations (V1, V2, V3, V5 to V10)
@@ -127,5 +129,7 @@ The repository and migration tests run against a real PostgreSQL instance starte
 # Mac/Linux
 ./mvnw clean verify
 ```
+
+The test helpers shared by all tests are in `src/test/java/com/ninelives/safepaws/support/`: `TestEntities` builds users and entities with an id, and `SecurityTestSupport` logs a user in (`logInAs(id)`, `logOut()`).
 
 If the repository and migration tests fail with `Failed to load ApplicationContext`, Docker Desktop is not running. The coverage report is in `target/site/jacoco/index.html`.

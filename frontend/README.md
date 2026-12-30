@@ -57,7 +57,7 @@ Then open `http://<laptop IP>:4200` on the phone. The backend also needs the lap
 | `/messages/:announcementId/:withUserId` | One conversation about an announcement, with one user (logged in)                |
 | `/notifications`                        | All my notifications, with the All / Unread filter (logged in)                   |
 | `/notifications/settings`               | The area to get notifications for (logged in)                                    |
-| `/about`                                | About SafePaws, with the numbers from `GET /api/stats`                           |
+| `/about`                                | About SafePaws, with the numbers from `GET /stats`                               |
 | `/support`                              | Support our platform: the demo donation buttons and a link to the tag            |
 | `/tag`                                  | SafePaws Tag: choose the name, shape, color and quantity                         |
 | `/tag/checkout`                         | Delivery and payment for the tag, card or cash on delivery (logged in)           |
@@ -74,7 +74,7 @@ npm run format          # format src with Prettier
 npm run format:check    # check the formatting without changing anything
 ```
 
-`npm run test:coverage` fails if the coverage is under 70% (statements, branches, functions or lines). The report includes every file in `src/app` (except the tests, `auth.testing.ts` and `app.config.ts`), so a page without tests shows up with 0% instead of being left out. It is printed in the terminal, and the detailed version is in `coverage/index.html`.
+`npm run test:coverage` fails if the coverage is under 70% (statements, branches, functions or lines). The report includes every file in `src/app` (except the tests, the test helpers in `testing/` and `app.config.ts`), so a page without tests shows up with 0% instead of being left out. It is printed in the terminal, and the detailed version is in `coverage/index.html`.
 
 ### Build
 
@@ -101,7 +101,7 @@ The result is in `dist/frontend`.
 - **Start:** if the browser location is allowed, the map is centered on the user. If it is refused, it zooms so that all the pins fit on the screen.
 - **Popup:** clicking a pin shows the main photo, the pet name (or the species), the area, the date and a "View details" link to `/announcements/:id`.
 - **No position:** announcements without coordinates cannot get a pin, and the page says how many there are.
-- **Shared code:** `AnnouncementSearch` (`services/announcement-search.ts`) reads the filters from the URL, asks for the location and loads the announcements. Each page that shows announcements provides its own instance.
+- **Shared code:** `AnnouncementSearch` (`services/announcement-search.ts`) reads the filters from the URL, asks for the location and loads the announcements. Each page that shows announcements provides its own instance. `<app-search-status>` shows the same loading, error and empty messages on both pages.
 
 ## Filters
 
@@ -144,27 +144,28 @@ The list page has a filter bar (`<app-filter-bar>`, in `components/filter-bar`) 
 - **Over 960px:** the brand, the links (with the notification bell), the user name and "Log out" on one row; a long user name is cut short.
 - **600 to 960px:** two rows: the brand, the user name and "Log out" on top, the links below.
 - **Under 600px:** the same two rows, without the user name, and "Post" instead of "Post announcement", so the links fit on one line.
+- **Under 420px:** the "About" link is hidden and the links are a little smaller.
 
 ## Accounts
 
 `AuthService` (`services/auth.service.ts`) knows who is logged in. Inject it where you need the user:
 
 ```ts
-private readonly auth = inject(AuthService);
+private readonly authService = inject(AuthService);
 ```
 
-| What             | How                                                                                                                                                                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Who is logged in | `auth.user()` (`{ id, email, displayName }` or `null`) and `auth.isLoggedIn()` are signals, so templates and `computed` update by themselves.                                                                                  |
-| Log in           | `auth.login({ email, password })` returns an `Observable<User>`. A wrong email or password is an error with status `401`.                                                                                                      |
-| Register         | `auth.register({ email, password, displayName })` creates the account and logs in with it, because the backend does not log in after registering. Errors: `400` with `error.error.fieldErrors`, `409` when the email is taken. |
-| Log out          | `auth.logout()` forgets the session. It does not navigate: the caller decides where to go.                                                                                                                                     |
-| The token        | `auth.token()`. You do not need it: the interceptor adds `Authorization: Bearer <token>` to every request to the backend, and only to the backend.                                                                             |
+| What             | How                                                                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who is logged in | `authService.user()` (`{ id, email, displayName }` or `null`) and `authService.isLoggedIn()` are signals, so templates and `computed` update by themselves.                                                                           |
+| Log in           | `authService.login({ email, password })` returns an `Observable<User>`. A wrong email or password is an error with status `401`.                                                                                                      |
+| Register         | `authService.register({ email, password, displayName })` creates the account and logs in with it, because the backend does not log in after registering. Errors: `400` with `error.error.fieldErrors`, `409` when the email is taken. |
+| Log out          | `authService.logout()` forgets the session. It does not navigate: the caller decides where to go.                                                                                                                                     |
+| The token        | `authService.token()`. You do not need it: the interceptor adds `Authorization: Bearer <token>` to every request to the backend, and only to the backend.                                                                             |
 
 - **After a refresh:** the session is kept in `localStorage` (`safepaws.session`), so the user stays logged in. A stored session that has expired is dropped when the app starts.
 - **When the token expires:** after 24 hours, or when the backend answers `401` to a request that had the token, the user is logged out and sent to `/login?returnUrl=<the page they were on>`. A `401` on the login itself (wrong password) does not log anyone out, because no token was sent. A `403` (not your announcement) does not either.
-- **Pages:** a route that needs an account uses `canActivate: [loggedInGuard]` (see Pages above); inside a page, check `auth.isLoggedIn()` or `auth.user()` for what to show. The `/login` and `/register` pages are not part of the service.
-- **In tests:** `fakeToken(expiresAtMs)` in `services/auth.testing.ts` makes a token that looks like the ones of the backend.
+- **Pages:** a route that needs an account uses `canActivate: [loggedInGuard]` (see Pages above); inside a page, check `authService.isLoggedIn()` or `authService.user()` for what to show. The `/login` and `/register` pages are not part of the service.
+- **In tests:** `fakeToken(expiresAtMs)` in `testing/auth.testing.ts` makes a token that looks like the ones of the backend.
 
 ## Project structure
 
@@ -175,15 +176,18 @@ src/
 │   │                 profile, messages, conversation, notifications, notification settings, about, support,
 │   │                 tag, tag checkout, not found)
 │   ├── components/   reusable pieces (header, footer, notification bell, announcement card, map popup,
-│   │                 reward and boost badges, share button, tag preview, partner banners, filter bar, map)
+│   │                 reward and boost badges, share button, tag preview, partner banners, filter bar, map,
+│   │                 the search status of the list and the map, the demo cards of the checkouts)
 │   ├── services/     calls to the backend (announcements, accounts, profile, messages, sightings,
 │   │                 notifications, statistics, tag orders), route guards, the token interceptor,
 │   │                 browser location, AnnouncementSearch
 │   ├── models/       data types and labels (Announcement, Photo, User, Message, Sighting, notifications,
-│   │                 boost, statistics, tag prices and options, filters, MapPin, Coordinates)
-│   └── shared/       Leaflet icon helper, date formats (DATE_FORMAT, toDateTimeInputValue), the backend
-│                     error texts (withFullStop, backendErrorMessage), the card form (card-form.ts),
-│                     reloading a route on a new id (route-reuse.ts)
+│   │                 boost, payment, statistics, tag prices and options, filters, MapPin, Coordinates)
+│   ├── shared/       the account rules (display name, password, email), the backend error texts
+│   │                 (withFullStop, backendErrorMessage, showFieldErrors), the card form, date formats
+│   │                 (DATE_FORMAT, toDateTimeInputValue), the route id, reloading a route on a new id,
+│   │                 the Leaflet icons, the styles of the login and register pages
+│   └── testing/      test helpers: test announcements (testSummary, testAnnouncement) and fakeToken
 ├── environments/     backend URL
 └── styles.css        global styles and the CSS variables
 ```
@@ -191,11 +195,19 @@ src/
 ## Conventions
 
 - **Colors, shadows and corners:** only the CSS variables from `src/styles.css` (`var(--color-primary)`, `var(--color-text-muted)`, `var(--radius-control)`...), never hex codes. A new color is first added there as a variable, named by its role.
-- **Dates:** the `date` pipe with `DATE_FORMAT` from `shared/date-format.ts` ("30 Oct 2026, 18:00").
+- **Shared styles:** `src/styles.css` already styles the common pieces, so a page does not style them again, it only sets their spacing:
+  - page title: `<header class="page-heading">` with the `<h1>` and an optional intro `<p>`;
+  - buttons and links that look like buttons: `.button`, `.button-secondary`, `.button-danger`;
+  - form fields: `input`, `select` and `textarea` are styled everywhere, the page only sets their width; under a field, `.field-error` and `.field-hint`;
+  - messages: `.status-message` (loading, not found), `.empty-state`, `.error-message` (with `role="alert"`) and `.success-message` (with `role="status"`);
+  - `.panel` (a white box), `.back-link` ("← Back to ...") and `.photo-label` ("Lost" or "Found" on a photo).
+- **Dates:** the `date` pipe with `DATE_FORMAT` from `shared/date-format.ts` ("30 Oct 2026, 18:00"), inside a `<time [attr.datetime]>`.
 - **Types and species:** `TYPE_LABELS` and `SPECIES_LABELS` ("Lost", "Cat"), never the raw `LOST` or `CAT`.
 - **Wording:** "lost pet" for LOST, "found animal" for FOUND, "animal" when a text is about both. Every message of the app ends with a full stop; the messages of the backend have none, so they go through `withFullStop` (`shared/messages.ts`). What users write is never changed. Headings, buttons and links have no full stop.
+- **Checks:** the same rules and the same words as the backend ("Pet name must be at most 50 characters."). The account rules are in `shared/account-rules.ts`, so every form uses the same ones.
+- **Tests:** every test name starts with "should", and the test announcements come from `testing/fixtures.ts`.
 - **Formatting:** Prettier (`.prettierrc`). Before a pull request: `npm run test:coverage`, `npm run build` (no warnings) and `npm run format:check` (`npm run format` fixes it).
-- **Phone screens:** below 600px every page has a one-column layout; check new pages in DevTools with a phone size. The header has its own breakpoint at 960px (see Header).
+- **Phone screens:** only three breakpoints, `960px` (tablet), `600px` (phone) and `420px` (small phone). Below 600px every page has a one-column layout; check new pages in DevTools with a phone size.
 
 ## Map component
 
@@ -220,4 +232,4 @@ imports: [MapView];
 | `popup`              | A `<ng-template let-pin>` shown in a popup when a pin is clicked. `pin.id` finds what it stands for.                                                                                                                             |
 | `(locationSelected)` | Emits `{ latitude, longitude }` (6 decimals) where the user clicked.                                                                                                                                                             |
 
-The map does not add a pin by itself when it is clicked. The page decides: for the form, put the clicked location in `pins` and in the latitude and longitude fields. The pin colors are the `--color-lost` and `--color-found` variables in `src/styles.css`. The map is 450px high by default (380px and 320px on smaller screens), set another `height` on `app-map` to change it.
+The map does not add a pin by itself when it is clicked. The page decides: for the form, put the clicked location in `pins` and in the latitude and longitude fields. The pin colors are the `--color-lost` and `--color-found` variables in `src/styles.css`. The map is 450px high by default (380px under 960px and 320px under 420px), set another `height` on `app-map` to change it.

@@ -17,7 +17,7 @@ Decisions and team messages for the frontend cards "Announcements list", "Leafle
 ### Announcements list
 
 - **Order on the page:** the backend sorts the list (newest event date first by default), and the page shows the announcements in the order it receives them. The sorting that the page did itself while the backend sorted by creation date was removed.
-- **List type:** the list is typed from the code (`AnnouncementSummaryResponse`): `id`, `type`, `petName`, `species`, `area`, `latitude`, `longitude`, `distanceKm` (only when a location was sent), `eventDate`, `status` and `photos`. The full `Announcement` type is only for `POST /announcements` and `GET /announcements/{id}`.
+- **List type:** the list is typed from the code (`AnnouncementSummaryResponse`): `id`, `type`, `petName`, `species`, `area`, `latitude`, `longitude`, `distanceKm` (only when a location was sent), `eventDate`, `status` and `photos`. The full `Announcement` type is only for `POST /announcements` and `GET /announcements/{id}`. *(Since DEMO 3 the summary also has `reward` and `boostedUntil`.)*
 - **No mock data:** the frontend always calls the backend. The test data comes from the migrations.
 
 ### Filter bar (`frontend/src/app/components/filter-bar`)
@@ -31,7 +31,7 @@ Decisions and team messages for the frontend cards "Announcements list", "Leafle
 
 ### Map page (`/map`)
 
-- **Same results as the list:** the map page and the list page share one class, `AnnouncementSearch`, which reads the filters from the URL, asks for the location and loads the announcements. They also use the same filter bar. So `/map?species=CAT` and `/announcements?species=CAT` show the same announcements.
+- **Same results as the list:** the map page and the list page share one class, `AnnouncementSearch`, which reads the filters from the URL, asks for the location and loads the announcements. They also use the same filter bar. So `/map?species=CAT` and `/announcements?species=CAT` show the same announcements. *(Since the code cleanup they also share `<app-search-status>`, so the loading, error and empty messages are the same on both pages.)*
 - **Where the map starts:** centered on the user when the browser location is allowed. If it is refused (or still being asked), the map zooms so that all the pins fit on the screen. Changing the filters moves the map only in the second case, so it does not jump while the user explores around their own location.
 - **Pins:** one for each announcement that has coordinates, red for LOST and green for FOUND. Announcements without coordinates are counted in a note above the map, "1 announcement has no location and is not on the map."
 - **Popup:** main photo, pet name (or the species when there is no name), area, date and a "View details" button to `/announcements/:id`. That route is an assumption until the details page exists, and until then the link goes back to the list.  *(The details page is on `main` since DEMO 1, so the link works.)*
@@ -55,7 +55,7 @@ Decisions and team messages for the frontend cards "Announcements list", "Leafle
 - **Adding:** a logged-in user clicks the map, which opens the "I saw it here" form with the time set to now. The date picker cannot go before the pet was lost or into the future, and the form checks it too. An empty note is not sent.
 - **Without an account:** "I saw it here" is a link to `/login` with `returnUrl`, so the user comes back to the announcement, and clicking the map does nothing.
 - **Popup of a sighting:** the date and the time on separate lines (`DAY_FORMAT`, `TIME_FORMAT`), the note when there is one, and "Added by <name>.". "Delete" is shown to the person who added it and to the owner of the announcement, like the rule in the backend.
-- **Errors from the backend:** the messages of the backend are shown under the form with a full stop added (`withFullStop`). A sighting that somebody else already deleted (`404`) is simply taken off the map.
+- **Errors from the backend:** the messages of the backend are shown under the form with a full stop added (`withFullStop`). A sighting that somebody else already deleted (`404`) is simply taken off the map. *(Since the code cleanup this goes through `backendErrorMessage` in `shared/messages.ts`, which adds the full stop the same way and shows a general message when the backend sends none.)*
 
 ## Messages
 
@@ -78,7 +78,7 @@ Decisions and team messages for the frontend cards "Announcements list", "Leafle
 
 ### Victor
 
-> The `AuthService` is ready (frontend only, tests included). Usage is in `frontend/README.md`, "Accounts". In short: `auth.user()` and `auth.isLoggedIn()` are signals, `auth.login({ email, password })` and `auth.register({ email, password, displayName })` return an `Observable<User>` (register also logs in), and `auth.logout()` forgets the session. You never touch the token: an interceptor sends it with every request to the backend.
+> The `AuthService` is ready (frontend only, tests included). Usage is in `frontend/README.md`, "Accounts". In short: `auth.user()` and `auth.isLoggedIn()` are signals, `auth.login({ email, password })` and `auth.register({ email, password, displayName })` return an `Observable<User>` (register also logs in), and `auth.logout()` forgets the session. You never touch the token: an interceptor sends it with every request to the backend. *(Since the code cleanup the field is called `authService` in every component, so the calls are `authService.user()`, `authService.login(...)`...; the methods are the same.)*
 >
 > When the token expires, or the backend answers `401` to a request that had it, the user is logged out and sent to `/login?returnUrl=<the page they were on>`. So your login page should read `returnUrl` and go there after a successful login (the default can be `/announcements`). Until the `/login` page exists, that redirect ends on the list, with `returnUrl` left in the address.
 >

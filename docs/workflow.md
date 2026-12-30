@@ -56,14 +56,25 @@ We follow a feature-branch workflow derived from `main`:
 ## 5. Project Conventions
 
 ### Database
-- **Migrations are never edited once merged.** A fix goes in a new migration. The next free version is `V10` (kept up to date in `database.md`).
+- **Migrations are never edited once merged.** A fix goes in a new migration. The next free version is `V11` (kept up to date in `database.md`).
 - SQL and Java migrations share version numbers, and the CI guard only checks the SQL ones, so check `backend/src/main/java/db/migration/` too before choosing a number.
+
+### Backend
+- **Errors:** a service throws one of the `ApiException` subclasses (`NotFoundException`, `ForbiddenException`, `BadRequestException`, `InvalidRequestException`, `UnauthorizedException`, `PaymentException`...), never `ResponseStatusException`. `GlobalExceptionHandler` turns every one of them into the standard error body (`api.md`, section 4; ADR 016 in `decisions.md`).
+- **The logged-in user** always comes from `CurrentUserService` (`currentUser()`, `requireOwner()`), never from `SecurityContextHolder` or a request parameter.
+- **Shared rules:** a rule used by more than one request (password, display name, email, coordinates) is written once in `validation/`, with its limits and messages, and used from there. The frontend has the same rules in `shared/account-rules.ts`: change both together.
+- **Responses:** a response DTO is built with its own `from(...)` method, not field by field in the service or the controller.
+- **Tests:** use the helpers in `src/test/java/.../support/` (`TestEntities` for users and announcements, `SecurityTestSupport` to log a user in) instead of building entities or setting the security context by hand.
 
 ### Frontend
 - **Colors, shadows and corners** come only from the CSS variables in `frontend/src/styles.css` (`var(--color-primary)`, `var(--radius-control)`...). A new color is first added there as a variable, named by its role.
-- **Dates** are shown with `DATE_FORMAT` from `shared/date-format.ts` ("30 Oct 2026, 18:00").
+- **Shared styles:** the page title (`.page-heading`), the buttons (`.button`, `.button-secondary`, `.button-danger`), the form fields with `.field-error` and `.field-hint`, the messages (`.status-message`, `.empty-state`, `.error-message`, `.success-message`), `.panel`, `.back-link` and `.photo-label` are styled once in `styles.css`. A page uses them and only sets their spacing; it never reuses one of these names for something else.
+- **Screen sizes:** only the three breakpoints `960px`, `600px` and `420px`.
+- **Dates** are shown with `DATE_FORMAT` from `shared/date-format.ts` ("30 Oct 2026, 18:00"), inside a `<time datetime>`.
 - **Types and species** are shown with `TYPE_LABELS` and `SPECIES_LABELS` ("Lost", "Cat"), never the raw `LOST` or `CAT`.
-- **Wording:** "lost pet" for LOST, "found animal" for FOUND, "animal" when a text is about both, "Area" for the area field. Every message of the app ends with a full stop (backend messages go through `withFullStop`); headings, buttons and links have none, and what users write is never changed.
+- **Forms:** the account rules come from `shared/account-rules.ts`, and the backend's field errors are shown under their fields with `showFieldErrors` (`shared/messages.ts`).
+- **Wording:** "lost pet" for LOST, "found animal" for FOUND, "animal" when a text is about both, "Area" for the area field. Every message of the app ends with a full stop (backend messages go through `withFullStop` and `backendErrorMessage`); headings, buttons and links have none, and what users write is never changed.
+- **Tests:** the fake token, the logged-in user and the test announcements come from `src/app/testing/` (`auth.testing.ts`, `fixtures.ts`). Test names start with "should".
 
 ---
 
@@ -75,4 +86,4 @@ We follow a feature-branch workflow derived from `main`:
 
 ## 7. Documentation Sync
 - Whenever you finish an important feature, module, or schema change, write your decisions and the messages for the team in your own `<name>-decisions.md`: what you decided, why, and what it changes for the others.
-- Update the files in `docs/` that your change affects (`api.md`, `database.md`, `architecture.md`, `testing.md`, `usage-guide.md`) in the same PR, or in a `docs/` branch right after, so the documentation stays aligned with the codebase.
+- Update the files that your change affects in the same PR, or in a `docs/` branch right after, so the documentation stays aligned with the codebase: in `docs/` (`api.md`, `database.md`, `architecture.md`, `testing.md`, `test-plan.md`, `usage-guide.md`, `business-model.md`, and `decisions.md` for a new architectural decision), the root `README.md`, `backend/README.md`, `frontend/README.md` and `backend/auth.http`.

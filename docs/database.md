@@ -61,7 +61,7 @@ Below is the conceptual and physical ER diagram:
 ![Database Schema](db_stuff/SafePaws.drawio.png)
 
 ### Relationships
-- **Announcement to Photos (`1 : N`):** An announcement can have zero or multiple photos; each photo belongs to exactly one announcement.
+- **Announcement to Photos (`1 : N`):** An announcement can have zero to 5 photos (the limit is checked by the backend); each photo belongs to exactly one announcement.
 - **User to Announcements (`1 : N`):** A user owns zero or more announcements; each announcement has exactly one owner (`announcement.owner_id`, required since `V8`).
 - **Announcement to Messages (`1 : N`):** Every message is about one announcement and goes from one user (`sender_id`) to another (`recipient_id`). A conversation is all the messages about one announcement between the same two users.
 - **Announcement to Sightings (`1 : N`):** Every sighting belongs to one announcement and was reported by one user (`reporter_id`).
@@ -96,7 +96,7 @@ Stores lost and found pet reports.
 | `created_at` | `TIMESTAMP` | Yes | Default: `CURRENT_TIMESTAMP` | Record creation timestamp. |
 | `owner_id` | `BIGINT` | Yes | `FOREIGN KEY` references `users(id)` | The user who posted the announcement (`ownerId` in the API), set by the backend from the logged-in user. Added in V6, required since V8. |
 | `reward` | `NUMERIC(10,2)` | No | `CHECK (reward > 0)` | Reward in lei (`reward` in the API). The backend allows it only on LOST announcements, as a whole number from 1 to 10000. Added in V10. |
-| `boosted_until` | `TIMESTAMP` | No | — | End of a paid boost (`boostedUntil`); while it is in the future, the announcement comes first in the list. Added in V10. |
+| `boosted_until` | `TIMESTAMP` | No | — | End of a paid boost (`boostedUntil`). The announcement comes first in the list while this is in the future and its status is `ACTIVE` (`Announcement.isBoostedAt`). Added in V10. |
 
 ---
 
@@ -108,7 +108,7 @@ Stores user accounts (ADR 014). The name is plural because `user` is a reserved 
 | `id` | `BIGINT` | Yes | `GENERATED ALWAYS AS IDENTITY PRIMARY KEY` | Unique identifier, kept in the JWT. |
 | `email` | `VARCHAR(255)` | Yes | `UNIQUE`, `CHECK (email = lower(btrim(email)))` | Login email, saved trimmed and in lowercase by the backend. |
 | `password_hash` | `VARCHAR(60)` | Yes | — | BCrypt hash (`$2a$10$...`, 60 characters). The password itself is never stored or returned. |
-| `display_name` | `VARCHAR(50)` | Yes | Not blank | Name shown in the app. |
+| `display_name` | `VARCHAR(50)` | Yes | Not blank | Name shown in the app. The backend also requires 2 to 50 characters after trimming (`DisplayNameRules`), at register and on the profile. |
 | `created_at` | `TIMESTAMP` | Yes | Default: `CURRENT_TIMESTAMP` | Registration timestamp. |
 | `notify_latitude` | `DOUBLE PRECISION` | No | Range: `[-90, 90]` | Center of the notification area (`latitude` in `/notifications/area`). Added in V9. |
 | `notify_longitude` | `DOUBLE PRECISION` | No | Range: `[-180, 180]` | Center of the notification area (`longitude`). Added in V9. |
@@ -224,7 +224,7 @@ Messages about an announcement between two users, so they can talk without a pub
 ---
 
 ### Table: `photo`
-Stores binary image data attached to announcements.
+Stores binary image data attached to announcements. The backend allows at most 5 photos per announcement, each up to 5 MB.
 
 | Column | Type | Required | Constraints / Default | Description |
 |---|---|---|---|---|
@@ -280,6 +280,7 @@ Stores binary image data attached to announcements.
 - **Order numbers from a sequence:** `tag_order.order_number` defaults to `SP-<year>-<number>` from `tag_order_number_seq`, so two orders at the same time never get the same number. Numbers are padded to 4 digits and keep growing after 9999. The year is the year the order was placed; the numbering does not restart each year.
 - **Prices kept on the order:** a tag order saves its prices, so a later price change does not alter old orders. The checks only make sure the amounts add up; the price list is in the backend.
 - **Reward only for LOST:** the database only checks that a reward is positive. The LOST-only and whole-number rules are in the backend, so changing an announcement's type cannot fail with a database error.
+- **Boost only while active:** resolving an announcement does not empty `boosted_until`. Whether it is boosted is worked out when it is read (`ACTIVE` and `boosted_until` in the future), so a resolved announcement is not shown first, and one marked active again before the end date is boosted again, without a migration or an extra update.
 - **No Locations Table:** The location (`area`, `latitude`, `longitude`) is stored as columns on the announcement.
 - **Binary Image Storage (`BYTEA`):** Images are stored directly in PostgreSQL (see ADR 007 in `decisions.md`). Listing endpoints (`GET /announcements`) load only photo metadata, never the image bytes; individual photos are retrieved via `GET /photos/{id}`.
 - **Optional Coordinates:** In the database and the API, coordinates are optional and `area` is mandatory. If coordinates are provided, both latitude and longitude must be present together (`ck_announcement_coordinates`). The frontend form requires the user to pick a location on the map, but announcements created directly through the API can have no coordinates; they are left out of location searches and the map.

@@ -11,5 +11,5 @@ This folder contains the documentation for SafePaws:
 - [`decisions.md`](decisions.md) – important decisions and the reasons behind them
 - [`meetings.md`](meetings.md) – notes from team and mentor meetings
 - [`testing.md`](testing.md) – automated tests, manual test scenarios and how to report bugs
-- [`test-plan.md`](test-plan.md) – the test plan for rewards, boosts, tags and the public pages
+- [`test-plan.md`](test-plan.md) – the test plan for rewards, boosts, tags and the public pages, and the checks added after the code cleanup
 - [`decisions/`](decisions/) – per-person decision notes and messages for the team (database, frontend, backend, poster)
