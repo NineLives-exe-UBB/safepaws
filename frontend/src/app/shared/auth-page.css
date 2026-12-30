@@ -1,3 +1,4 @@
+/* The login and register pages: one card in the middle of the page */
 .auth-page {
   display: flex;
   justify-content: center;
@@ -44,20 +45,7 @@
 }
 
 .form-group input {
-  box-sizing: border-box;
   width: 100%;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-focus);
 }
 
 .auth-footer {

@@ -14,7 +14,9 @@
   }
 
   @case ('error') {
-    <p class="error-message">Could not load the announcement. Please try again later.</p>
+    <p class="error-message" role="alert">
+      Could not load the announcement. Please try again later.
+    </p>
   }
 
   @case ('loaded') {
@@ -155,7 +157,7 @@
           </div>
 
           @if (statusError()) {
-            <p class="error-message">Could not update the status. Please try again.</p>
+            <p class="error-message" role="alert">Could not update the status. Please try again.</p>
           }
         </section>
 

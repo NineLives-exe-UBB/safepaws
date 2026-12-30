@@ -1,18 +1,6 @@
 .conversation-page {
-  max-width: 850px;
+  max-width: 760px;
   margin: 0 auto;
-}
-
-.back-link {
-  display: inline-block;
-  margin-bottom: 16px;
-  color: var(--color-primary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.back-link:hover {
-  text-decoration: underline;
 }
 
 .conversation-panel {
@@ -101,20 +89,6 @@
 
 .message-form textarea {
   width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.message-form textarea:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-focus);
 }
 
 .form-footer {

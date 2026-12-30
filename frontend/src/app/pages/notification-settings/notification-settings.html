@@ -1,13 +1,13 @@
 <section class="settings">
-  <h1>Notification settings</h1>
-  <p class="intro">
-    Choose an area to get a notification for every new announcement that is posted inside it.
-  </p>
+  <header class="page-heading">
+    <h1>Notification settings</h1>
+    <p>Choose an area to get a notification for every new announcement that is posted inside it.</p>
+  </header>
 
   @if (loading()) {
     <p class="status-message">Loading your area...</p>
   } @else {
-    <div class="card">
+    <div class="panel">
       @if (savedArea(); as area) {
         <p class="current">
           Your saved area has a radius of {{ area.radiusKm }} km. The map shows it.

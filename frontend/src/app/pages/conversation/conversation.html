@@ -8,7 +8,7 @@
     </header>
 
     @if (error()) {
-      <p class="error-message">{{ error() }}</p>
+      <p class="error-message" role="alert">{{ error() }}</p>
     }
 
     <div class="message-list" #messageList>
@@ -55,7 +55,7 @@
       </div>
 
       @if (sendError()) {
-        <p class="error-message">{{ sendError() }}</p>
+        <p class="error-message" role="alert">{{ sendError() }}</p>
       }
     </form>
   </section>

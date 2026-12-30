@@ -8,7 +8,7 @@ import { AuthService, safeReturnUrl } from '../../services/auth.service';
   selector: 'app-login',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
-  styleUrl: './login.css',
+  styleUrl: '../../shared/auth-page.css',
 })
 export class Login {
   private readonly fb = inject(FormBuilder);
