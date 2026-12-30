@@ -27,8 +27,8 @@ class UserAccountsMigrationTest {
     private static final List<String> DEMO_EMAILS =
             List.of("ana@safepaws.dev", "mihai@safepaws.dev", "elena@safepaws.dev");
 
-    // The demo announcements from V2 and V3 use the placeholder phones 0700000001 to 0700000022
-    private static final String DEMO_ANNOUNCEMENT = "contact_phone BETWEEN '0700000001' AND '0700000022'";
+    // The 22 demo announcements of V2 and V3 have the ids 1 to 22 on a fresh database
+    private static final String DEMO_ANNOUNCEMENT = "id BETWEEN 1 AND 22";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -75,7 +75,7 @@ class UserAccountsMigrationTest {
     void everyAnnouncementNeedsAnOwner() {
         assertThat(count("SELECT count(*) FROM announcement WHERE owner_id IS NULL")).isZero();
         assertThatThrownBy(() -> jdbcTemplate.update(
-                "UPDATE announcement SET owner_id = NULL WHERE contact_phone = '0700000001'"))
+                "UPDATE announcement SET owner_id = NULL WHERE id = 1"))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -90,7 +90,7 @@ class UserAccountsMigrationTest {
     @Test
     void ownerMustBeAnExistingUser() {
         assertThatThrownBy(() -> jdbcTemplate.update(
-                "UPDATE announcement SET owner_id = -1 WHERE contact_phone = '0700000001'"))
+                "UPDATE announcement SET owner_id = -1 WHERE id = 1"))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

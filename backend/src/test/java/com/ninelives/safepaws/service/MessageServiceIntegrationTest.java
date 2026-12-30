@@ -50,7 +50,7 @@ class MessageServiceIntegrationTest {
 
     @BeforeEach
     void findTheDemoData() {
-        mitzi = jdbcTemplate.queryForObject("SELECT id FROM announcement WHERE contact_phone = '0700000001'", Long.class);
+        mitzi = jdbcTemplate.queryForObject("SELECT id FROM announcement WHERE pet_name = 'Mitzi'", Long.class);
         ana = idOf("ana@safepaws.dev");
         mihai = idOf("mihai@safepaws.dev");
         elena = idOf("elena@safepaws.dev");

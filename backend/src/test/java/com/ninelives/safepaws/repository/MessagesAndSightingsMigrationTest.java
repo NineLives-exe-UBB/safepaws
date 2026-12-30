@@ -36,7 +36,7 @@ class MessagesAndSightingsMigrationTest {
     @BeforeEach
     void findDemoRows() {
         announcementId = jdbcTemplate.queryForObject(
-                "SELECT id FROM announcement WHERE contact_phone = '0700000001'", Long.class);
+                "SELECT id FROM announcement WHERE pet_name = 'Mitzi'", Long.class);
         ana = userId("ana@safepaws.dev");
         mihai = userId("mihai@safepaws.dev");
     }

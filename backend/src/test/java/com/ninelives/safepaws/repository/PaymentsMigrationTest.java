@@ -44,7 +44,7 @@ class PaymentsMigrationTest {
     @BeforeEach
     void findDemoRows() {
         ana = jdbcTemplate.queryForObject("SELECT id FROM users WHERE email = 'ana@safepaws.dev'", Long.class);
-        mitzi = jdbcTemplate.queryForObject("SELECT id FROM announcement WHERE contact_phone = '0700000001'", Long.class);
+        mitzi = jdbcTemplate.queryForObject("SELECT id FROM announcement WHERE pet_name = 'Mitzi'", Long.class);
     }
 
     private long count(String sql, Object... args) {

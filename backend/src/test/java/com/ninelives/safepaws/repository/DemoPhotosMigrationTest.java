@@ -35,12 +35,11 @@ class DemoPhotosMigrationTest {
         return jdbcTemplate.queryForObject(sql, Long.class);
     }
 
-    private long photosOf(String contactPhone) {
+    private long photosOf(long announcementId) {
         return jdbcTemplate.queryForObject("""
                 SELECT count(*) FROM photo p
-                JOIN announcement a ON a.id = p.announcement_id
-                WHERE a.contact_phone = ?
-                """, Long.class, contactPhone);
+                WHERE p.announcement_id = ?
+                """, Long.class, announcementId);
     }
 
     @Test
@@ -56,9 +55,9 @@ class DemoPhotosMigrationTest {
 
     @Test
     void someAnnouncementsHaveAGallery() {
-        assertThat(photosOf("0700000009")).isEqualTo(2);
-        assertThat(photosOf("0700000013")).isEqualTo(2);
-        assertThat(photosOf("0700000021")).isEqualTo(2);
+        assertThat(photosOf(9)).isEqualTo(2);
+        assertThat(photosOf(13)).isEqualTo(2);
+        assertThat(photosOf(21)).isEqualTo(2);
     }
 
     @Test
@@ -80,9 +79,12 @@ class DemoPhotosMigrationTest {
         Context context = mock(Context.class);
         when(context.getConnection()).thenReturn(DataSourceUtils.getConnection(dataSource));
 
+        // V4 finds the demo announcements by their old placeholder phones, which V11 replaced
+        jdbcTemplate.update("UPDATE announcement SET contact_phone = '0700000021' WHERE id = 21");
+
         new V4__Seed_demo_photos().migrate(context);
 
-        assertThat(photosOf("0700000021")).isEqualTo(4);
+        assertThat(photosOf(21)).isEqualTo(4);
         assertThat(count("""
                 SELECT count(*) FROM announcement a
                 WHERE (SELECT count(*) FROM photo p WHERE p.announcement_id = a.id AND p.is_main) <> 1
