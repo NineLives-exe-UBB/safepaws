@@ -98,7 +98,7 @@ describe('Header', () => {
       link.getAttribute('href'),
     );
 
-    expect(hrefs).toEqual(['/announcements', '/map', '/about', '/login', '/register']);
+    expect(hrefs).toEqual(['/announcements', '/map', '/login', '/register']);
   });
 
   it('should show the Messages link when logged in', () => {
@@ -121,7 +121,7 @@ describe('Header', () => {
     expect(hrefs).not.toContain('/register');
   });
 
-  it('should show the post announcement link when logged in', () => {
+  it('should show the user name when logged in', () => {
     loggedIn.set(true);
     currentUser.set({
       id: 1,
@@ -180,10 +180,6 @@ describe('Header', () => {
 
   it('should highlight only the map link on the map page', async () => {
     expect(await activeLinks('/map')).toEqual(['/map']);
-  });
-
-  it('should highlight the About link on the About page', async () => {
-    expect(await activeLinks('/about')).toEqual(['/about']);
   });
 
   it('should highlight the Messages link on the messages page', async () => {
@@ -245,17 +241,85 @@ describe('Header', () => {
     expect(compiled.querySelector('app-notification-bell')).toBeNull();
   });
 
+  function openMenu(): void {
+    compiled.querySelector<HTMLButtonElement>('.account-button')!.click();
+    fixture.detectChanges();
+  }
+
+  it('should keep Profile and Log out in a closed menu under the user name', async () => {
+    await logIn();
+
+    const button = compiled.querySelector('.account-button');
+
+    expect(button?.textContent).toContain('Test User');
+    expect(button?.getAttribute('aria-expanded')).toBe('false');
+    expect(compiled.querySelector('.menu')).toBeNull();
+  });
+
+  it('should open the menu with Profile and Log out', async () => {
+    await logIn();
+
+    openMenu();
+
+    expect(compiled.querySelector('.account-button')?.getAttribute('aria-expanded')).toBe('true');
+    expect(compiled.querySelector('.menu a')?.getAttribute('href')).toBe('/profile');
+    expect(compiled.querySelector('.menu .logout-button')?.textContent).toContain('Log out');
+  });
+
+  it('should close the menu when the user name is clicked again', async () => {
+    await logIn();
+    openMenu();
+
+    openMenu();
+
+    expect(compiled.querySelector('.menu')).toBeNull();
+  });
+
+  it('should close the menu with Escape', async () => {
+    await logIn();
+    openMenu();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('.menu')).toBeNull();
+  });
+
+  it('should close the menu on a click outside it', async () => {
+    await logIn();
+    openMenu();
+
+    compiled
+      .querySelector<HTMLElement>('.brand')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('.menu')).toBeNull();
+  });
+
+  it('should close the menu when another page opens', async () => {
+    await logIn();
+    openMenu();
+
+    await TestBed.inject(Router).navigateByUrl('/map');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('.menu')).toBeNull();
+  });
+
   it('should log out and go to the announcements', async () => {
     await logIn();
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigate');
+    openMenu();
 
     compiled.querySelector<HTMLButtonElement>('.logout-button')!.click();
     fixture.detectChanges();
 
     expect(loggedIn()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/announcements']);
-    expect(compiled.querySelector('.logout-button')).toBeNull();
+    expect(compiled.querySelector('.account')).toBeNull();
   });
 
   it('should not show the user name and Log out when logged out', () => {

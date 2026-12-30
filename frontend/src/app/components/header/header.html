@@ -11,7 +11,6 @@
     </a>
 
     <a routerLink="/map" routerLinkActive="active">Map</a>
-    <a routerLink="/about" routerLinkActive="active" class="about-link">About</a>
     @if (authService.isLoggedIn()) {
       <a routerLink="/messages" routerLinkActive="active" class="messages-link">
         Messages
@@ -22,7 +21,7 @@
 
       <app-notification-bell />
 
-      <a routerLink="/announcements/new" routerLinkActive="active">
+      <a class="post-link" routerLink="/announcements/new" routerLinkActive="active">
         <span class="long-label">Post announcement</span>
         <span class="short-label">Post</span>
       </a>
@@ -33,10 +32,24 @@
   </nav>
 
   @if (authService.isLoggedIn()) {
-    <div class="account">
-      <span class="user-name">{{ authService.user()?.displayName }}</span>
-      <a class="profile-link" routerLink="/profile" routerLinkActive="active">Profile</a>
-      <button type="button" class="logout-button" (click)="logout()">Log out</button>
+    <div class="account" #account>
+      <button
+        type="button"
+        class="account-button"
+        aria-controls="account-menu"
+        [attr.aria-expanded]="isMenuOpen()"
+        (click)="toggleMenu()"
+      >
+        <span class="user-name">{{ authService.user()?.displayName }}</span>
+        <span class="caret" aria-hidden="true">▾</span>
+      </button>
+
+      @if (isMenuOpen()) {
+        <div class="menu" id="account-menu">
+          <a class="menu-item" routerLink="/profile" routerLinkActive="active">Profile</a>
+          <button type="button" class="menu-item logout-button" (click)="logout()">Log out</button>
+        </div>
+      }
     </div>
   }
 </header>
