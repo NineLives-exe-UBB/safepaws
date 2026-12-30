@@ -258,7 +258,7 @@ input[readonly] {
 }
 
 /* "Lost" or "Found" on the photo of an announcement */
-.type-label {
+.photo-label {
   position: absolute;
   top: 12px;
   left: 12px;
@@ -270,11 +270,11 @@ input[readonly] {
   text-transform: uppercase;
 }
 
-.type-label.lost {
+.photo-label.lost {
   background-color: var(--color-lost);
 }
 
-.type-label.found {
+.photo-label.found {
   background-color: var(--color-found);
 }
 

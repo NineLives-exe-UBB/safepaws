@@ -85,7 +85,7 @@ describe('AnnouncementCard', () => {
 
   it('should show the readable LOST label', async () => {
     const compiled = await render(announcement);
-    const label = compiled.querySelector('.type-label');
+    const label = compiled.querySelector('.photo-label');
 
     expect(label?.textContent?.trim()).toBe('Lost');
     expect(label?.classList).toContain('lost');
@@ -93,7 +93,7 @@ describe('AnnouncementCard', () => {
 
   it('should show the readable FOUND label', async () => {
     const compiled = await render({ ...announcement, type: 'FOUND' });
-    const label = compiled.querySelector('.type-label');
+    const label = compiled.querySelector('.photo-label');
 
     expect(label?.textContent?.trim()).toBe('Found');
     expect(label?.classList).toContain('found');
