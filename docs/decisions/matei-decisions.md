@@ -137,7 +137,7 @@ Migration `V9__notifications_and_optional_phone.sql`. The columns, indexes and d
 
 #### Crișan
 
-> `V9` is ready for your card. The area is on `users`: `notify_latitude`, `notify_longitude` (`DOUBLE PRECISION`) and `notify_radius_km` (`INTEGER`, 1 to 20). Set all three or none, otherwise the database rejects the update; `DELETE /notifications/area` sets all three to null. Notifications are in the `notification` table: `id`, `user_id`, `announcement_id`, `created_at`, `read_at` (null = unread, so `"read"` is `read_at != null`). `uq_notification_user_announcement` allows one notification per user per announcement. For the unread count, `WHERE user_id = ? AND read_at IS NULL` uses the index `idx_notification_unread`. The distance check can reuse the Haversine formula in `AnnouncementService`. Remember: no notification for the author, and none for an announcement without coordinates.
+> `V9` is ready for your card. The area is on `users`: `notify_latitude`, `notify_longitude` (`DOUBLE PRECISION`) and `notify_radius_km` (`INTEGER`, 1 to 20). Set all three or none, otherwise the database rejects the update; `DELETE /notifications/area` sets all three to null. Notifications are in the `notification` table: `id`, `user_id`, `announcement_id`, `created_at`, `read_at` (null = unread, so `"read"` is `read_at != null`). `uq_notification_user_announcement` allows one notification per user per announcement. For the unread count, `WHERE user_id = ? AND read_at IS NULL` uses the index `idx_notification_unread`. The distance check can reuse the Haversine formula in `AnnouncementService`. Remember: no notification for the author, and none for an announcement without coordinates. (The formula is now in `GeoDistance`, used by both services.)
 >
 > About the CI migration guard: it flags `ALTER TABLE ... DROP NOT NULL` on one line as destructive, even though no data is deleted. `V9` splits it over two lines. If you want, the check could ignore `DROP NOT NULL` and `DROP DEFAULT`.
 
@@ -196,7 +196,7 @@ Migration `V10__payments_tags_and_rewards.sql`. The columns, indexes, test cards
 
 #### Alexandru
 
-> `announcement.reward` is `NUMERIC(10,2)`, nullable, so map it to `BigDecimal`; the database only rejects 0 and negative values. For `/api/stats` on a fresh database: `reunited` 5, `activeLost` 7, `activeFound` 9, `sightings` 4, `users` 3.
+> `announcement.reward` is `NUMERIC(10,2)`, nullable, so map it to `BigDecimal`; the database only rejects 0 and negative values. For `/api/stats` on a fresh database: `reunited` 5, `activeLost` 7, `activeFound` 9, `sightings` 4, `users` 3. (Corrected: the endpoint is now `GET /stats`, without the `/api` prefix, and `activeLost` is 8: 12 LOST, of which 6, 10, 17 and 21 are resolved. With 9 active FOUND that makes the 17 active announcements.)
 
 #### Luca and Vanessza
 

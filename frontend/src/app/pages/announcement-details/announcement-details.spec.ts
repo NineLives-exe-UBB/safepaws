@@ -14,30 +14,19 @@ import { AuthService } from '../../services/auth.service';
 import { SightingService } from '../../services/sighting.service';
 import { Sighting, SightingRequest } from '../../models/sighting.model';
 import { MapView } from '../../components/map/map';
+import { testAnnouncement } from '../../testing/fixtures';
 
 describe('AnnouncementDetails', () => {
-  const announcement: Announcement = {
-    id: 9,
-    ownerId: 5,
-    type: 'LOST',
-    species: 'CAT',
-    petName: 'Misi',
+  const announcement = testAnnouncement({
     breed: 'European',
     color: 'Grey with white paws',
     distinctiveMarks: 'Red collar',
-    eventDate: '2026-10-30T18:00:00',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    area: 'Mănăștur, Cluj-Napoca',
-    contactName: 'Ana Pop',
     contactPhone: '0712345678',
-    status: 'ACTIVE',
-    createdAt: '2026-11-01T14:30:00',
     photos: [
       { id: 1, url: '/photos/1', isMain: false },
       { id: 2, url: '/photos/2', isMain: true },
     ],
-  };
+  });
 
   const currentUser = signal<User | null>({
     id: 5,
@@ -140,7 +129,7 @@ describe('AnnouncementDetails', () => {
       getById.mockReturnValue(new Subject<Announcement>());
       await render();
 
-      expect(text('.message')).toBe('Loading announcement...');
+      expect(text('.status-message')).toBe('Loading announcement...');
     });
 
     it.each(['abc', '0', '-3', '1.5', null])(
@@ -164,7 +153,7 @@ describe('AnnouncementDetails', () => {
       getById.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
       await render();
 
-      expect(text('.message.error')).toBe(
+      expect(text('.error-message')).toBe(
         'Could not load the announcement. Please try again later.',
       );
     });
@@ -326,7 +315,7 @@ describe('AnnouncementDetails', () => {
   });
 
   describe('status', () => {
-    const statusButton = () => element.querySelector<HTMLButtonElement>('.button.secondary')!;
+    const statusButton = () => element.querySelector<HTMLButtonElement>('.status-button')!;
 
     it('should show the status button to the owner', async () => {
       await render();
@@ -344,7 +333,7 @@ describe('AnnouncementDetails', () => {
 
       await render();
 
-      expect(element.querySelector('.button.secondary')).toBeNull();
+      expect(element.querySelector('.status-button')).toBeNull();
       expect(updateStatus).not.toHaveBeenCalled();
     });
 
@@ -353,7 +342,7 @@ describe('AnnouncementDetails', () => {
 
       await render();
 
-      expect(element.querySelector('.button.secondary')).toBeNull();
+      expect(element.querySelector('.status-button')).toBeNull();
       expect(updateStatus).not.toHaveBeenCalled();
     });
 
@@ -400,7 +389,7 @@ describe('AnnouncementDetails', () => {
       statusButton().click();
       await fixture.whenStable();
 
-      expect(text('.status-error')).toBe('Could not update the status. Please try again.');
+      expect(text('.error-message')).toBe('Could not update the status. Please try again.');
       expect(element.querySelector('.resolved-badge')).toBeNull();
       expect(statusButton().disabled).toBe(false);
     });
@@ -664,7 +653,7 @@ describe('AnnouncementDetails', () => {
 
     describe('deleting', () => {
       const deleteButton = () =>
-        element.querySelector<HTMLButtonElement>('.leaflet-popup .button.danger');
+        element.querySelector<HTMLButtonElement>('.leaflet-popup .button-danger');
 
       async function open(index: number): Promise<void> {
         markers()[index].openPopup();
@@ -755,18 +744,6 @@ describe('AnnouncementDetails', () => {
         expect(element.querySelector('.sighting-error')).toBeNull();
         expect(markers()).toHaveLength(3);
       });
-
-      it('should not delete when the user is not allowed to', async () => {
-        currentUser.set(otherUser);
-        await render();
-        const page = fixture.componentInstance as unknown as {
-          deleteSighting(sighting: Sighting): void;
-        };
-
-        page.deleteSighting(trail[2]);
-
-        expect(deleteSighting).not.toHaveBeenCalled();
-      });
     });
 
     describe('without an account', () => {
@@ -825,7 +802,7 @@ describe('AnnouncementDetails', () => {
         await render();
         await click(46.78, 23.63);
 
-        element.querySelector<HTMLButtonElement>('.sighting-form .secondary')!.click();
+        element.querySelector<HTMLButtonElement>('.sighting-form .button-secondary')!.click();
         await fixture.whenStable();
 
         expect(element.querySelector('.sighting-form')).toBeNull();
@@ -989,12 +966,10 @@ describe('AnnouncementDetails', () => {
         );
       });
 
-      it('should not save without a place', async () => {
+      it('should not show the sighting form before a place is chosen', async () => {
         await render();
-        const page = fixture.componentInstance as unknown as { saveSighting(): void };
 
-        page.saveSighting();
-
+        expect(element.querySelector('.sighting-form')).toBeNull();
         expect(createSighting).not.toHaveBeenCalled();
       });
 
@@ -1011,7 +986,7 @@ describe('AnnouncementDetails', () => {
 
         markers()[1].openPopup();
         await fixture.whenStable();
-        element.querySelector<HTMLButtonElement>('.leaflet-popup .button.danger')!.click();
+        element.querySelector<HTMLButtonElement>('.leaflet-popup .button-danger')!.click();
         await fixture.whenStable();
 
         expect(element.querySelector('.sighting-success')).toBeNull();

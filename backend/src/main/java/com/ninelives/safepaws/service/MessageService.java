@@ -5,6 +5,7 @@ import com.ninelives.safepaws.dto.ConversationResponse;
 import com.ninelives.safepaws.dto.MessageRequest;
 import com.ninelives.safepaws.dto.MessageResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.ForbiddenException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.Message;
@@ -12,10 +13,8 @@ import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.AnnouncementRepository;
 import com.ninelives.safepaws.repository.MessageRepository;
 import com.ninelives.safepaws.repository.UserRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -70,7 +69,7 @@ public class MessageService {
         } else {
             // the only conversation a non-owner can write in is their own one with the owner
             if (request.recipientId() != null && !request.recipientId().equals(ownerId)) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, CANNOT_WRITE);
+                throw new ForbiddenException(CANNOT_WRITE);
             }
             recipientId = ownerId;
         }
@@ -101,7 +100,7 @@ public class MessageService {
 
         // every conversation is between the owner and one other person
         if (!me.equals(ownerId) && !otherId.equals(ownerId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, CANNOT_READ);
+            throw new ForbiddenException(CANNOT_READ);
         }
 
         messageRepository.markAsRead(announcementId, me, otherId, LocalDateTime.now());

@@ -3,15 +3,14 @@ package com.ninelives.safepaws.service;
 import com.ninelives.safepaws.dto.NotificationAreaRequest;
 import com.ninelives.safepaws.dto.NotificationAreaResponse;
 import com.ninelives.safepaws.dto.NotificationResponse;
+import com.ninelives.safepaws.exception.NotFoundException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.Notification;
 import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.NotificationRepository;
 import com.ninelives.safepaws.repository.UserRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -45,9 +44,9 @@ public class NotificationService {
     public NotificationAreaResponse getArea() {
         User user = currentUserService.currentUser();
         if (!user.hasNotifyArea()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, AREA_NOT_SET);
+            throw new NotFoundException(AREA_NOT_SET);
         }
-        return toAreaResponse(user);
+        return NotificationAreaResponse.from(user);
     }
 
     /**
@@ -60,7 +59,7 @@ public class NotificationService {
         user.setNotifyLongitude(request.longitude());
         user.setNotifyRadiusKm(request.radiusKm().intValue()); // a whole number, checked by @WholeNumber
         userRepository.save(user);
-        return toAreaResponse(user);
+        return NotificationAreaResponse.from(user);
     }
 
     /**
@@ -100,8 +99,7 @@ public class NotificationService {
     public void markAsRead(Long notificationId) {
         Long userId = currentUserService.currentUserId();
         Notification notification = notificationRepository.findByIdAndUserId(notificationId, userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, NOTIFICATION_NOT_FOUND + notificationId));
+                .orElseThrow(() -> new NotFoundException(NOTIFICATION_NOT_FOUND + notificationId));
         if (notification.getReadAt() == null) {
             notification.setReadAt(LocalDateTime.now());
             notificationRepository.save(notification);
@@ -148,12 +146,5 @@ public class NotificationService {
                 notificationRepository.save(new Notification(candidate, announcement));
             }
         }
-    }
-
-    private static NotificationAreaResponse toAreaResponse(User user) {
-        return new NotificationAreaResponse(
-                user.getNotifyLatitude(),
-                user.getNotifyLongitude(),
-                user.getNotifyRadiusKm());
     }
 }

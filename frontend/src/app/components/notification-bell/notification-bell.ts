@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink } from '@angular/router';
 import { catchError, filter, merge, of, Subject, switchMap, timer } from 'rxjs';
 
-import { TYPE_LABELS } from '../../models/announcement-filters.model';
+import { TYPE_LABELS } from '../../models/announcement.model';
 import { SPECIES_LABELS } from '../../models/announcement.model';
 import { AreaNotification } from '../../models/notification.model';
 import { NotificationService } from '../../services/notification.service';

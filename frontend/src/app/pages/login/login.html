@@ -41,17 +41,17 @@
       </div>
 
       @if (errorMessage()) {
-        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+        <p class="error-message" role="alert">{{ errorMessage() }}</p>
       }
 
-      <button type="submit" [disabled]="submitting()">
+      <button class="button" type="submit" [disabled]="submitting()">
         {{ submitting() ? 'Logging in...' : 'Log in' }}
       </button>
     </form>
 
     <p class="auth-footer">
       Don't have an account?
-      <a routerLink="/register" queryParamsHandling="preserve"> Create an account </a>
+      <a routerLink="/register" queryParamsHandling="preserve">Create an account</a>
     </p>
   </div>
 </section>

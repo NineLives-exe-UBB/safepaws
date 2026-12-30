@@ -9,28 +9,10 @@ import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
 import { LocationService } from '../../services/location.service';
 import { AnnouncementForm } from './announcement-form';
+import { testAnnouncement } from '../../testing/fixtures';
 
 describe('AnnouncementForm (reward)', () => {
-  const announcement: Announcement = {
-    id: 9,
-    ownerId: 5,
-    type: 'LOST',
-    species: 'CAT',
-    petName: 'Misi',
-    breed: null,
-    color: null,
-    distinctiveMarks: null,
-    eventDate: '2026-10-30T18:00:00',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    area: 'Mănăștur, Cluj-Napoca',
-    contactName: 'Ana Pop',
-    contactPhone: null,
-    status: 'ACTIVE',
-    createdAt: '2026-11-01T14:30:00',
-    photos: [],
-    reward: 200,
-  };
+  const announcement = testAnnouncement({ reward: 200 });
 
   let update: Mock<(id: number, request: AnnouncementRequest) => unknown>;
   let fixture: ComponentFixture<AnnouncementForm>;
@@ -116,7 +98,7 @@ describe('AnnouncementForm (reward)', () => {
     await submit();
 
     expect(update).not.toHaveBeenCalled();
-    expect(element.textContent).toContain('Enter a whole number from 1 to 10000.');
+    expect(element.textContent).toContain('Reward must be a whole number between 1 and 10000 lei.');
   });
 
   it('should be only for a lost pet, and not block a found animal', async () => {

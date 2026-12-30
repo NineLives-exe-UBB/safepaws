@@ -1,6 +1,7 @@
+import { CardDetails, PaymentMethod } from './payment.model';
+
 export type TagShape = 'ROUND' | 'BONE' | 'HEART';
 export type TagColor = 'SILVER' | 'PINK' | 'TURQUOISE' | 'GOLD';
-export type PaymentMethod = 'CARD' | 'CASH_ON_DELIVERY';
 
 /** In the order they are offered; the first one is the default. */
 export const TAG_SHAPES: TagShape[] = ['ROUND', 'BONE', 'HEART'];
@@ -92,7 +93,7 @@ export function priceBreakdown({ shape, color, quantity }: TagChoices): string {
 }
 
 /** The choices in the URL of the checkout, so they are kept through the login. */
-export function toQueryParams(choices: TagChoices): Record<string, string> {
+export function tagChoicesToQueryParams(choices: TagChoices): Record<string, string> {
   return {
     name: choices.petName.trim(),
     shape: choices.shape,
@@ -102,7 +103,7 @@ export function toQueryParams(choices: TagChoices): Record<string, string> {
 }
 
 /** The choices from the URL of the checkout, or null when one of them is missing or wrong. */
-export function fromQueryParams(get: (name: string) => string | null): TagChoices | null {
+export function tagChoicesFromQueryParams(get: (name: string) => string | null): TagChoices | null {
   const petName = get('name')?.trim() ?? '';
   const shape = get('shape') as TagShape;
   const color = get('color') as TagColor;
@@ -166,18 +167,7 @@ export const COUNTIES: string[] = [
   'Vrancea',
 ];
 
-/** The same card fields as for the boost. Demo cards only, no real payment. */
-export interface CardDetails {
-  /** Digits only. */
-  cardNumber: string;
-  holderName: string;
-  expMonth: number;
-  /** With the century, e.g. 2030. */
-  expYear: number;
-  cvc: string;
-}
-
-/** The body of POST /api/tag-orders. The prices are not sent: the backend calculates them. */
+/** The body of POST /tag-orders. The prices are not sent: the backend calculates them. */
 export interface TagOrderRequest {
   petName: string;
   shape: TagShape;

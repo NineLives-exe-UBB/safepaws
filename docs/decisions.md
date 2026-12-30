@@ -26,7 +26,7 @@ This document records the architectural, technological, and procedural decisions
 - **Decision:** Use PostgreSQL 17 as the relational database engine, with the schema managed by Flyway migrations (`backend/src/main/resources/db/migration`). The schema has two tables:
   - `announcement` — one lost or found report. The location is stored as columns on this table: `area` (required text, "Neighborhood, City") and the optional `latitude` / `longitude` pair, which must be set together. The reporter's contact details (`contact_name`, `contact_phone`) are also columns here; there is no users table.
   - `photo` — the images of an announcement (`announcement_id` foreign key with `ON DELETE CASCADE`), at most one with `is_main = true` per announcement. See ADR 007.
-- **Consequences:** Solid transaction guarantees, performant indexing, and native compatibility with Spring Data JPA and Hibernate. Users or separate locations would need new tables in a new migration. *(Since DEMO 2 the schema also has `users` (V6, ADR 014), `message` and `sighting` (V7) and `notification` (V9); see `database.md`.)*
+- **Consequences:** Solid transaction guarantees, performant indexing, and native compatibility with Spring Data JPA and Hibernate. Users or separate locations would need new tables in a new migration. *(Since DEMO 2 the schema also has `users` (V6, ADR 014), `message` and `sighting` (V7) and `notification` (V9), and since DEMO 3 `demo_card`, `tag_order` and `payment` (V10); see `database.md`.)*
 
 ---
 
@@ -60,12 +60,12 @@ This document records the architectural, technological, and procedural decisions
 - **Status:** Accepted
 - **Context:** Announcements need one or more photos, which have to be uploaded, shown on the cards and map popups, and printed on the poster.
 - **Decision:** Store the image bytes in PostgreSQL, in the `photo.data` column (`BYTEA`), not on disk or in an external storage service.
-  - Only `image/jpeg` and `image/png` are accepted (database `CHECK` constraint, plus a magic-byte check in `PhotoService`), max 5 MB per file and 25 MB per request (`application.properties`).
+  - Only `image/jpeg` and `image/png` are accepted (database `CHECK` constraint, plus a magic-byte check in `PhotoService`), max 5 MB per file and 30 MB per request (`application.properties`), and at most 5 photos per announcement (`PhotoService`, counting the photos it already has).
   - The first photo uploaded to an announcement without a main photo becomes the main one; a partial unique index (`uq_photo_main_per_announcement`) allows at most one main photo per announcement.
   - Lists never load the bytes: `PhotoRepository.findMetadataByAnnouncementIds` selects only the metadata (`PhotoMetadata`) for all listed announcements in one query, and responses link to each image as `/photos/{id}`. `GET /photos/{id}` returns the bytes with the stored content type.
   - Demo photos are loaded by the Java Flyway migration `V4__Seed_demo_photos.java` from `backend/src/main/resources/db/demo-photos/`.
 - **Rationale:** Per `database.md`: storing images in the database keeps the development setup portable, makes a container reset (`docker compose down -v`) reset the photos too, and keeps migrations self-contained.
-- **Consequences:** No file storage to configure and no files that can get out of sync with the rows; deleting an announcement deletes its photos (`ON DELETE CASCADE`). The database grows with every image, and every image request goes through the backend and the database. To limit this, `GET /photos/{id}` sends `Cache-Control: max-age=86400`, so the browser keeps a photo for a day (a photo never changes once uploaded).
+- **Consequences:** No file storage to configure and no files that can get out of sync with the rows; deleting an announcement deletes its photos (`ON DELETE CASCADE`). The database grows with every image, and every image request goes through the backend and the database. To limit this, `GET /photos/{id}` sends `Cache-Control: max-age=86400`, so the browser keeps a photo for a day (a photo never changes once uploaded), and the 5-photo limit keeps one announcement at most 25 MB.
 
 ---
 
@@ -115,8 +115,9 @@ This document records the architectural, technological, and procedural decisions
 - **Status:** Accepted
 - **Context:** Each component had its own hard-coded colors, so the same green was written in many places and near-identical greys had appeared.
 - **Decision:** Every color, shadow and corner radius is a CSS variable in `frontend/src/styles.css`, named by its role (`--color-primary`, `--color-text-muted`, `--color-error`, `--radius-control`...). Components only use `var(...)`. Dates use one format (`DATE_FORMAT` in `shared/date-format.ts`), and types and species are shown with `TYPE_LABELS` and `SPECIES_LABELS`.
-- **Rationale:** From `decisions/vanessza-decisions.md`: one place to change the look of the app, and the same meaning always has the same color (`--color-error` stays separate from `--color-lost`, although both are red today).
-- **Consequences:** A new color is added as a variable first. The `anyComponentStyle` warning budget in `angular.json` is 6 kB instead of 4 kB, because variable names are longer than hex codes.
+  - Since the code cleanup, the pieces every page has are also styled once in `styles.css`: the page title (`.page-heading`), the buttons (`.button`, `.button-secondary`, `.button-danger`), the form fields and their errors and hints, the messages (`.status-message`, `.empty-state`, `.error-message`, `.success-message`), `.panel`, `.back-link` and `.photo-label`. A page only sets their spacing.
+- **Rationale:** From `decisions/vanessza-decisions.md`: one place to change the look of the app, and the same meaning always has the same color (`--color-error` stays separate from `--color-lost`, although both are red today). The shared classes do the same for the shapes: a button or an error looks the same on every page.
+- **Consequences:** A new color is added as a variable first, and a new page uses the shared classes before writing its own. A shared class name must not be reused for something else in a component (the bell's list uses `.dropdown`, not `.panel`). The `anyComponentStyle` warning budget in `angular.json` is 6 kB instead of 4 kB, because variable names are longer than hex codes.
 
 ---
 
@@ -124,7 +125,7 @@ This document records the architectural, technological, and procedural decisions
 - **Status:** Accepted
 - **Context:** The app has to run on every team member's laptop, and during the demo it has to be opened from a phone on the same Wi-Fi (to scan a poster and call a contact).
 - **Decision:**
-  - Everything that differs between machines is read from `.env` (ignored by Git, with a template in `.env.example`): the database settings, `JWT_SECRET` (required, at least 32 characters, ADR 014), `CORS_ALLOWED_ORIGINS` (the frontend addresses allowed to call the API) and `FRONTEND_URL` (the address in the poster QR code). The last two default to `http://localhost:4200`.
+  - Everything that differs between machines is read from `.env` (ignored by Git, with a template in `.env.example`): the database settings, `JWT_SECRET` (required, at least 32 characters, ADR 014), `CORS_ALLOWED_ORIGINS` (the frontend addresses allowed to call the API), `FRONTEND_URL` (the address in the poster QR code and in the boost email link) and `MAIL_HOST` / `MAIL_PORT` (the SMTP server for the confirmation emails, Mailpit by default). `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` default to `http://localhost:4200`.
   - The frontend calls the backend on port 8080 of the host it was opened from (`window.location.hostname`), so the same build works from `localhost` and from the laptop IP.
 - **Consequences:** Opening the app from a phone only needs the laptop IP in `.env` and `npm start -- --host 0.0.0.0` (see `usage-guide.md`). Browsers only give the location on HTTPS or `localhost`, so the distance filters only work on the laptop.
 
@@ -146,7 +147,19 @@ This document records the architectural, technological, and procedural decisions
 - **Status:** Accepted
 - **Context:** Users can now write to each other about an announcement without sharing a phone number, and get notified when a new announcement is posted in their area. The frontend has to find out about new messages and notifications while the user has the app open.
 - **Decision:**
-  - Messages and notifications exist only in the app. There are no emails and no push notifications.
+  - Messages and notifications exist only in the app: they send no emails and no push notifications. (The only emails of the app are the optional confirmations of a boost or a tag order.)
   - The frontend asks the backend for the number of unread messages every **30 seconds** (polling), and right after a conversation is opened; an open conversation reloads its messages at the same interval. The number of unread notifications is asked for at the same interval, and right after one or all of them are marked as read.
   - We do not use WebSockets: polling needs no extra library or server configuration, and works with the JWT login from ADR 014 as it is.
 - **Consequences:** A new message or notification can appear up to 30 seconds late, which is acceptable for lost and found pets. Every open tab sends a few small requests per minute. Users only find out about new messages when they open the app. If faster delivery is needed later, the polling can be replaced with WebSockets without changing the endpoints.
+
+---
+
+## ADR 016: Errors and Shared Rules — One Format, Written Once
+- **Status:** Accepted
+- **Context:** By DEMO 3 the same rules (the password, the display name, the email, the coordinates) were written separately in several requests and in several pages, with small differences: a value could be accepted on one form and refused on another. Services also reported errors in different ways, so the frontend could not show them the same way everywhere.
+- **Decision:**
+  - Every error answer has the same JSON body (`ErrorResponse`: status, name, message, field errors, time), built by `GlobalExceptionHandler`; the `401` for a missing token is written by `SecurityConfig` with the same body.
+  - Services throw one of the `ApiException` subclasses (`NotFoundException`, `ForbiddenException`, `BadRequestException`, `InvalidRequestException` with field errors, `UnauthorizedException`, `PaymentException`...), each with its HTTP status, never `ResponseStatusException`. The logged-in user always comes from `CurrentUserService`.
+  - A rule used by more than one request is written once in `validation/` (`PasswordRules`, `DisplayNameRules`, `EmailRules`, `CoordinateRules`), with its limits and its messages. The frontend has the same rules in `shared/account-rules.ts`, and shows the backend's field errors under their fields (`showFieldErrors`).
+- **Rationale:** One place to change a rule, and the same value is accepted or refused everywhere: at register and on the profile, in the form and in the API. The error format is in `api.md` (section 4).
+- **Consequences:** A new rule shared by two requests goes into `validation/` and, if a page checks it too, into `shared/account-rules.ts` with the same limits and messages. A new error is a new `ApiException` subclass or one of the existing ones, not a new format. The rules that only one request uses stay on that request.

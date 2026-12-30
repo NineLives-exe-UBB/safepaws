@@ -1,47 +1,38 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DemoCards } from '../../components/demo-cards/demo-cards';
 
 import { TagPreview } from '../../components/tag-preview/tag-preview';
 import {
   COD_FEE,
   COLOR_LABELS,
   COUNTIES,
-  fromQueryParams,
+  tagChoicesFromQueryParams,
   orderTotals,
-  PaymentMethod,
   SHAPE_LABELS,
   TagChoices,
   TagOrderRequest,
   TagOrderResponse,
-  toQueryParams,
+  tagChoicesToQueryParams,
 } from '../../models/tag.model';
+import { PaymentMethod } from '../../models/payment.model';
 import { TagOrderService } from '../../services/tag-order.service';
 import {
-  cardNumberValidator,
-  emailValidator,
-  EXPIRY_PATTERN,
+  CARD_VALIDATORS,
+  CardField,
   formatCardNumberInput,
   formatExpiryInput,
-  onlyDigits,
+  toCardDetails,
 } from '../../shared/card-form';
+import { emailValidator } from '../../shared/account-rules';
 import { backendErrorMessage } from '../../shared/messages';
-
-type CardField = 'holderName' | 'cardNumber' | 'expiry' | 'cvc';
-
-/** Checked only when the user pays by card. */
-const CARD_VALIDATORS: Record<CardField, ValidatorFn[]> = {
-  holderName: [Validators.required, Validators.pattern(/\S/)],
-  cardNumber: [Validators.required, cardNumberValidator],
-  expiry: [Validators.required, Validators.pattern(EXPIRY_PATTERN)],
-  cvc: [Validators.required, Validators.pattern(/^\d{3}$/)],
-};
 
 /** The order of a SafePaws Tag: delivery, payment (demo card or cash on delivery) and summary. */
 @Component({
   selector: 'app-tag-checkout',
-  imports: [ReactiveFormsModule, RouterLink, TagPreview],
+  imports: [ReactiveFormsModule, RouterLink, TagPreview, DemoCards],
   templateUrl: './tag-checkout.html',
   styleUrl: './tag-checkout.css',
 })
@@ -57,10 +48,10 @@ export class TagCheckout {
   protected readonly codFee = COD_FEE;
 
   /** The tag chosen on the /tag page, from the URL; null when the link is wrong. */
-  protected readonly choices: TagChoices | null = fromQueryParams((name) =>
+  protected readonly choices: TagChoices | null = tagChoicesFromQueryParams((name) =>
     this.route.snapshot.queryParamMap.get(name),
   );
-  protected readonly queryParams = this.choices ? toQueryParams(this.choices) : {};
+  protected readonly queryParams = this.choices ? tagChoicesToQueryParams(this.choices) : {};
 
   protected readonly placing = signal(false);
   protected readonly errorMessage = signal('');
@@ -126,7 +117,6 @@ export class TagCheckout {
     }
 
     const value = this.form.getRawValue();
-    const [month, year] = value.expiry.split('/');
     const email = value.email.trim();
 
     const request: TagOrderRequest = {
@@ -142,16 +132,7 @@ export class TagCheckout {
       county: value.county,
       postalCode: value.postalCode.trim(),
       paymentMethod: value.paymentMethod,
-      card:
-        value.paymentMethod === 'CARD'
-          ? {
-              cardNumber: onlyDigits(value.cardNumber),
-              holderName: value.holderName.trim(),
-              expMonth: Number(month),
-              expYear: 2000 + Number(year),
-              cvc: value.cvc,
-            }
-          : null,
+      card: value.paymentMethod === 'CARD' ? toCardDetails(value) : null,
     };
 
     this.placing.set(true);

@@ -6,7 +6,7 @@ import {
   COLOR_EXTRA,
   COLOR_LABELS,
   DEFAULT_TAG_CHOICES,
-  fromQueryParams,
+  tagChoicesFromQueryParams,
   MAX_PET_NAME_LENGTH,
   MAX_QUANTITY,
   priceBreakdown,
@@ -18,7 +18,7 @@ import {
   TagChoices,
   TagColor,
   TagShape,
-  toQueryParams,
+  tagChoicesToQueryParams,
 } from '../../models/tag.model';
 
 /** The product page: the user designs the tag and sees the price change as they go. */
@@ -44,7 +44,8 @@ export class TagPage {
 
   /** Coming back from the checkout, the choices are in the URL. */
   private readonly initial: TagChoices =
-    fromQueryParams((name) => this.route.snapshot.queryParamMap.get(name)) ?? DEFAULT_TAG_CHOICES;
+    tagChoicesFromQueryParams((name) => this.route.snapshot.queryParamMap.get(name)) ??
+    DEFAULT_TAG_CHOICES;
 
   protected readonly petName = signal(this.initial.petName);
   protected readonly shape = signal<TagShape>(this.initial.shape);
@@ -74,6 +75,8 @@ export class TagPage {
       return;
     }
 
-    this.router.navigate(['/tag/checkout'], { queryParams: toQueryParams(this.choices()) });
+    this.router.navigate(['/tag/checkout'], {
+      queryParams: tagChoicesToQueryParams(this.choices()),
+    });
   }
 }

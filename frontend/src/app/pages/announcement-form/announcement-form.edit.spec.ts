@@ -10,27 +10,16 @@ import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
 import { LocationService } from '../../services/location.service';
 import { AnnouncementForm } from './announcement-form';
+import { testAnnouncement } from '../../testing/fixtures';
 
 describe('AnnouncementForm (edit)', () => {
-  const announcement: Announcement = {
-    id: 9,
-    ownerId: 5,
+  const announcement = testAnnouncement({
     type: 'FOUND',
     species: 'DOG',
     petName: 'Rex',
-    breed: null,
     color: 'Brown',
-    distinctiveMarks: null,
-    eventDate: '2026-10-30T18:00:00',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    area: 'Mănăștur, Cluj-Napoca',
-    contactName: 'Ana Pop',
     contactPhone: '0712345678',
-    status: 'ACTIVE',
-    createdAt: '2026-11-01T14:30:00',
-    photos: [],
-  };
+  });
 
   const currentUser = signal<{ id: number; email: string; displayName: string } | null>(null);
 
@@ -78,7 +67,7 @@ describe('AnnouncementForm (edit)', () => {
     create = vi.fn();
   });
 
-  it('loads the announcement of the URL into the form', async () => {
+  it('should load the announcement of the URL into the form', async () => {
     await render();
 
     expect(getById).toHaveBeenCalledWith(9);
@@ -90,13 +79,13 @@ describe('AnnouncementForm (edit)', () => {
     expect(submit().textContent?.trim()).toBe('Save changes');
   });
 
-  it('keeps the contact name of the announcement, not the display name', async () => {
+  it('should keep the contact name of the announcement, not the display name', async () => {
     await render();
 
     expect(input('contactName').value).toBe('Ana Pop');
   });
 
-  it('saves with PUT on the same announcement, never creates a new one', async () => {
+  it('should save with PUT on the same announcement, never creates a new one', async () => {
     await render();
 
     input('petName').value = 'Rexy';
@@ -114,7 +103,7 @@ describe('AnnouncementForm (edit)', () => {
     expect(element.textContent).toContain('Your changes were saved.');
   });
 
-  it('does not let another user edit the announcement', async () => {
+  it('should not let another user edit the announcement', async () => {
     currentUser.set({ id: 8, email: 'other@example.com', displayName: 'Other' });
 
     await render();
@@ -125,7 +114,7 @@ describe('AnnouncementForm (edit)', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it('says so when the backend refuses with 403', async () => {
+  it('should say so when the backend refuses with 403', async () => {
     update = vi.fn(() => throwError(() => new HttpErrorResponse({ status: 403 })));
 
     await render();
@@ -135,7 +124,7 @@ describe('AnnouncementForm (edit)', () => {
     expect(element.textContent).toContain('You can only change your own announcements.');
   });
 
-  it('says so when the announcement does not exist', async () => {
+  it('should say so when the announcement does not exist', async () => {
     getById = vi.fn(() => throwError(() => new HttpErrorResponse({ status: 404 })));
 
     await render();
@@ -144,7 +133,7 @@ describe('AnnouncementForm (edit)', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it('does not mark a new photo as main when the announcement already has photos', async () => {
+  it('should not mark a new photo as main when the announcement already has photos', async () => {
     getById = vi.fn(() =>
       of({ ...announcement, photos: [{ id: 1, url: '/photos/1', isMain: true }] }),
     );

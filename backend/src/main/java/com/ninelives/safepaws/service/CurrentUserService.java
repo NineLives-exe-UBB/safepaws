@@ -1,14 +1,13 @@
 package com.ninelives.safepaws.service;
 
+import com.ninelives.safepaws.exception.ForbiddenException;
 import com.ninelives.safepaws.exception.UnauthorizedException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.UserRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Who is logged in for the current request, and whether they own an announcement. Every service
@@ -24,8 +23,7 @@ public class CurrentUserService {
     }
 
     public Long currentUserId() {
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null
                 || !authentication.isAuthenticated()
@@ -45,10 +43,7 @@ public class CurrentUserService {
         Long userId = currentUserId();
 
         if (!userId.equals(announcement.getOwner().getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "You can only change your own announcements"
-            );
+            throw new ForbiddenException("You can only change your own announcements");
         }
     }
 }

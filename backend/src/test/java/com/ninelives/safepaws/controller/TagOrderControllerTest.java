@@ -20,9 +20,9 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.math.BigDecimal;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * POST /api/tag-orders with the real security config (TestSecurityConfig logs in as user 1).
+ * POST /tag-orders with the real security config (TestSecurityConfig logs in as user 1).
  */
 @WebMvcTest(TagOrderController.class)
 @Import(TestSecurityConfig.class)
@@ -58,7 +58,7 @@ class TagOrderControllerTest {
     private TagOrderService tagOrderService;
 
     private ResultActions postJson(String body) throws Exception {
-        return mockMvc.perform(post("/api/tag-orders").contentType(MediaType.APPLICATION_JSON).content(body));
+        return mockMvc.perform(post("/tag-orders").contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     @Test
@@ -159,7 +159,7 @@ class TagOrderControllerTest {
 
     @Test
     void withoutAValidTokenItIs401() throws Exception {
-        mockMvc.perform(post("/api/tag-orders").header(HttpHeaders.AUTHORIZATION, "Bearer not-a-token")
+        mockMvc.perform(post("/tag-orders").header(HttpHeaders.AUTHORIZATION, "Bearer not-a-token")
                         .contentType(MediaType.APPLICATION_JSON).content(CARD_ORDER))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Authentication is required"));

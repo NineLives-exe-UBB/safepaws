@@ -1,4 +1,4 @@
-package com.ninelives.safepaws.dto;
+package com.ninelives.safepaws.validation;
 
 /**
  * The password rules of ADR 014, shared by register and password change so they cannot drift apart.

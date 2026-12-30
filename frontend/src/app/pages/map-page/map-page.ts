@@ -5,17 +5,18 @@ import { MapView } from '../../components/map/map';
 import { AnnouncementSummary, SPECIES_LABELS } from '../../models/announcement.model';
 import { MapPin } from '../../models/map.model';
 import { AnnouncementSearch } from '../../services/announcement-search';
+import { SearchStatus } from '../../components/search-status/search-status';
 
 const USER_ZOOM = 13;
 
 type Mappable = AnnouncementSummary & { latitude: number; longitude: number };
 
 @Component({
-  imports: [AnnouncementPopup, FilterBar, MapView],
-  providers: [AnnouncementSearch],
   selector: 'app-map-page',
-  styleUrl: './map-page.css',
+  imports: [AnnouncementPopup, FilterBar, MapView, SearchStatus],
+  providers: [AnnouncementSearch],
   templateUrl: './map-page.html',
+  styleUrl: './map-page.css',
 })
 export class MapPage {
   protected readonly search = inject(AnnouncementSearch);

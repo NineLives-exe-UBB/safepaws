@@ -101,9 +101,7 @@ describe('Profile', () => {
     fixture.detectChanges();
 
     expect(userServiceMock.updateProfile).not.toHaveBeenCalled();
-    expect(compiled.textContent).toContain(
-      'Display name must contain between 2 and 50 characters.',
-    );
+    expect(compiled.textContent).toContain('Display name must be between 2 and 50 characters.');
   });
 
   it('should not update the profile when the display name is too long', () => {
@@ -150,6 +148,21 @@ describe('Profile', () => {
 
     expect(userServiceMock.changePassword).not.toHaveBeenCalled();
     expect(compiled.textContent).toContain('The passwords do not match.');
+  });
+
+  it('should not change the password when the new one breaks the rules', () => {
+    setInputValue('#current-password', 'OldPassword1!');
+    setInputValue('#new-password', 'password');
+    setInputValue('#confirm-password', 'password');
+
+    const forms = compiled.querySelectorAll('form');
+    const passwordForm = forms[1] as HTMLFormElement;
+
+    passwordForm.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(userServiceMock.changePassword).not.toHaveBeenCalled();
+    expect(compiled.textContent).toContain('Your password does not meet all the requirements.');
   });
 
   it('should change the password and clear the form on success', () => {

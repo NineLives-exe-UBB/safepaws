@@ -55,7 +55,7 @@ public class PosterService {
     private static final int MAX_FIELD_LENGTH = 70;
     private static final int MAX_MARKS_LENGTH = 140;
 
-    // Layout, in points (A4 is 595 x 842)
+    // layout, in points (A4 is 595 x 842)
     private static final float MARGIN = 40f;
     private static final float BADGE_HEIGHT = 60f;
     private static final float BADGE_FONT_SIZE = 38f;
@@ -77,7 +77,7 @@ public class PosterService {
     private static final float QR_SIZE = 100f;
     private static final float MAX_PHONE_SIZE = 34f;
 
-    // The colors of the web app (frontend/src/styles.css)
+    // the colors of the web app (frontend/src/styles.css)
     private static final Color PRIMARY = new Color(47, 93, 98);
     private static final Color PRIMARY_LIGHT = new Color(238, 245, 244);
     private static final Color LOST = new Color(192, 57, 43);
@@ -91,10 +91,9 @@ public class PosterService {
     private final PhotoRepository photoRepository;
     private final QrCodeService qrCodeService;
 
-    public PosterService(
-            AnnouncementRepository announcementRepository,
-            PhotoRepository photoRepository,
-            QrCodeService qrCodeService) {
+    public PosterService(AnnouncementRepository announcementRepository,
+                         PhotoRepository photoRepository,
+                         QrCodeService qrCodeService) {
         this.announcementRepository = announcementRepository;
         this.photoRepository = photoRepository;
         this.qrCodeService = qrCodeService;
@@ -159,7 +158,7 @@ public class PosterService {
                 return BaseFont.createFont(name, BaseFont.IDENTITY_H, BaseFont.EMBEDDED, true, is.readAllBytes(), null);
             }
         } catch (Exception ignored) {
-            // Fall back to the standard font below
+            // fall back to the standard font below
         }
         try {
             return BaseFont.createFont(fallbackFont, BaseFont.CP1252, BaseFont.NOT_EMBEDDED);
@@ -205,7 +204,7 @@ public class PosterService {
                     ? "Reward: " + announcement.getReward().intValue() + " lei"
                     : null;
 
-            // Everything except the photo has a known height, so the photo gets the space that is left.
+            // everything except the photo has a known height, so the photo gets the space that is left
             float top = PageSize.A4.getHeight() - MARGIN;
             float cardBottom = MARGIN + 20f;
             float cardTop = cardBottom + CARD_HEIGHT;
@@ -221,7 +220,7 @@ public class PosterService {
             float photoSpace = top - titleHeight - GAP - GAP - detailsHeight - GAP - cardTop;
             float photoHeight = Math.max(MIN_PHOTO_HEIGHT, Math.min(MAX_PHOTO_HEIGHT, photoSpace));
 
-            // The badge, the headline and the location line are the same distance (TITLE_GAP) apart.
+            // the badge, the headline and the location line are the same distance (TITLE_GAP) apart
             float y = top;
             drawBadges(isLost, isResolved, y);
             y -= BADGE_HEIGHT + TITLE_GAP;
@@ -465,7 +464,7 @@ public class PosterService {
                 y -= drawText(contactName, font(bold, 18f, TEXT), 22f, Element.ALIGN_LEFT, textLeft, textRight, y);
             }
             if (!phone.isEmpty()) {
-                // A long number gets a smaller font, so it always stays on one line.
+                // a long number gets a smaller font, so it always stays on one line
                 float phoneSize = Math.min(MAX_PHONE_SIZE, (textRight - textLeft) / bold.getWidthPoint(phone, 1f));
                 ColumnText.showTextAligned(
                         canvas, Element.ALIGN_LEFT, new Phrase(phone, font(bold, phoneSize, PRIMARY)),
@@ -479,7 +478,7 @@ public class PosterService {
                     canvas.addImage(Image.getInstance(qrCodeBytes), QR_SIZE, 0, 0, QR_SIZE, x, y);
                     return;
                 } catch (Exception ignored) {
-                    // Fall back to a text placeholder
+                    // fall back to a text placeholder
                 }
             }
             ColumnText.showTextAligned(

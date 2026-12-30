@@ -4,6 +4,7 @@ import com.ninelives.safepaws.dto.ConversationResponse;
 import com.ninelives.safepaws.dto.MessageRequest;
 import com.ninelives.safepaws.dto.MessageResponse;
 import com.ninelives.safepaws.exception.AnnouncementNotFoundException;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.AnnouncementType;
 import com.ninelives.safepaws.model.Species;
@@ -17,7 +18,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -150,7 +150,7 @@ class MessageControllerTest {
     @Test
     void readingSomeoneElsesConversationReturns403() throws Exception {
         when(messageService.readConversation(1L, 2L)).thenThrow(
-                new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only read your own conversations"));
+                new ApiException(HttpStatus.FORBIDDEN, "You can only read your own conversations"));
 
         mockMvc.perform(get("/announcements/1/messages").param("with", "2"))
                 .andExpect(status().isForbidden())

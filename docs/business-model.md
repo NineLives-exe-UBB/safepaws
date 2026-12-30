@@ -19,7 +19,7 @@ How SafePaws could pay for itself while helping people find their pets for free.
 Everything needed to find a pet is free, with or without an account:
 
 - Browsing, filtering and searching the announcements, on the list and on the map.
-- Posting and editing an announcement, with photos, the place on the map and an optional reward.
+- Posting and editing an announcement, with up to 5 photos, the place on the map and an optional reward.
 - The printable PDF poster with the QR code.
 - Messages between users, without showing a phone number.
 - "I saw it here" sightings and the trail on the map.
@@ -30,10 +30,11 @@ The **reward** a lost pet's owner can offer (1 to 10000 lei) is only shown on th
 
 ## Boost
 
-The owner of an active announcement can pay **9.99 lei** to show it **first in the list for 7 days** (`BoostService`, `POST /api/announcements/{id}/boost`).
+The owner of an active announcement can pay **9.99 lei** to show it **first in the list for 7 days** (`BoostService`, `POST /announcements/{id}/boost`).
 
 - Boosted announcements come before the others whatever the sorting; within each group the chosen sorting still applies. The announcement gets a `Boosted` badge.
 - After 7 days it goes back to its normal place by itself. Boosting again starts a new 7 days from the new payment.
+- A boost only counts while the announcement is active: a resolved announcement is not shown first and loses the badge, even before its 7 days end. Marked active again in time, it is boosted again until the same end date.
 - Only the owner, and only an `ACTIVE` announcement.
 - Paid by card (demo cards only). The payment is saved with the last 4 digits of the card, never the full number or the CVC.
 - An optional confirmation email is sent (to Mailpit when running locally).
@@ -42,7 +43,7 @@ The owner of an active announcement can pay **9.99 lei** to show it **first in t
 
 ## SafePaws Tag
 
-A collar tag with the pet's name and a QR code, ordered on `/tag` and `/tag/checkout` (`TagOrderService`, `POST /api/tag-orders`). The prices are calculated by the backend, never taken from the request.
+A collar tag with the pet's name and a QR code, ordered on `/tag` and `/tag/checkout` (`TagOrderService`, `POST /tag-orders`). The prices are calculated by the backend, never taken from the request.
 
 | Item | Price (lei) |
 |---|---|

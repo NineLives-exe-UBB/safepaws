@@ -4,15 +4,18 @@ import com.ninelives.safepaws.model.Photo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.List;
 
-@Repository
+/**
+ * Photos of announcements. The lists read only {@link PhotoMetadata}, never the image bytes.
+ */
 public interface PhotoRepository extends JpaRepository<Photo, Long> {
 
     boolean existsByAnnouncement_IdAndIsMainTrue(Long announcementId);
+
+    long countByAnnouncement_Id(Long announcementId);
 
     @Query("""
             select new com.ninelives.safepaws.repository.PhotoMetadata(

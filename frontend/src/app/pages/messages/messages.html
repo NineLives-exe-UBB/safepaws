@@ -1,13 +1,13 @@
 <section class="messages-page">
-  <div class="page-heading">
+  <header class="page-heading">
     <h1>Messages</h1>
     <p>Your conversations about lost and found pets.</p>
-  </div>
+  </header>
 
   @if (loading()) {
     <div class="status-message">Loading conversations...</div>
   } @else if (error()) {
-    <div class="status-message error">
+    <div class="error-message" role="alert">
       {{ error() }}
     </div>
   } @else if (conversations().length === 0) {
@@ -52,7 +52,7 @@
             </p>
           </div>
 
-          <time class="message-date">
+          <time class="message-date" [attr.datetime]="conversation.lastMessage.createdAt">
             {{ conversation.lastMessage.createdAt | date: dateFormat }}
           </time>
         </a>

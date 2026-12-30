@@ -3,22 +3,8 @@
 }
 
 .notifications-page {
-  width: min(900px, calc(100% - 40px));
-  margin: 32px auto 64px;
-}
-
-.page-heading {
-  margin-bottom: 24px;
-}
-
-.page-heading h1 {
-  margin: 0 0 8px;
-  font-size: 2rem;
-}
-
-.page-heading p {
-  margin: 0;
-  color: var(--color-text-muted);
+  max-width: 760px;
+  margin: 0 auto;
 }
 
 .notifications-panel {
@@ -119,65 +105,15 @@
   font-size: 0.85rem;
 }
 
-.state-message,
-.empty-state {
-  padding: 28px 18px;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.empty-state p {
-  margin: 0;
-}
-
-.feedback {
+.error-message {
   margin: 12px 18px 0;
-}
-
-.feedback.error {
-  padding: 10px 12px;
-  border-radius: var(--radius-control);
-  background: var(--color-error-light);
-  color: var(--color-error);
-}
-
-.empty-state button {
-  margin-top: 14px;
-  padding: 8px 14px;
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-control);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  cursor: pointer;
 }
 
 .back-link {
   margin-top: 20px;
 }
 
-.back-link a {
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
-@media (max-width: 960px) {
-  .notifications-page {
-    width: min(100% - 32px, 760px);
-    margin-top: 24px;
-  }
-}
-
 @media (max-width: 600px) {
-  .notifications-page {
-    width: calc(100% - 24px);
-    margin: 18px auto 40px;
-  }
-
-  .page-heading h1 {
-    font-size: 1.65rem;
-  }
-
   .notification-item {
     align-items: flex-start;
     gap: 10px;

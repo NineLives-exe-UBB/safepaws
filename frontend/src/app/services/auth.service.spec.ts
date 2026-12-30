@@ -6,7 +6,7 @@ import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { LoginResponse, Session, User } from '../models/user.model';
 import { AuthService, expiryOf, LOGIN_ROUTE, SESSION_STORAGE_KEY } from './auth.service';
-import { fakeToken } from './auth.testing';
+import { fakeToken } from '../testing/auth.testing';
 
 @Component({ template: '' })
 class Page {}

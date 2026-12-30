@@ -2,19 +2,8 @@ h1 {
   margin: 0 0 16px;
 }
 
-.panel {
-  padding: 20px;
-  border-radius: var(--radius-card);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-
 .message {
   text-align: center;
-}
-
-.error-text {
-  color: var(--color-error);
 }
 
 .until {
@@ -73,28 +62,6 @@ h1 {
 
 .demo {
   margin-bottom: 16px;
-  padding: 14px 16px;
-  border: 1px dashed var(--color-primary);
-  border-radius: var(--radius-card);
-  background-color: var(--color-primary-light);
-}
-
-.demo h2 {
-  margin: 0 0 6px;
-  font-size: 1rem;
-}
-
-.demo p {
-  margin: 0 0 6px;
-}
-
-.demo ul {
-  margin: 0;
-  padding-left: 18px;
-}
-
-.demo code {
-  white-space: nowrap;
 }
 
 form {
@@ -109,20 +76,7 @@ label {
 }
 
 input {
-  box-sizing: border-box;
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-focus);
 }
 
 .row {
@@ -137,53 +91,13 @@ input:focus {
   gap: 6px;
 }
 
-.field-error {
-  margin: 0;
-  color: var(--color-error);
-  font-size: 0.85rem;
-}
-
-.payment-error {
-  margin: 6px 0 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-error-light);
-  color: var(--color-error);
-}
-
-.button {
-  display: inline-block;
-  padding: 12px 18px;
-  border: none;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
 form .button {
   margin-top: 14px;
-}
-
-.button:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* On a phone the summary goes above the form. */
 @media (max-width: 600px) {
   .checkout {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .panel {
-    padding: 16px;
   }
 }

@@ -17,7 +17,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -27,6 +26,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static com.ninelives.safepaws.support.TestEntities.withCreatedAt;
+import static com.ninelives.safepaws.support.TestEntities.withId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
@@ -46,15 +47,15 @@ class PosterServiceTest {
 
     @Spy
     private QrCodeService qrCodeService =
-            new QrCodeService("http://localhost:4200");
+            new QrCodeService(new FrontendLinks("http://localhost:4200"));
 
     @InjectMocks
     private PosterService posterService;
 
     private static Announcement storedAnnouncement(Long id, AnnouncementType type, Species species, String petName) {
         Announcement announcement = new Announcement();
-        ReflectionTestUtils.setField(announcement, "id", id);
-        ReflectionTestUtils.setField(announcement, "createdAt", CREATED_AT);
+        withId(announcement, id);
+        withCreatedAt(announcement, CREATED_AT);
         announcement.setType(type);
         announcement.setStatus(AnnouncementStatus.ACTIVE);
         announcement.setSpecies(species);

@@ -88,7 +88,7 @@
             "coverageInclude": ["src/app/**/*.ts"],
             "coverageExclude": [
               "src/app/**/*.spec.ts",
-              "src/app/services/auth.testing.ts",
+              "src/app/testing/**",
               "src/app/app.config.ts"
             ]
           }

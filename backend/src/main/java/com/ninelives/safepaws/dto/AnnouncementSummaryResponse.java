@@ -8,6 +8,9 @@ import com.ninelives.safepaws.model.Species;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * One item of the announcement list: what the card and the map pin show, without the contact details.
+ */
 public record AnnouncementSummaryResponse(
         Long id,
         AnnouncementType type,

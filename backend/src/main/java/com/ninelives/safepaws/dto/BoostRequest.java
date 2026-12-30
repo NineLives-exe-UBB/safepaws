@@ -1,38 +1,31 @@
 package com.ninelives.safepaws.dto;
 
+import com.ninelives.safepaws.validation.EmailRules;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Body of POST /announcements/{id}/boost: the demo card, in the same shape as the card of a tag order,
+ * and an optional email for the confirmation. The card itself is checked by DemoPaymentService.
+ */
 public record BoostRequest(
-        String cardNumber,
-        String holderName,
-        Integer expMonth,
-        Integer expYear,
-        String cvc,
 
-        @Email(message = "Email must be a valid email address")
-        @Size(max = 255, message = "Email must be at most 255 characters")
+        @NotNull(message = "Card details are required")
+        CardDetails card,
+
+        @Size(max = EmailRules.MAX_LENGTH, message = EmailRules.MAX_LENGTH_MESSAGE)
+        @Email(regexp = EmailRules.PATTERN, message = EmailRules.MESSAGE)
         String email
 ) {
-
     public BoostRequest {
-        email = email == null || email.isBlank()
-                ? null
-                : email.trim();
-    }
-
-    public CardDetails cardDetails() {
-        return new CardDetails(
-                cardNumber,
-                holderName,
-                expMonth,
-                expYear,
-                cvc
-        );
+        // optional: empty means no confirmation email
+        email = email == null || email.isBlank() ? null : email.strip();
     }
 
     @Override
     public String toString() {
+        // never log the card
         return "BoostRequest[redacted]";
     }
 }

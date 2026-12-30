@@ -43,8 +43,11 @@
           <small class="field-error">Display name is required.</small>
         }
 
-        @if (form.controls.displayName.hasError('maxlength')) {
-          <small class="field-error">Display name cannot exceed 50 characters.</small>
+        @if (
+          form.controls.displayName.touched &&
+          form.controls.displayName.hasError('displayNameLength')
+        ) {
+          <small class="field-error">Display name must be between 2 and 50 characters.</small>
         }
 
         @if (serverError('displayName'); as message) {
@@ -77,7 +80,7 @@
         }
 
         @if (form.controls.password.touched && form.controls.password.hasError('pattern')) {
-          <small class="field-error"> Your password does not meet all the requirements. </small>
+          <small class="field-error">Your password does not meet all the requirements.</small>
         }
 
         @if (serverError('password'); as message) {
@@ -103,22 +106,22 @@
         }
 
         @if (passwordsMismatch) {
-          <small class="field-error">Passwords do not match.</small>
+          <small class="field-error">The passwords do not match.</small>
         }
       </div>
 
       @if (errorMessage()) {
-        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+        <p class="error-message" role="alert">{{ errorMessage() }}</p>
       }
 
-      <button type="submit" [disabled]="submitting()">
+      <button class="button" type="submit" [disabled]="submitting()">
         {{ submitting() ? 'Creating account...' : 'Create account' }}
       </button>
     </form>
 
     <p class="auth-footer">
       Already have an account?
-      <a routerLink="/login" queryParamsHandling="preserve"> Log in </a>
+      <a routerLink="/login" queryParamsHandling="preserve">Log in</a>
     </p>
   </div>
 </section>

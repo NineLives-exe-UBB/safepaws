@@ -37,15 +37,7 @@ public class GlobalExceptionHandler {
                 .map(error -> new ErrorResponse.FieldError(error.getField(), error.getDefaultMessage()))
                 .sorted(Comparator.comparing(ErrorResponse.FieldError::field))
                 .toList();
-        return build(HttpStatus.BAD_REQUEST, "Some fields are invalid", fieldErrors);
-    }
-
-    /**
-     * A wrong email or password at login, or a missing or unknown user behind a valid token.
-     */
-    @ExceptionHandler({InvalidCredentialsException.class, UnauthorizedException.class})
-    public ResponseEntity<ErrorResponse> handleUnauthorized(RuntimeException ex) {
-        return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), List.of());
+        return build(HttpStatus.BAD_REQUEST, InvalidRequestException.MESSAGE, fieldErrors);
     }
 
     /**
@@ -55,49 +47,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex) {
         if (ex.getCause() instanceof InvalidFormatException invalid && !invalid.getPath().isEmpty()) {
             String field = invalid.getPath().getLast().getPropertyName();
-            String message = "Invalid value '" + invalid.getValue() + "'";
-            if (invalid.getTargetType().isEnum()) {
-                message += ", allowed values: " + Arrays.stream(invalid.getTargetType().getEnumConstants())
-                        .map(Object::toString)
-                        .collect(Collectors.joining(", "));
-            }
-            return build(HttpStatus.BAD_REQUEST, "Some fields are invalid",
-                    List.of(new ErrorResponse.FieldError(field, message)));
+            return build(HttpStatus.BAD_REQUEST, InvalidRequestException.MESSAGE, List.of(new ErrorResponse.FieldError(
+                    field, invalidValueMessage(invalid.getValue(), invalid.getTargetType()))));
         }
         return build(HttpStatus.BAD_REQUEST, "Malformed request body", List.of());
     }
 
     /**
-     * The query parameters of GET /announcements break a rule, e.g. radiusKm without lat and lng.
+     * Every error thrown on purpose: not found, forbidden, a broken rule, a failed payment, a wrong
+     * login... With the fields that broke a rule, when there are any.
      */
-    @ExceptionHandler(InvalidFilterException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidFilter(InvalidFilterException ex) {
-        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), ex.getFieldErrors());
-    }
-
-    /**
-     * A field breaks a rule only the service can check, e.g. a message recipient who never wrote.
-     */
-    @ExceptionHandler(InvalidRequestException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidRequest(InvalidRequestException ex) {
-        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), ex.getFieldErrors());
-    }
-
-
-    @ExceptionHandler(PaymentException.class)
-    public ResponseEntity<ErrorResponse> handlePayment(PaymentException ex) {
-        return build(ex.getStatus(), ex.getMessage(), List.of());
-    }
-
-
-    @ExceptionHandler(EmailAlreadyRegisteredException.class)
-    public ResponseEntity<ErrorResponse> handleEmailTaken(EmailAlreadyRegisteredException ex) {
-        return build(HttpStatus.CONFLICT, ex.getMessage(), List.of());
-    }
-
-    @ExceptionHandler(AnnouncementNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(AnnouncementNotFoundException ex) {
-        return build(HttpStatus.NOT_FOUND, ex.getMessage(), List.of());
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ErrorResponse> handleApiException(ApiException ex) {
+        return build(ex.getStatus(), ex.getMessage(), ex.getFieldErrors());
     }
 
     /**
@@ -105,15 +67,8 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        String message = "Invalid value '" + ex.getValue() + "'";
-        Class<?> type = ex.getRequiredType();
-        if (type != null && type.isEnum()) {
-            message += ", allowed values: " + Arrays.stream(type.getEnumConstants())
-                    .map(Object::toString)
-                    .collect(Collectors.joining(", "));
-        }
-        return build(HttpStatus.BAD_REQUEST, "Some fields are invalid",
-                List.of(new ErrorResponse.FieldError(ex.getName(), message)));
+        return build(HttpStatus.BAD_REQUEST, InvalidRequestException.MESSAGE, List.of(new ErrorResponse.FieldError(
+                ex.getName(), invalidValueMessage(ex.getValue(), ex.getRequiredType()))));
     }
 
     /**
@@ -131,7 +86,21 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", List.of());
     }
 
-    private ResponseEntity<ErrorResponse> build(HttpStatusCode status, String message, List<ErrorResponse.FieldError> fieldErrors) {
+    /**
+     * "Invalid value 'Cat'", and for an enum also the values it accepts: ", allowed values: CAT, DOG, OTHER".
+     */
+    private static String invalidValueMessage(Object value, Class<?> type) {
+        String message = "Invalid value '" + value + "'";
+        if (type != null && type.isEnum()) {
+            message += ", allowed values: " + Arrays.stream(type.getEnumConstants())
+                    .map(Object::toString)
+                    .collect(Collectors.joining(", "));
+        }
+        return message;
+    }
+
+    private static ResponseEntity<ErrorResponse> build(
+            HttpStatusCode status, String message, List<ErrorResponse.FieldError> fieldErrors) {
         ErrorResponse body = new ErrorResponse(
                 status.value(),
                 reasonPhrase(status),

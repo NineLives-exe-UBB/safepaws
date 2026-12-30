@@ -1,14 +1,3 @@
-h1 {
-  margin: 0 0 8px;
-  color: var(--color-primary);
-}
-
-.lead {
-  margin: 0 0 24px;
-  color: var(--color-text-muted);
-  line-height: 1.5;
-}
-
 .product {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -52,21 +41,6 @@ label,
 legend {
   color: var(--color-text);
   font-weight: 600;
-}
-
-input[type='text'],
-select {
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  font: inherit;
-}
-
-input[type='text']:focus,
-select:focus {
-  border-color: var(--color-primary);
-  outline: none;
-  box-shadow: var(--shadow-focus);
 }
 
 fieldset {
@@ -144,8 +118,7 @@ legend {
   font-weight: 700;
 }
 
-.shipping,
-.hint {
+.shipping {
   margin: 4px 0 0;
   color: var(--color-text-muted);
   font-size: 0.9rem;
@@ -153,23 +126,7 @@ legend {
 
 .buy {
   padding: 14px;
-  border: none;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
   font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.buy:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.buy:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 @media (max-width: 960px) {

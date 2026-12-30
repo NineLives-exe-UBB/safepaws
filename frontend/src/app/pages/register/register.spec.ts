@@ -106,7 +106,7 @@ describe('Register', () => {
     fill('#confirmPassword', 'Different1!');
     await submit();
 
-    expect(element.textContent).toContain('Passwords do not match.');
+    expect(element.textContent).toContain('The passwords do not match.');
     expect(register).not.toHaveBeenCalled();
   });
 
@@ -116,7 +116,17 @@ describe('Register', () => {
     fill('#displayName', 'A'.repeat(51));
     await submit();
 
-    expect(element.textContent).toContain('Display name cannot exceed 50 characters.');
+    expect(element.textContent).toContain('Display name must be between 2 and 50 characters.');
+    expect(register).not.toHaveBeenCalled();
+  });
+
+  it('should reject display names shorter than 2 characters, without the spaces around them', async () => {
+    await render();
+    fillValidForm();
+    fill('#displayName', ' A ');
+    await submit();
+
+    expect(element.textContent).toContain('Display name must be between 2 and 50 characters.');
     expect(register).not.toHaveBeenCalled();
   });
 

@@ -1,7 +1,7 @@
-import { Component, input, OnDestroy, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 
 import { AnnouncementSummary, SPECIES_LABELS } from '../../models/announcement.model';
-import { TYPE_LABELS } from '../../models/announcement-filters.model';
+import { TYPE_LABELS } from '../../models/announcement.model';
 
 type ShareFields = Pick<AnnouncementSummary, 'id' | 'type' | 'species' | 'petName' | 'area'>;
 
@@ -29,10 +29,10 @@ export function shareUrl(id: number): string {
  */
 @Component({
   selector: 'app-share-button',
-  styleUrl: './share-button.css',
   templateUrl: './share-button.html',
+  styleUrl: './share-button.css',
 })
-export class ShareButton implements OnDestroy {
+export class ShareButton {
   readonly announcement = input.required<ShareFields>();
 
   protected readonly menuOpen = signal(false);
@@ -40,11 +40,15 @@ export class ShareButton implements OnDestroy {
 
   private copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
-  protected get text(): string {
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
+  }
+
+  private get text(): string {
     return shareText(this.announcement());
   }
 
-  protected get url(): string {
+  private get url(): string {
     return shareUrl(this.announcement().id);
   }
 
@@ -82,10 +86,6 @@ export class ShareButton implements OnDestroy {
 
   protected closeMenu(): void {
     this.menuOpen.set(false);
-  }
-
-  ngOnDestroy(): void {
-    clearTimeout(this.copiedTimer);
   }
 
   private showCopyMessage(message: string): void {

@@ -3,6 +3,7 @@ package com.ninelives.safepaws.dto;
 import com.ninelives.safepaws.model.AnnouncementStatus;
 import com.ninelives.safepaws.model.AnnouncementType;
 import com.ninelives.safepaws.model.Species;
+import com.ninelives.safepaws.validation.CoordinateRules;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -68,13 +69,13 @@ public record AnnouncementFilter(
 
         if ((lat == null) != (lng == null)) {
             errors.add(new ErrorResponse.FieldError(lat != null ? "lat" : "lng",
-                    "Latitude and longitude must be provided together"));
+                    CoordinateRules.TOGETHER_MESSAGE));
         }
         if (lat != null && !(lat >= -90 && lat <= 90)) {
-            errors.add(new ErrorResponse.FieldError("lat", "Latitude must be between -90 and 90"));
+            errors.add(new ErrorResponse.FieldError("lat", CoordinateRules.LATITUDE_RANGE_MESSAGE));
         }
         if (lng != null && !(lng >= -180 && lng <= 180)) {
-            errors.add(new ErrorResponse.FieldError("lng", "Longitude must be between -180 and 180"));
+            errors.add(new ErrorResponse.FieldError("lng", CoordinateRules.LONGITUDE_RANGE_MESSAGE));
         }
 
         if (radiusKm != null && !hasLocation()) {

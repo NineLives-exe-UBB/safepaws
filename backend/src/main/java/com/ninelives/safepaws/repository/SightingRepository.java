@@ -4,11 +4,12 @@ import com.ninelives.safepaws.model.Sighting;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
+/**
+ * The sightings of lost pets.
+ */
 public interface SightingRepository extends JpaRepository<Sighting, Long> {
 
     /**

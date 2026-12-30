@@ -4,24 +4,15 @@ import { environment } from '../../../environments/environment';
 import { AnnouncementSummary } from '../../models/announcement.model';
 import { AnnouncementCard } from './announcement-card';
 import { provideRouter } from '@angular/router';
+import { testSummary } from '../../testing/fixtures';
 
 describe('AnnouncementCard', () => {
-  const announcement: AnnouncementSummary = {
-    id: 15,
-    type: 'LOST',
-    petName: 'Misi',
-    species: 'CAT',
-    area: 'Mănăștur, Cluj-Napoca',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    eventDate: '2026-10-30T18:00:00',
-    status: 'ACTIVE',
+  const announcement = testSummary({
     photos: [
       { id: 3, url: '/photos/3', isMain: false },
       { id: 4, url: '/photos/4', isMain: true },
     ],
-  };
-
+  });
   let fixture: ComponentFixture<AnnouncementCard>;
 
   async function render(value: AnnouncementSummary): Promise<HTMLElement> {
@@ -94,7 +85,7 @@ describe('AnnouncementCard', () => {
 
   it('should show the readable LOST label', async () => {
     const compiled = await render(announcement);
-    const label = compiled.querySelector('.label');
+    const label = compiled.querySelector('.photo-label');
 
     expect(label?.textContent?.trim()).toBe('Lost');
     expect(label?.classList).toContain('lost');
@@ -102,7 +93,7 @@ describe('AnnouncementCard', () => {
 
   it('should show the readable FOUND label', async () => {
     const compiled = await render({ ...announcement, type: 'FOUND' });
-    const label = compiled.querySelector('.label');
+    const label = compiled.querySelector('.photo-label');
 
     expect(label?.textContent?.trim()).toBe('Found');
     expect(label?.classList).toContain('found');

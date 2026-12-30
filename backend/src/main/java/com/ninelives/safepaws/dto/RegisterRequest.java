@@ -1,6 +1,9 @@
 package com.ninelives.safepaws.dto;
 
+import com.ninelives.safepaws.validation.DisplayNameRules;
+import com.ninelives.safepaws.validation.EmailRules;
 import com.ninelives.safepaws.validation.MaxUtf8Bytes;
+import com.ninelives.safepaws.validation.PasswordRules;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -14,26 +17,24 @@ import java.util.Locale;
  */
 public record RegisterRequest(
 
-        @NotBlank(message = "Email is required")
-        @Size(max = 255, message = "Email must be at most 255 characters")
-        // empty passes, so a blank email only gets "Email is required"
-        @Email(regexp = "^$|^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "Email must be a valid email address")
+        @NotBlank(message = EmailRules.REQUIRED_MESSAGE)
+        @Size(max = EmailRules.MAX_LENGTH, message = EmailRules.MAX_LENGTH_MESSAGE)
+        @Email(regexp = EmailRules.PATTERN, message = EmailRules.MESSAGE)
         String email,
 
-        // Blank passes the pattern, so an empty password only gets "Password is required".
-        // A special character is anything that is not a letter or a digit.
         @NotBlank(message = "Password is required")
         @Pattern(regexp = PasswordRules.PATTERN, message = PasswordRules.PATTERN_MESSAGE)
         @MaxUtf8Bytes(value = PasswordRules.MAX_BYTES, message = PasswordRules.MAX_BYTES_MESSAGE)
         String password,
 
-        @NotBlank(message = "Display name is required")
-        @Size(max = 50, message = "Display name must be at most 50 characters")
+        @NotBlank(message = DisplayNameRules.REQUIRED_MESSAGE)
+        @Size(min = DisplayNameRules.MIN_LENGTH, max = DisplayNameRules.MAX_LENGTH,
+                message = DisplayNameRules.LENGTH_MESSAGE)
         String displayName
 ) {
     public RegisterRequest {
         email = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
-        displayName = displayName == null ? null : displayName.strip();
+        displayName = DisplayNameRules.normalize(displayName);
     }
 
     @Override

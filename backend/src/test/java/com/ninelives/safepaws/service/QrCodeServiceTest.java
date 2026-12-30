@@ -16,7 +16,7 @@ class QrCodeServiceTest {
 
     @Test
     void generatesQrCodeWithCorrectAnnouncementUrl() throws Exception {
-        QrCodeService service = new QrCodeService("http://localhost:4200");
+        QrCodeService service = new QrCodeService(new FrontendLinks("http://localhost:4200"));
 
         byte[] qrBytes = service.generateQrCode(13L);
 
@@ -40,7 +40,7 @@ class QrCodeServiceTest {
 
     @Test
     void usesConfiguredFrontendUrl() throws Exception {
-        QrCodeService service = new QrCodeService("https://safepaws.example.com/");
+        QrCodeService service = new QrCodeService(new FrontendLinks("https://safepaws.example.com/"));
 
         byte[] qrBytes = service.generateQrCode(25L);
 

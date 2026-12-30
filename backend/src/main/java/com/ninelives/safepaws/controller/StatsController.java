@@ -17,7 +17,7 @@ public class StatsController {
         this.statsService = statsService;
     }
 
-    @GetMapping("/api/stats")
+    @GetMapping("/stats")
     public StatsResponse getStats() {
         return statsService.getStats();
     }

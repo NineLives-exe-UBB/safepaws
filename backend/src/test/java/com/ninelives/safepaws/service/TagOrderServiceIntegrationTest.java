@@ -16,15 +16,14 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.math.BigDecimal;
 import java.time.Year;
-import java.util.List;
 import java.util.Map;
 
+import static com.ninelives.safepaws.support.SecurityTestSupport.logInAs;
+import static com.ninelives.safepaws.support.SecurityTestSupport.logOut;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -60,13 +59,12 @@ class TagOrderServiceIntegrationTest {
     @BeforeEach
     void logInAsAna() {
         ana = userRepository.findByEmail("ana@safepaws.dev").orElseThrow().getId();
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(ana, null, List.of()));
+        logInAs(ana);
     }
 
     @AfterEach
-    void logOut() {
-        SecurityContextHolder.clearContext();
+    void tearDown() {
+        logOut();
     }
 
     private static TagOrderRequest order(PaymentMethod method, CardDetails card) {

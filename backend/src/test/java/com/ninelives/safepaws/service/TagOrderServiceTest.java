@@ -26,6 +26,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 
+import static com.ninelives.safepaws.support.TestEntities.withId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -69,11 +70,11 @@ class TagOrderServiceTest {
 
     private void loggedInAndSaving() {
         User ana = new User("ana@safepaws.dev", "hash", "Ana Pop");
-        ReflectionTestUtils.setField(ana, "id", 1L);
+        withId(ana, 1L);
         when(currentUserService.currentUser()).thenReturn(ana);
         when(tagOrderRepository.saveAndFlush(any())).thenAnswer(call -> {
             TagOrder saved = call.getArgument(0);
-            ReflectionTestUtils.setField(saved, "id", 7L);
+            withId(saved, 7L);
             ReflectionTestUtils.setField(saved, "orderNumber", "SP-2026-0001");
             return saved;
         });

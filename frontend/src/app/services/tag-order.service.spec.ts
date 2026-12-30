@@ -23,7 +23,7 @@ describe('TagOrderService', () => {
     httpController.verify();
   });
 
-  it('should post the order to /api/tag-orders', () => {
+  it('should post the order to /tag-orders', () => {
     const request: TagOrderRequest = {
       petName: 'Mira',
       shape: 'HEART',
@@ -44,7 +44,7 @@ describe('TagOrderService', () => {
 
     service.placeOrder(request).subscribe((order) => (result = order));
 
-    const call = httpController.expectOne(`${environment.apiUrl}/api/tag-orders`);
+    const call = httpController.expectOne(`${environment.apiUrl}/tag-orders`);
     expect(call.request.method).toBe('POST');
     expect(call.request.body).toEqual(request);
     call.flush(response);

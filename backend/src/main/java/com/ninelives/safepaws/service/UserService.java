@@ -23,11 +23,6 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Transactional(readOnly = true)
-    public UserProfileResponse me() {
-        return UserProfileResponse.from(currentUserService.currentUser());
-    }
-
     /**
      * The request already holds the trimmed display name.
      */

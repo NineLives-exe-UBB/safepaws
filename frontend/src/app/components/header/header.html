@@ -12,7 +12,7 @@
 
     <a routerLink="/map" routerLinkActive="active">Map</a>
     <a routerLink="/about" routerLinkActive="active" class="about-link">About</a>
-    @if (auth.isLoggedIn()) {
+    @if (authService.isLoggedIn()) {
       <a routerLink="/messages" routerLinkActive="active" class="messages-link">
         Messages
         @if (unreadCount() > 0) {
@@ -32,10 +32,10 @@
     }
   </nav>
 
-  @if (auth.isLoggedIn()) {
+  @if (authService.isLoggedIn()) {
     <div class="account">
-      <span class="user-name">{{ auth.user()?.displayName }}</span>
-      <a class="profile-link" routerLink="/profile" routerLinkActive="active"> Profile </a>
+      <span class="user-name">{{ authService.user()?.displayName }}</span>
+      <a class="profile-link" routerLink="/profile" routerLinkActive="active">Profile</a>
       <button type="button" class="logout-button" (click)="logout()">Log out</button>
     </div>
   }

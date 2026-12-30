@@ -5,7 +5,7 @@
 
   @case ('unavailable') {
     <div class="panel message">
-      <p class="error-text">{{ unavailableMessage() }}</p>
+      <p class="error-message" role="alert">{{ unavailableMessage() }}</p>
       <a class="button" routerLink="/announcements">See all announcements</a>
     </div>
   }
@@ -41,16 +41,7 @@
       </aside>
 
       <div class="payment">
-        <div class="demo">
-          <h2>Demo mode — no real payment</h2>
-          <p>Use one of these test cards, with any holder name and the CVC 123.</p>
-          <ul>
-            <li><code>4242 4242 4242 4242</code>, 12/30: the payment goes through.</li>
-            <li><code>4000 0000 0000 0002</code>, 12/30: the card is declined.</li>
-            <li><code>4000 0000 0000 9995</code>, 12/30: not enough funds.</li>
-            <li><code>4000 0000 0000 0069</code>, 12/25: the card has expired.</li>
-          </ul>
-        </div>
+        <app-demo-cards />
 
         <form class="panel" [formGroup]="form" (ngSubmit)="pay()" novalidate>
           <label for="holderName">Holder name</label>
@@ -135,7 +126,7 @@
           <button type="submit" class="button" [disabled]="paying()">Pay {{ price }} lei</button>
 
           @if (errorMessage()) {
-            <p class="payment-error" role="alert">{{ errorMessage() }}</p>
+            <p class="error-message" role="alert">{{ errorMessage() }}</p>
           }
         </form>
       </div>

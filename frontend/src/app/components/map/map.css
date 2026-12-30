@@ -76,13 +76,13 @@ app-map {
 }
 
 /* Responsive layout */
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   app-map {
     height: 380px;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 420px) {
   app-map {
     height: 320px;
   }

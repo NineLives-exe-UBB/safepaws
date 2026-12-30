@@ -4,6 +4,7 @@ import com.ninelives.safepaws.TestcontainersConfiguration;
 import com.ninelives.safepaws.dto.NotificationAreaRequest;
 import com.ninelives.safepaws.dto.NotificationAreaResponse;
 import com.ninelives.safepaws.dto.NotificationResponse;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.model.Announcement;
 import com.ninelives.safepaws.model.AnnouncementStatus;
 import com.ninelives.safepaws.model.AnnouncementType;
@@ -21,13 +22,11 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
+import static com.ninelives.safepaws.support.SecurityTestSupport.logInAs;
+import static com.ninelives.safepaws.support.SecurityTestSupport.logOut;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -68,25 +67,19 @@ class NotificationServiceIntegrationTest {
     }
 
     @AfterEach
-    void logOut() {
-        SecurityContextHolder.clearContext();
+    void tearDown() {
+        logOut();
     }
-
     private Long idOf(String email) {
         return userRepository.findByEmail(email).orElseThrow().getId();
-    }
-
-    private void logInAs(Long userId) {
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(userId, null, List.of()));
     }
 
     @Test
     void noAreaByDefault() {
         logInAs(ana);
         assertThatThrownBy(() -> notificationService.getArea())
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+                .isInstanceOfSatisfying(ApiException.class,
+                        ex -> assertThat(ex.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     @Test
@@ -109,7 +102,7 @@ class NotificationServiceIntegrationTest {
         notificationService.deleteArea();
 
         assertThatThrownBy(() -> notificationService.getArea())
-                .isInstanceOf(ResponseStatusException.class);
+                .isInstanceOf(ApiException.class);
     }
 
     @Test
@@ -193,8 +186,8 @@ class NotificationServiceIntegrationTest {
         // Ana tries to mark Mihai's notification as read
         logInAs(ana);
         assertThatThrownBy(() -> notificationService.markAsRead(notifId))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+                .isInstanceOfSatisfying(ApiException.class,
+                        ex -> assertThat(ex.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     private Announcement newAnnouncement(Long ownerId, Double lat, Double lng) {

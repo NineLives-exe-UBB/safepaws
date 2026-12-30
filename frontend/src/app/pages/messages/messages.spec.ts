@@ -113,8 +113,6 @@ describe('Messages', () => {
     getConversations.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
     await render();
 
-    expect(text('.status-message.error')).toBe(
-      'Could not load your conversations. Please try again.',
-    );
+    expect(text('.error-message')).toBe('Could not load your conversations. Please try again.');
   });
 });

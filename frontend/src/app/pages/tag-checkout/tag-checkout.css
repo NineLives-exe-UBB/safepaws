@@ -1,6 +1,5 @@
 h1 {
-  margin: 0 0 20px;
-  color: var(--color-primary);
+  margin-bottom: 20px;
 }
 
 h2 {
@@ -14,13 +13,6 @@ h2 {
   grid-template-columns: 3fr 2fr;
   gap: 24px;
   align-items: start;
-}
-
-.panel {
-  padding: 24px;
-  border-radius: var(--radius-card);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-card);
 }
 
 .details {
@@ -39,24 +31,6 @@ label {
   font-weight: 600;
 }
 
-input[type='text'],
-input[type='email'],
-input[type='tel'],
-select {
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background-color: var(--color-surface);
-  font: inherit;
-}
-
-input:focus,
-select:focus {
-  border-color: var(--color-primary);
-  outline: none;
-  box-shadow: var(--shadow-focus);
-}
-
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -69,18 +43,8 @@ select:focus {
   gap: 6px;
 }
 
-.field-error {
-  margin: 2px 0 0;
-  color: var(--color-error);
-  font-size: 0.9rem;
-}
-
-.order-error {
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-error-light);
-  color: var(--color-error);
+.error-message {
+  margin-top: 12px;
 }
 
 .methods {
@@ -117,29 +81,6 @@ select:focus {
 
 .demo {
   margin-top: 8px;
-  padding: 12px 16px;
-  border: 1px dashed var(--color-primary);
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary-light);
-}
-
-.demo h3 {
-  margin: 0 0 4px;
-  color: var(--color-primary);
-  font-size: 1rem;
-}
-
-.demo p {
-  margin: 0 0 6px;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
-.demo ul {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
 }
 
 .cash-note {
@@ -150,23 +91,7 @@ select:focus {
 .place {
   margin-top: 20px;
   padding: 14px;
-  border: none;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
   font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.place:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.place:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .summary {
@@ -255,14 +180,8 @@ select:focus {
   color: var(--color-success);
 }
 
-.button {
-  display: inline-block;
+.confirmation .button {
   margin-top: 10px;
-  padding: 10px 16px;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  text-decoration: none;
 }
 
 @media (max-width: 600px) {
@@ -273,10 +192,6 @@ select:focus {
   .summary {
     position: static;
     order: -1;
-  }
-
-  .panel {
-    padding: 16px;
   }
 
   .row {

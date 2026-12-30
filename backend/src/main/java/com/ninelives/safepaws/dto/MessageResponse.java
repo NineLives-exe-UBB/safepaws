@@ -4,6 +4,9 @@ import com.ninelives.safepaws.model.Message;
 
 import java.time.LocalDateTime;
 
+/**
+ * One message of a conversation. The read time is empty until the recipient opens the conversation.
+ */
 public record MessageResponse(
         Long id,
         Long senderId,

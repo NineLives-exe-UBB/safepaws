@@ -1,20 +1,6 @@
 .messages-page {
-  max-width: 900px;
+  max-width: 760px;
   margin: 0 auto;
-}
-
-.page-heading {
-  margin-bottom: 24px;
-}
-
-.page-heading h1 {
-  margin: 0 0 8px;
-  color: var(--color-text);
-}
-
-.page-heading p {
-  margin: 0;
-  color: var(--color-text-muted);
 }
 
 .conversation-list {
@@ -103,29 +89,6 @@
   flex-shrink: 0;
   color: var(--color-text-subtle);
   font-size: 0.8rem;
-}
-
-.status-message,
-.empty-state {
-  padding: 32px 20px;
-  border-radius: var(--radius-card);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  text-align: center;
-}
-
-.status-message.error {
-  color: var(--color-error);
-}
-
-.empty-state h2 {
-  margin-top: 0;
-}
-
-.empty-state p {
-  margin-bottom: 0;
-  color: var(--color-text-muted);
-  line-height: 1.5;
 }
 
 @media (max-width: 600px) {

@@ -16,6 +16,10 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * A lost or found pet: what it looks like, where and when it was last seen, who to contact, and the
+ * optional reward and boost. Only its owner can edit it or change its status.
+ */
 @Entity
 @Table(name = "announcement")
 public class Announcement {
@@ -219,4 +223,10 @@ public class Announcement {
         this.boostedUntil = boostedUntil;
     }
 
+    /**
+     * A boost counts only on an active announcement, and only until it ends.
+     */
+    public boolean isBoostedAt(LocalDateTime now) {
+        return status == AnnouncementStatus.ACTIVE && boostedUntil != null && boostedUntil.isAfter(now);
+    }
 }

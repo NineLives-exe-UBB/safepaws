@@ -12,10 +12,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 
+import static com.ninelives.safepaws.support.TestEntities.withCreatedAt;
+import static com.ninelives.safepaws.support.TestEntities.withId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -40,15 +41,9 @@ class UserServiceTest {
     @BeforeEach
     void loggedInAsAna() {
         ana = new User("ana@safepaws.dev", "old-hash", "Ana Pop");
-        ReflectionTestUtils.setField(ana, "id", 1L);
-        ReflectionTestUtils.setField(ana, "createdAt", LocalDateTime.of(2026, 11, 1, 10, 0, 0, 123_000_000));
+        withId(ana, 1L);
+        withCreatedAt(ana, LocalDateTime.of(2026, 11, 1, 10, 0, 0, 123_000_000));
         when(currentUserService.currentUser()).thenReturn(ana);
-    }
-
-    @Test
-    void meReturnsTheUserWithTheCreationTimeInWholeSeconds() {
-        assertThat(userService.me()).isEqualTo(new UserProfileResponse(1L, "ana@safepaws.dev", "Ana Pop",
-                LocalDateTime.of(2026, 11, 1, 10, 0)));
     }
 
     @Test

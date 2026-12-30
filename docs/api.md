@@ -4,8 +4,6 @@
 
 SafePaws exposes a RESTful web API for lost and found pets, photo attachments, printable PDF posters, user accounts, messages, sightings, notifications, profiles, statistics, paid boosts and SafePaws Tag orders.
 
-> **Two path styles:** the endpoints added for the profile, statistics, boosts and tag orders start with `/api` (`/api/users/me`, `/api/stats`, `/api/announcements/{id}/boost`, `/api/tag-orders`); all the older ones do not (`/announcements`, `/auth`, `/notifications`, ...). So the same announcement is `/announcements/{id}` but is boosted at `/api/announcements/{id}/boost`. Use the paths exactly as listed here.
-
 ### Endpoint Overview & Team Assignments
 
 | Method | Endpoint | Description | Auth | Implemented by | Used by (frontend) |
@@ -18,6 +16,7 @@ SafePaws exposes a RESTful web API for lost and found pets, photo attachments, p
 | `GET` | `/announcements/{id}` | Returns one announcement with full details and photo metadata | Public | Antonia | Details page |
 | `PUT` | `/announcements/{id}` | Edits an announcement (replaces every form field) | Token; owner only | Antonia | Edit page (`/announcements/{id}/edit`) |
 | `PATCH` | `/announcements/{id}/status` | Marks an announcement as resolved or active again | Token; owner only | Patrick | `Mark as resolved` / `Mark as active` on the details page |
+| `POST` | `/announcements/{id}/boost` | Boosts an active announcement for 7 days after a 9.99 lei payment | Token; owner only | Patrick | Boost checkout page |
 | `POST` | `/announcements/{id}/photos` | Uploads photos to an announcement (multipart) | Token; owner only | Patrick | Announcement form and edit page |
 | `GET` | `/photos/{id}` | Returns raw image stream (JPG/PNG) | Public | Patrick | Announcement cards, map popups, details page |
 | `GET` | `/announcements/{id}/poster` | Downloads announcement poster as PDF | Public | Alexandru | `Download poster` on each card and on the details page |
@@ -35,13 +34,11 @@ SafePaws exposes a RESTful web API for lost and found pets, photo attachments, p
 | `GET` | `/notifications/unread-count` | Returns how many notifications I have not read | Token | Alexandru | Number on the bell (every 30 seconds) |
 | `PATCH` | `/notifications/{id}/read` | Marks one notification as read | Token | Alexandru | Clicking a notification |
 | `PATCH` | `/notifications/read-all` | Marks all my notifications as read | Token | Alexandru | `Mark all as read` under the bell |
-| `POST` | `/api/announcements/{id}/boost` | Boosts an active announcement for 7 days after a 9.99 lei payment | Token; owner only | Patrick | Boost checkout page |
-| `GET` | `/api/users/me` | Returns my profile, with the account's creation time | Token | Antonia | Profile page |
-| `PUT` | `/api/users/me` | Changes my display name | Token | Antonia | Profile page |
-| `PUT` | `/api/users/me/password` | Changes my password | Token | Antonia | Profile page |
-| `GET` | `/api/users/me/announcements` | Returns all my announcements, active and resolved | Token | Antonia | Profile page |
-| `POST` | `/api/tag-orders` | Orders SafePaws Tags; prices are calculated by the backend | Token | Antonia | Tag checkout page |
-| `GET` | `/api/stats` | Public platform statistics (reunited pets, active announcements, sightings, users) | Public | Alexandru | About page |
+| `PUT` | `/users/me` | Changes my display name | Token | Antonia | Profile page |
+| `PUT` | `/users/me/password` | Changes my password | Token | Antonia | Profile page |
+| `GET` | `/users/me/announcements` | Returns all my announcements, active and resolved | Token | Antonia | Profile page |
+| `POST` | `/tag-orders` | Orders SafePaws Tags; prices are calculated by the backend | Token | Antonia | Tag checkout page |
+| `GET` | `/stats` | Public platform statistics (reunited pets, active announcements, sightings, users) | Public | Alexandru | About page |
 
 ### Authentication & Permissions
 
@@ -54,11 +51,12 @@ User accounts follow ADR 014 (`decisions.md`); the agreed DEMO 2 contract is in 
 | Endpoint | Without an account | Another user | Owner |
 |---|---|---|---|
 | `GET /announcements`, `GET /announcements/{id}`, photos, posters, `GET /announcements/{id}/sightings` | ✅ | ✅ | ✅ |
-| `POST /auth/register`, `POST /auth/login`, `GET /api/stats` | ✅ | ✅ | ✅ |
+| `POST /auth/register`, `POST /auth/login`, `GET /stats` | ✅ | ✅ | ✅ |
 | `GET /auth/me` | 401 | ✅ | ✅ |
 | `POST /announcements` | 401 | ✅ (becomes the owner) | – |
 | `PUT /announcements/{id}` | 401 | 403 | ✅ |
 | `PATCH /announcements/{id}/status` | 401 | 403 | ✅ |
+| `POST /announcements/{id}/boost` | 401 | 403 | ✅ (active announcements only) |
 | `POST /announcements/{id}/photos` | 401 | 403 | ✅ |
 | `POST /announcements/{id}/messages` | 401 | ✅ (always to the owner) | ✅ (only to someone who wrote) |
 | `GET /announcements/{id}/messages` | 401 | ✅ own conversation; 403 for anyone else's | ✅ |
@@ -67,9 +65,8 @@ User accounts follow ADR 014 (`decisions.md`); the agreed DEMO 2 contract is in 
 | `DELETE /sightings/{id}` | 401 | ✅ own sightings; 403 for anyone else's | ✅ any sighting on the announcement |
 | `GET /notifications/area`, `PUT /notifications/area`, `DELETE /notifications/area` | 401 | ✅ | ✅ |
 | `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `PATCH /notifications/read-all` | 401 | ✅ | ✅ |
-| `GET /api/users/me`, `PUT /api/users/me`, `PUT /api/users/me/password`, `GET /api/users/me/announcements` | 401 | ✅ (own account only) | ✅ |
-| `POST /api/announcements/{id}/boost` | 401 | 403 | ✅ (active announcements only) |
-| `POST /api/tag-orders` | 401 | ✅ | ✅ |
+| `PUT /users/me`, `PUT /users/me/password`, `GET /users/me/announcements` | 401 | ✅ (own account only) | ✅ |
+| `POST /tag-orders` | 401 | ✅ | ✅ |
 
 > **Owner check:**
 > - Only the owner may edit an announcement, change its status, add photos or boost it (`CurrentUserService.requireOwner`). Another logged-in user gets `403 Forbidden` with `You can only change your own announcements`. The checks run in this order: `401`, then `400` (validation), then `404`, then `403`.
@@ -92,6 +89,7 @@ User accounts follow ADR 014 (`decisions.md`); the agreed DEMO 2 contract is in 
   - Status: `ACTIVE`, `RESOLVED`
   - Species: `CAT`, `DOG`, `OTHER`
 - **Authentication:** `Authorization: Bearer <token>` on the endpoints marked "Token" in the table above (see **Authentication & Permissions**).
+- **Errors:** every error has the same JSON body, described in section 4.
 - **Contact Details:** `contactName` and `contactPhone` are returned by `GET /announcements/{id}` and in the `POST /announcements`, `PUT /announcements/{id}` and `PATCH /announcements/{id}/status` responses, and printed on the poster. They are not part of `GET /announcements`. `contactPhone` is optional (V9): an announcement without a phone has `"contactPhone": null` in every response, and its poster asks people to scan the QR code and send a message instead.
 
 ---
@@ -175,13 +173,13 @@ Creates a new lost or found announcement.
 ---
 
 #### `GET /announcements`
-Announcements with an active boost (`boostedUntil` in the future) appear first. Within boosted and regular groups, the selected sorting (`newest`, `oldest`, or `closest`) is preserved.
-
-Each announcement summary includes `boostedUntil`, which is `null` for announcements that have never been boosted. Expired boosts retain their expiration date but no longer receive priority.
-
 Returns the announcements that match the optional query parameters, as a lightweight summary projection (`AnnouncementSummaryResponse`) without detailed descriptions or contact information. All parameters combine with AND.
 
 **Without any parameter:** only `ACTIVE` announcements, newest `eventDate` first (ties by `id`, highest first).
+
+**Boosted first:** announcements with an active boost appear first. A boost is active when `boostedUntil` is in the future **and** the announcement is `ACTIVE`, so a resolved announcement is never moved to the top. Within the boosted and the regular group, the selected sorting (`newest`, `oldest`, or `closest`) is kept.
+
+Each summary includes `boostedUntil`, which is `null` for announcements that have never been boosted. An expired boost keeps its date but no longer gets priority.
 
 ##### Query Parameters (all optional)
 | Parameter | Type | Rules |
@@ -244,11 +242,9 @@ Blank text parameters are ignored. In `color`, `breed` and `area`, `%` and `_` a
 ---
 
 #### `GET /announcements/{id}`
-The response includes `boostedUntil`, an ISO 8601 datetime indicating when the announcement's boost expires, or `null` if the announcement has never been boosted.
-
 Returns a single announcement by its unique identifier, including full details, coordinates, reporter contact info, and all associated photo metadata. Public.
 
-The response also has `"ownerId"` (the id of the user who posted it), so the frontend can show the owner's actions only to the owner.
+The response also has `"ownerId"` (the id of the user who posted it), so the frontend can show the owner's actions only to the owner, and `boostedUntil`: when the announcement's boost ends, or `null` if it has never been boosted.
 
 ##### Response (`200 OK`)
 ```json
@@ -297,7 +293,7 @@ The response also has `"ownerId"` (the id of the user who posted it), so the fro
 ```
 
 ##### Error Responses
-- `404 Not Found`: When no announcement exists with the requested ID.
+- `404 Not Found` (`Announcement not found with id: {id}`): no announcement exists with the requested ID.
 
 ---
 
@@ -351,40 +347,45 @@ The whole updated announcement, in the same format as `GET /announcements/{id}`,
 
 ---
 
-#### `POST /api/announcements/{id}/boost`
+#### `POST /announcements/{id}/boost`
 
 Boosts an announcement for 7 days using the demo payment system.
 
-**Authentication:** JWT token required. Only the announcement owner can purchase a boost. Note the `/api` prefix (see section 1).
+**Authentication:** JWT token required. Only the announcement owner can purchase a boost.
 
 **Requirements:**
 - The announcement must have `ACTIVE` status.
 - Each boost costs 9.99 lei.
 - Purchasing another boost resets the expiration to 7 days from the new payment date.
 
-##### Request Body
+##### Request Body (`application/json`)
+
+The card has the same shape as the `card` of a tag order (section 3.9).
 
 ```json
 {
-  "cardNumber": "4242424242424242",
-  "holderName": "SafePaws Demo",
-  "expMonth": 12,
-  "expYear": 2030,
-  "cvc": "123",
+  "card": {
+    "cardNumber": "4242424242424242",
+    "holderName": "SafePaws Demo",
+    "expMonth": 12,
+    "expYear": 2030,
+    "cvc": "123"
+  },
   "email": "customer@example.com"
 }
 ```
 
 | Field | Type | Required | Constraints |
 |---|---|---|---|
-| `cardNumber` | `string` | Yes | 16 digits, no spaces. |
-| `holderName` | `string` | Yes | Not blank; any name is accepted. |
-| `expMonth` | `number` | Yes | `1` to `12`. |
-| `expYear` | `number` | Yes | Four digits, `2000` to `2099`. |
-| `cvc` | `string` | Yes | 3 digits. |
+| `card` | `object` | Yes | The demo card, see the table below. |
+| `card.cardNumber` | `string` | Yes | 16 digits, no spaces. |
+| `card.holderName` | `string` | Yes | Not blank; any name is accepted. |
+| `card.expMonth` | `number` | Yes | `1` to `12`. |
+| `card.expYear` | `number` | Yes | Four digits, `2000` to `2099`. |
+| `card.cvc` | `string` | Yes | 3 digits. |
 | `email` | `string` | No | A valid email address, max 255 characters. When given, a confirmation email is sent after the payment is saved (see `backend/README.md`, Mailpit). Empty means no email. |
 
-The card fields have no field-by-field validation: a missing or malformed card field gives `Card details are invalid` (below). Card details are checked by `DemoPaymentService` against the demo cards of V10:
+A missing `card` gives `card: Card details are required`. The fields inside the card have no field-by-field validation: a missing or malformed one gives `Card details are invalid` (below). Card details are checked by `DemoPaymentService` against the demo cards of V10:
 
 | Card number | Expiry | CVC | Result |
 |---|---|---|---|
@@ -397,7 +398,7 @@ A payment only lowers the demo card's balance. The full card number and CVC are 
 
 ##### Response — `200 OK`
 
-Returns the updated announcement, including the `boostedUntil` field.
+Returns the updated announcement, in the same format as `GET /announcements/{id}`, including the `boostedUntil` field.
 
 Example (relevant field only):
 
@@ -413,6 +414,7 @@ Example (relevant field only):
 - Boosted announcements appear before regular announcements.
 - Existing sorting (`newest`, `oldest`, `closest`) is preserved within each group.
 - Expired boosts automatically lose priority.
+- A boost only counts while the announcement is `ACTIVE`: a resolved announcement is not moved to the top and loses the `Boosted` badge, even before its 7 days end. Marked active again in time, it is boosted again until the same `boostedUntil`.
 - The card deduction, payment record, and announcement update execute in a single database transaction.
 - Payment history records the user, announcement, amount, and last four card digits.
 
@@ -420,7 +422,7 @@ Example (relevant field only):
 Checked in this order; the first one that fails is returned, and nothing is paid or changed.
 
 1. `401 Unauthorized` (`Authentication is required`): no token, or an invalid or expired one.
-2. `400 Bad Request` (`Some fields are invalid`): `email: Email must be a valid email address`, `email: Email must be at most 255 characters`.
+2. `400 Bad Request` (`Some fields are invalid`): `card: Card details are required`, `email: Email must be a valid email address`, `email: Email must be at most 255 characters`.
 3. `404 Not Found` (`Announcement not found with id: {id}`).
 4. `403 Forbidden` (`You can only change your own announcements`): the user is not the owner.
 5. `400 Bad Request` (`Only active announcements can be boosted`): the announcement is `RESOLVED`.
@@ -442,11 +444,12 @@ Uploads one or more binary photos and attaches them to the specified announcemen
 - **Form Field:** `files` (array of `MultipartFile`)
 
 ##### Constraints
+- **Number of Photos:** at most 5 per announcement, counting the photos it already has, so an edit cannot go over the limit either.
 - **File Types:** Only `image/jpeg` and `image/png` are accepted (validated by inspecting magic byte headers).
-- **File Size Limits:** Max 5 MB per file (`413 Payload Too Large`), max 25 MB total request payload.
+- **File Size Limits:** Max 5 MB per file (`413 Content Too Large`), max 30 MB total request payload.
 - **Filename:** Max 255 characters.
+- **All or Nothing:** one bad file stops the whole upload; no photo of that request is saved.
 - **Main Photo Behavior:** If the announcement does not yet have a main photo, the first uploaded photo is automatically marked `isMain: true`. All other photos get `isMain: false`.
-- **Unknown Announcement:** `404 Not Found` (`Announcement not found with id: {id}`).
 
 ##### Response (`201 Created`)
 ```json
@@ -475,7 +478,7 @@ Uploads one or more binary photos and attaches them to the specified announcemen
 ```
 
 ##### Error Responses
-- `400 Bad Request`: `No files provided`, `File is empty`, `Only JPG and PNG images are allowed`, `File name is too long`, `Invalid image file` (see the table in section 4).
+- `400 Bad Request`: `No files provided`, `An announcement can have at most 5 photos`, `File is empty`, `Only JPG and PNG images are allowed`, `File name is too long`, `Invalid image file` (see the table in section 4).
 - `401 Unauthorized` (`Authentication is required`): no token, or an invalid or expired one.
 - `404 Not Found` (`Announcement not found with id: {id}`).
 - `413 Content Too Large` (`Maximum file size is 5 MB`).
@@ -491,7 +494,7 @@ Retrieves the raw binary image stream stored in PostgreSQL (`BYTEA`).
 - **Body:** Raw binary byte stream. Can be used directly in HTML templates: `<img src="http://localhost:8080/photos/{id}">` or `<img src="/photos/{id}">`.
 
 ##### Error Responses
-- `404 Not Found`: Photo ID not found.
+- `404 Not Found` (`Photo not found with id: {id}`).
 
 ---
 
@@ -507,13 +510,15 @@ The poster shows the type (`LOST` / `FOUND`, plus `RESOLVED` when resolved) as l
 - **Body:** Binary PDF byte stream downloaded directly by the browser.
 
 ##### Error Responses
-- `404 Not Found`: When no announcement exists with the requested ID.
+- `404 Not Found` (`Announcement not found with id: {id}`): no announcement exists with the requested ID.
 
 ---
 
 ### 3.4 Accounts
 
 User accounts follow ADR 014 (`decisions.md`); who may call what is in **Authentication & Permissions** (section 1). For local testing, Flyway seeds three demo accounts (`ana@safepaws.dev`, `mihai@safepaws.dev`, `elena@safepaws.dev`, password `SafePaws1!`, see the root `README.md`).
+
+The email, password and display name rules are written once in `validation/` (`EmailRules`, `PasswordRules`, `DisplayNameRules`), so register, login and the profile accept and refuse exactly the same values.
 
 #### `POST /auth/register`
 Creates a user account. Public: no token is needed. Registering does not log the user in, so the frontend calls `POST /auth/login` right after.
@@ -529,9 +534,9 @@ Creates a user account. Public: no token is needed. Registering does not log the
 
 | Field | Type | Required | Constraints |
 |---|---|---|---|
-| `email` | `string` | Yes | Valid email address, max 255 characters. Spaces at the start and end are removed and it is saved in lowercase, so `" Ana@Example.com "` becomes `ana@example.com`. |
+| `email` | `string` | Yes | Valid email address (something, `@`, a domain with a dot), max 255 characters. Spaces at the start and end are removed and it is saved in lowercase, so `" Ana@Example.com "` becomes `ana@example.com`. |
 | `password` | `string` | Yes | At least 8 characters, with at least one uppercase letter, one digit and one special character (anything that is not a letter or a digit). At most 72 characters (counted in bytes, the BCrypt limit: a letter like `ă` counts as 2). |
-| `displayName` | `string` | Yes | Not blank, max 50 characters. Spaces at the start and end are removed. |
+| `displayName` | `string` | Yes | 2 to 50 characters after removing the spaces at the start and end. |
 
 The password is stored only as a BCrypt hash and is never returned by any endpoint.
 
@@ -548,7 +553,7 @@ The password is stored only as a BCrypt hash and is never returned by any endpoi
 - `400 Bad Request`, with one `fieldErrors` entry per broken rule:
   - `email`: `Email is required`, `Email must be a valid email address`, `Email must be at most 255 characters`
   - `password`: `Password is required`, `Password must have at least 8 characters, one uppercase letter, one digit and one special character`, `Password must be at most 72 characters`
-  - `displayName`: `Display name is required`, `Display name must be at most 50 characters`
+  - `displayName`: `Display name is required`, `Display name must be between 2 and 50 characters`
   - A missing or blank field only gets its `... is required` message.
 - `409 Conflict`: `Email is already registered`, also when the same email was registered with different capital letters.
 
@@ -936,21 +941,9 @@ No response body.
 
 The logged-in user's own account. Every endpoint needs a token (`401` without one) and works only on that user's account. Passwords and their hashes are never returned or logged.
 
-#### `GET /api/users/me`
+There is no separate endpoint for reading the profile: the email and the display name come with the login (`user`) and from `GET /auth/me`.
 
-##### Response (`200 OK`)
-```json
-{
-  "id": 1,
-  "email": "ana@safepaws.dev",
-  "displayName": "Ana Pop",
-  "createdAt": "2026-11-15T18:20:18"
-}
-```
-
----
-
-#### `PUT /api/users/me`
+#### `PUT /users/me`
 Changes the display name.
 
 ##### Request Body (`application/json`)
@@ -960,17 +953,25 @@ Changes the display name.
 
 | Field | Type | Required | Constraints |
 |---|---|---|---|
-| `displayName` | `string` | Yes | 2 to 50 characters after removing the spaces at the start and end. |
+| `displayName` | `string` | Yes | 2 to 50 characters after removing the spaces at the start and end (the same rule as at register). |
 
 ##### Response (`200 OK`)
-The updated user, in the same shape as `GET /api/users/me`.
+The updated user, with the account's creation time:
+```json
+{
+  "id": 1,
+  "email": "ana@safepaws.dev",
+  "displayName": "Ana Maria Pop",
+  "createdAt": "2026-11-15T18:20:18"
+}
+```
 
 ##### Error Responses
 - `400 Bad Request`: `displayName: Display name is required` (missing or only spaces), `displayName: Display name must be between 2 and 50 characters`
 
 ---
 
-#### `PUT /api/users/me/password`
+#### `PUT /users/me/password`
 Changes the password. The new password follows the same rules as at register.
 
 ##### Request Body (`application/json`)
@@ -989,7 +990,7 @@ No body. The token keeps working; the next login uses the new password.
 
 ---
 
-#### `GET /api/users/me/announcements`
+#### `GET /users/me/announcements`
 All my announcements, `ACTIVE` and `RESOLVED`, newest `eventDate` first (equal dates: highest id first), in the same format as `GET /announcements`, without `distanceKm`. Boosted ones are not moved to the top here.
 
 ##### Response (`200 OK`)
@@ -999,7 +1000,7 @@ A list in the format of `GET /announcements`; `[]` when I have none.
 
 ### 3.9 SafePaws Tag Orders
 
-#### `POST /api/tag-orders`
+#### `POST /tag-orders`
 Orders SafePaws Tags. **Prices are always calculated by the backend**: any price sent in the body is ignored.
 
 ##### Request Body (`application/json`)
@@ -1041,7 +1042,7 @@ Orders SafePaws Tags. **Prices are always calculated by the backend**: any price
 | `county` | `string` | Yes | One of the 41 Romanian counties or `București`. Case and diacritics are ignored (`iasi` is accepted) and it is saved with the official spelling (`Iași`). |
 | `postalCode` | `string` | Yes | 6 digits. |
 | `paymentMethod` | `string` | Yes | `CARD` or `CASH_ON_DELIVERY`. |
-| `card` | `object` | For `CARD` | `{ cardNumber, holderName, expMonth, expYear, cvc }`, checked by the demo payment service (test cards in `database.md`). Ignored for `CASH_ON_DELIVERY`. |
+| `card` | `object` | For `CARD` | `{ cardNumber, holderName, expMonth, expYear, cvc }`, the same card as for a boost, checked by the demo payment service (test cards in section 3.1 and `database.md`). Ignored for `CASH_ON_DELIVERY`. |
 
 Spaces at the start and end of every text are removed.
 
@@ -1100,15 +1101,15 @@ Only when `email` is set, after the order is saved, with the subject `Order SP-2
 
 ### 3.10 Statistics
 
-#### `GET /api/stats`
+#### `GET /stats`
 Public platform statistics, shown on the About page (`/about`). Public: no token is needed. Every value is a count over the whole database, computed on each request.
 
 ##### Response (`200 OK`)
 ```json
 {
   "reunited": 5,
-  "activeLost": 11,
-  "activeFound": 8,
+  "activeLost": 8,
+  "activeFound": 9,
   "sightings": 4,
   "users": 3
 }
@@ -1122,7 +1123,7 @@ Public platform statistics, shown on the About page (`/about`). Public: no token
 | `sightings` | All sightings. |
 | `users` | All user accounts. |
 
-The values in the example are only an illustration; they change with the data.
+The values in the example are those of a fresh database; they change with the data.
 
 ##### Error Responses
 None specific to this endpoint.
@@ -1157,33 +1158,40 @@ All API errors return a consistent JSON structure defined by `ErrorResponse`:
 | `fieldErrors` | `array` | Validation errors specifying the invalid `field` and descriptive `message`. An empty array for every other error, including every `401`. |
 | `timestamp` | `string` | ISO 8601 timestamp of when the error occurred, truncated to seconds. |
 
+### Where the errors come from
+- `GlobalExceptionHandler` builds the body for validation errors, unreadable bodies, wrong parameter types and every `ApiException`. Anything unexpected becomes a `500` without internal details.
+- The services throw one of the `ApiException` subclasses, each with its HTTP status: `BadRequestException` (`400`), `InvalidRequestException` (`400` `Some fields are invalid`, with field errors), `UnauthorizedException` and `InvalidCredentialsException` (`401`), `PaymentException` (`400` or `402`), `ForbiddenException` (`403`), `NotFoundException` and `AnnouncementNotFoundException` (`404`), `EmailAlreadyRegisteredException` (`409`).
+- The `401` for a missing, invalid or expired token is written by `SecurityConfig`, before the request reaches a controller, with the same body.
+
 ### Real Error Messages Reference Table
 
 The table below catalogs the exact HTTP status codes, reason phrases, triggers, and error messages returned by `GlobalExceptionHandler` and domain services:
 
 | Status Code | Reason Phrase (`error`) | Exception / Trigger | Message (`message`) | `fieldErrors` Payload |
 |---|---|---|---|---|
-| `400 Bad Request` | `Bad Request` | Validation failure (`MethodArgumentNotValidException`) | `Some fields are invalid` | Array of `{field, message}` (e.g., `type: "Type is required"`, `species: "Species is required"`, `petName: "Pet name must be at most 50 characters"`, `eventDate: "Event date cannot be in the future"`, `area: "Area is required"`, `contactName: "Contact name is required"`, `contactPhone: "Contact phone must be a valid phone number"`, `coordinates: "Latitude and longitude must be provided together"`, `status: "Status is required"`, `email: "Email must be a valid email address"`, `password: "Password must have at least 8 characters, one uppercase letter, one digit and one special character"`), sorted alphabetically by field name |
+| `400 Bad Request` | `Bad Request` | Validation failure (`MethodArgumentNotValidException`) | `Some fields are invalid` | Array of `{field, message}` (e.g., `type: "Type is required"`, `species: "Species is required"`, `petName: "Pet name must be at most 50 characters"`, `eventDate: "Event date cannot be in the future"`, `area: "Area is required"`, `contactName: "Contact name is required"`, `contactPhone: "Contact phone must be a valid phone number"`, `coordinates: "Latitude and longitude must be provided together"`, `status: "Status is required"`, `email: "Email must be a valid email address"`, `password: "Password must have at least 8 characters, one uppercase letter, one digit and one special character"`, `displayName: "Display name must be between 2 and 50 characters"`), sorted alphabetically by field name |
 | `400 Bad Request` | `Bad Request` | Invalid enum value (`HttpMessageNotReadableException`) | `Some fields are invalid` | `[{"field": "<fieldName>", "message": "Invalid value '<val>', allowed values: <ALLOWED_VALUES>"}]` |
 | `400 Bad Request` | `Bad Request` | A number with decimals for a whole-number field (`HttpMessageNotReadableException`, e.g. `"recipientId": 2.5`); it is never cut to `2` | `Some fields are invalid` | `[{"field": "recipientId", "message": "Invalid value '2.5'"}]` |
 | `400 Bad Request` | `Bad Request` | Malformed JSON request body (`HttpMessageNotReadableException`) | `Malformed request body` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Path or query parameter type mismatch (`MethodArgumentTypeMismatchException`, e.g. `/announcements/abc` or `?species=cat`) | `Some fields are invalid` | `[{"field": "id", "message": "Invalid value 'abc'"}]` (for enums followed by `, allowed values: ...`) |
-| `400 Bad Request` | `Bad Request` | Invalid `GET /announcements` filter combination (`InvalidFilterException`) | `Some fields are invalid` | Array of `{field, message}`, see `GET /announcements` above |
+| `400 Bad Request` | `Bad Request` | Invalid `GET /announcements` filter combination (`AnnouncementService`, `InvalidRequestException`) | `Some fields are invalid` | Array of `{field, message}`, see `GET /announcements` above |
 | `400 Bad Request` | `Bad Request` | A rule only the service can check (`InvalidRequestException`), e.g. a message recipient who never wrote | `Some fields are invalid` | `[{"field": "recipientId", "message": "Recipient has not written about this announcement"}]`, see `3.5 Messages` |
 | `400 Bad Request` | `Bad Request` | A sighting on an announcement that is not LOST and ACTIVE (`SightingService`) | `Sightings can only be added to active lost pet announcements` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | A reward on a `FOUND` announcement (`AnnouncementRequest`) | `Some fields are invalid` | `[{"field": "rewardAllowed", "message": "Reward can only be set for lost announcements"}]` |
-| `400 Bad Request` | `Bad Request` | Wrong current password on `PUT /api/users/me/password` (`UserService`) | `Some fields are invalid` | `[{"field": "currentPassword", "message": "Current password is incorrect"}]` |
+| `400 Bad Request` | `Bad Request` | Wrong current password on `PUT /users/me/password` (`UserService`) | `Some fields are invalid` | `[{"field": "currentPassword", "message": "Current password is incorrect"}]` |
 | `400 Bad Request` | `Bad Request` | New password equal to the current one (`UserService`) | `Some fields are invalid` | `[{"field": "newPassword", "message": "New password must be different from the current password"}]` |
+| `400 Bad Request` | `Bad Request` | A boost without `card` (`BoostRequest`) | `Some fields are invalid` | `[{"field": "card", "message": "Card details are required"}]` |
 | `400 Bad Request` | `Bad Request` | A `CARD` tag order without `card` (`TagOrderService`) | `Some fields are invalid` | `[{"field": "card", "message": "Card details are required for a card payment"}]` |
 | `400 Bad Request` | `Bad Request` | Boosting a resolved announcement (`BoostService`) | `Only active announcements can be boosted` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Missing, malformed, unknown or mismatching card details (`DemoPaymentService`, `PaymentException`) | `Card details are invalid` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | An expired demo card (`DemoPaymentService`) | `The card has expired` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | No files provided in upload (`PhotoService`) | `No files provided` | `[]` (empty) |
+| `400 Bad Request` | `Bad Request` | More than 5 photos on one announcement, counting the existing ones (`PhotoService`) | `An announcement can have at most 5 photos` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Uploaded file is empty (`PhotoService`) | `File is empty` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Non-JPG/PNG mime type (`PhotoService`) | `Only JPG and PNG images are allowed` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | File name exceeds 255 characters (`PhotoService`) | `File name is too long` | `[]` (empty) |
 | `400 Bad Request` | `Bad Request` | Corrupted image data / invalid magic bytes (`PhotoService`) | `Invalid image file` | `[]` (empty) |
-| `401 Unauthorized` | `Unauthorized` | Missing, invalid or expired token on a token endpoint (Spring Security), or the token's user no longer exists (`/auth/me`) | `Authentication is required` | `[]` (empty) |
+| `401 Unauthorized` | `Unauthorized` | Missing, invalid or expired token on a token endpoint (`SecurityConfig`), or the token's user no longer exists (`CurrentUserService`, `UnauthorizedException`) | `Authentication is required` | `[]` (empty) |
 | `401 Unauthorized` | `Unauthorized` | Wrong login (`InvalidCredentialsException`) | `Invalid email or password` | `[]` (empty) |
 | `402 Payment Required` | `Payment Required` | A demo card that is always declined (`DemoPaymentService`) | `The card was declined` | `[]` (empty) |
 | `402 Payment Required` | `Payment Required` | A demo card with a balance lower than the amount (`DemoPaymentService`) | `Insufficient funds` | `[]` (empty) |

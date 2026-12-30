@@ -11,23 +11,19 @@ import { DEFAULT_FILTERS, UserLocation } from '../../models/announcement-filters
 import { AnnouncementService } from '../../services/announcement.service';
 import { LocationService } from '../../services/location.service';
 import { AnnouncementList } from './announcement-list';
-
+import { testSummary } from '../../testing/fixtures';
 describe('AnnouncementList', () => {
   const clujNapoca: UserLocation = { latitude: 46.7712, longitude: 23.6236 };
   const summary = (id: number, eventDate: string, extra: Partial<AnnouncementSummary> = {}) =>
-    ({
+    testSummary({
       id,
-      type: 'LOST',
+      eventDate,
       petName: null,
-      species: 'CAT',
       area: 'Centru, Cluj-Napoca',
       latitude: 46.77,
       longitude: 23.6,
-      eventDate,
-      status: 'ACTIVE',
-      photos: [],
       ...extra,
-    }) as AnnouncementSummary;
+    });
   const announcements = [
     summary(1, '2026-10-30T18:00:00'),
     summary(2, '2026-11-02T09:00:00', { type: 'FOUND', species: 'DOG' }),
@@ -137,14 +133,14 @@ describe('AnnouncementList', () => {
   it('should show a message when the backend does not respond', async () => {
     await setup({ response: throwError(() => new Error('Server error')) });
 
-    expect(element.querySelector('.error')?.textContent).toContain('Could not load');
+    expect(element.querySelector('.error-message')?.textContent).toContain('Could not load');
     expect(element.querySelector('app-announcement-card')).toBeNull();
   });
 
   it('should show a message when there are no announcements at all', async () => {
     await setup({ response: of([]) });
 
-    expect(element.querySelector('.empty')?.textContent).toContain(
+    expect(element.querySelector('.empty-state')?.textContent).toContain(
       'There are no announcements yet',
     );
   });
@@ -152,7 +148,7 @@ describe('AnnouncementList', () => {
   it('should show a message when no announcement matches the filters', async () => {
     await setup({ url: '/announcements?species=OTHER', response: of([]) });
 
-    expect(element.querySelector('.empty')?.textContent).toContain(
+    expect(element.querySelector('.empty-state')?.textContent).toContain(
       'No announcements match your filters',
     );
   });

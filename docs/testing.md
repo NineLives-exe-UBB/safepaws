@@ -6,14 +6,14 @@ How SafePaws is tested: automated tests, manual test scenarios and how to report
 
 Both parts fail the build when coverage is under 70%.
 
-| Part | Command | What it needs | Last run (8 Dec) |
+| Part | Command | What it needs | Last run (30 Dec) |
 |---|---|---|---|
-| backend | `cd backend && ./mvnw clean verify` | Docker running (the repository and migration tests start a PostgreSQL with Testcontainers) | 368 tests, 96.6% instructions (86.2% branches) |
-| frontend | `cd frontend && npm run test:coverage` | `npm ci` after every pull that changes `package-lock.json` | 407 tests, 99.0% statements (99.1% lines, 94.2% branches) |
+| backend | `cd backend && ./mvnw clean verify` | Docker running (the repository, migration and integration tests start a PostgreSQL with Testcontainers) | 549 tests, 97.3% instructions (86.7% branches) |
+| frontend | `cd frontend && npm run test:coverage` | `npm ci` after every pull that changes `package-lock.json` | 678 tests, 98.7% statements (98.6% lines, 95.5% branches) |
 
 The test counts are the numbers the runners report, including each case of a parameterized test. Coverage reports: `backend/target/site/jacoco/index.html` and `frontend/coverage/index.html`.
 
-The backend threshold is in `pom.xml` (JaCoCo instruction coverage, `verify` phase). The frontend threshold is in `angular.json` (`coverageThresholds`: statements, branches, functions and lines) and applies to the total, not per file. Since 8 Dec the report includes every file in `src/app` (`coverageInclude`; only the specs, `auth.testing.ts` and `app.config.ts` are left out), so a page without tests shows up with 0% instead of being missing. The form page has the fewest branches covered (84.5%). Formatting is checked with `npm run format:check`.
+The backend threshold is in `pom.xml` (JaCoCo instruction coverage, `verify` phase). The frontend threshold is in `angular.json` (`coverageThresholds`: statements, branches, functions and lines) and applies to the total, not per file. The report includes every file in `src/app` (`coverageInclude`; only the specs, the test helpers in `src/app/testing/` and `app.config.ts` are left out), so a page without tests shows up with 0% instead of being missing. The fewest branches are covered in `shared/route-reuse.ts` (75%, one line) and the profile page (87.5%). Formatting is checked with `npm run format:check`.
 
 All CI jobs (backend tests, frontend tests and production build, secret scan, Flyway migration guard) run on every pull request through GitHub Actions (`.github/workflows/ci.yml`) and are required before merging into `main`.
 
@@ -21,10 +21,13 @@ Where the tests live:
 
 - backend: `backend/src/test/java/.../safepaws/`, same tree as `main`. Frameworks: JUnit 5, Mockito, Spring Boot Test, Testcontainers.
   - `controller/`: `@WebMvcTest` slice tests (status codes, JSON, validation, query parameters) with the services mocked.
-  - `service/`: unit tests with mocked repositories (announcements, filters and distances, status, photos, QR code, poster, login and register, JWT, owner check, messages, sightings, notifications), plus the integration tests against PostgreSQL `AuthServiceIntegrationTest`, `MessageServiceIntegrationTest`, `SightingServiceIntegrationTest` and `NotificationServiceIntegrationTest`.
-  - `dto/`: plain unit tests for the `GET /announcements` filter rules (`AnnouncementFilterTest`) and the register rules (`RegisterRequestTest`).
-  - `repository/`: `@DataJpaTest` tests against a real PostgreSQL started by Testcontainers: the repository, the filter specifications (`AnnouncementSpecificationsTest`) the users (`UserRepositoryTest`) and the migrations (`SearchSupportMigrationTest`, `DemoDataMigrationTest`, `DemoPhotosMigrationTest`, `UserAccountsMigrationTest`, `MessagesAndSightingsMigrationTest`, `NotificationsMigrationTest`). The demo data tests fail if a migration adds an incomplete announcement or one without exactly one main photo.
-- frontend: a `*.spec.ts` next to each component, page, service and the filters model, run with Vitest (jsdom, no browser needed), plus `app.routes.spec.ts`, which loads every lazy page.
+  - `service/`: unit tests with mocked repositories (announcements, filters and distances, status, photos, QR code, poster, login and register, JWT, owner check, messages, sightings, notifications, profile, boosts, demo payments, tag orders, statistics, emails), plus the integration tests against PostgreSQL (`AuthServiceIntegrationTest`, `MessageServiceIntegrationTest`, `SightingServiceIntegrationTest`, `NotificationServiceIntegrationTest`, `UserServiceIntegrationTest`, `BoostServiceIntegrationTest`, `DemoPaymentServiceIntegrationTest`, `TagOrderServiceIntegrationTest`).
+  - `dto/`: plain unit tests for the request rules: the `GET /announcements` filter (`AnnouncementFilterTest`), announcements, register, login, password change, sightings, tag orders, and the time format (`ApiTimeTest`).
+  - `model/`: the boost rule (`AnnouncementTest`) and the Romanian counties (`RomanianCountiesTest`).
+  - `repository/`: `@DataJpaTest` tests against a real PostgreSQL started by Testcontainers: the repository, the filter specifications (`AnnouncementSpecificationsTest`), the users (`UserRepositoryTest`) and the migrations (`SearchSupportMigrationTest`, `DemoDataMigrationTest`, `DemoPhotosMigrationTest`, `UserAccountsMigrationTest`, `MessagesAndSightingsMigrationTest`, `NotificationsMigrationTest`, `PaymentsMigrationTest`). The demo data tests fail if a migration adds an incomplete announcement or one without exactly one main photo.
+  - `config/`: Swagger UI and the API docs open without a token (`SwaggerAccessTest`).
+  - `support/`: helpers shared by the tests, not tests themselves: `TestEntities` (ready-made users and announcements) and `SecurityTestSupport` (logging a user in for a test).
+- frontend: a `*.spec.ts` next to each component, page, service and the filters model, run with Vitest (jsdom, no browser needed), plus `app.routes.spec.ts`, which loads every lazy page. Shared helpers are in `src/app/testing/`: `auth.testing.ts` (a fake token and a logged-in user) and `fixtures.ts` (the test announcements).
 
 ## 2. Manual testing setup
 
@@ -46,6 +49,8 @@ Messages, sightings and notifications (`V9`): Mitzi (announcement 1, Ana's, LOST
 Status: **ready** = can be run now, **blocked** = feature not on `main` yet; the scenario is written so it can run as soon as it lands. The owner is who to review the scenario with. Since 12 Nov every scenario is ready.
 
 Since 17 Nov (accounts) posting, editing, changing the status and adding photos need a token, and only the owner may change an announcement. For A, B (uploads), I and K log in first (M7 or `POST /auth/login`) and use an announcement of that account. Who may call what is tested in N.
+
+The rewards, boosts, tags and public pages are tested in `test-plan.md`, which has its own scenario IDs.
 
 Field rules for an announcement (from `AnnouncementRequest`):
 required `type`, `species`, `eventDate`, `area`, `contactName`; `species` is `CAT`, `DOG` or `OTHER`; `eventDate` not in the future; `contactPhone` optional since 24 Nov (empty or spaces are saved as `null`), and when filled in 7 to 15 digits with optional `+`; `latitude` and `longitude` both or none; max lengths: petName 50, breed 100, color 100, distinctiveMarks 500, area 150, contactName 100, contactPhone 20. The form additionally requires the location.
@@ -72,7 +77,7 @@ Endpoint `POST /announcements`, through Swagger or curl. Owner: Antonia. The for
 
 ### B. Photos (API)
 
-Endpoints `POST /announcements/{id}/photos` (multipart, field `files`) and `GET /photos/{id}`. Owner: Patrick. Limits: only `image/jpeg` and `image/png`, max 5 MB per file (`413`), 25 MB per request, empty file and empty request rejected with `400`, one main photo per announcement. Upload from the form is in section I.
+Endpoints `POST /announcements/{id}/photos` (multipart, field `files`) and `GET /photos/{id}`. Owner: Patrick. Limits: only `image/jpeg` and `image/png`, max 5 MB per file (`413`), 30 MB per request, at most 5 photos per announcement (counting the ones it already has), empty file and empty request rejected with `400`, one main photo per announcement. Upload from the form is in section I.
 
 | ID | Scenario | Steps | Expected | Status |
 |---|---|---|---|---|
@@ -86,6 +91,7 @@ Endpoints `POST /announcements/{id}/photos` (multipart, field `files`) and `GET 
 | B8 | fetch photo | `GET /photos/1` (Mitzi) | `200`, `Content-Type: image/jpeg`, the image renders in `<img>` | ready |
 | B9 | unknown photo | `GET /photos/99999` | `404` | ready |
 | B10 | photos in announcement | after B1, `GET /announcements/{id}` and `GET /announcements` | both include the photo list; the card shows the main photo instead of `No photo` | ready |
+| B11 | too many photos | after B1, upload 4 more in one request, then 1 more; on a new announcement upload 6 at once | `201` with 5 photos in total; the 6th gives `400 An announcement can have at most 5 photos`; 6 at once gives the same `400` and nothing is stored | ready |
 
 ### C. Announcements list
 
@@ -101,7 +107,7 @@ Page `/announcements` (`/` redirects there), endpoints `GET /announcements`, `GE
 | C6 | non numeric id | `GET /announcements/abc` | `400`, field error on `id` | ready |
 | C7 | nav | click `Post announcement`, `Map`, `Announcements` and `SafePaws` in the header | goes to the form, the map page, the list and the list; the current link is highlighted | ready |
 | C8 | new post shows up | post an announcement through the form, then open the list | the new card is there, at the right place for its event date | ready |
-| C9 | resolved cards | choose `Resolved` in the status dropdown | each card has a grey `RESOLVED` badge, a grey photo and a muted background | ready |
+| C9 | resolved cards | choose `Resolved` in the status dropdown | each card has a grey `Resolved` badge, a grey photo and a muted background | ready |
 | C10 | open a card | click anywhere on a card except `Download poster` | the details page of that announcement opens; `Download poster` only downloads | ready |
 | C11 | keyboard | in Chrome, press Tab through the list | the whole card is outlined, Enter opens the details page, the next Tab goes to `Download poster` | ready |
 
@@ -219,6 +225,7 @@ Page `/announcements/new`. Owner: Victor.
 | I13 | disabled while sending | submit with large photos, try to edit during `Submitting...` | whole form disabled | ready |
 | I14 | backend field errors | submit something only the backend rejects | each error shown next to its field, ending with a full stop | ready |
 | I15 | redirect | submit a valid announcement | the success message shows, and after about 1.5 s the new announcement's details page opens | ready |
+| I16 | too many photos | pick 6 photos; on the edit page of an announcement with 4 photos, pick 2 | the hint says `Add up to 5 photos`; the 6th gets `<file name>: an announcement can have at most 5 photos.` and is not added; on the edit page `This announcement already has 4 of 5 photos.` and only one more is added | ready |
 
 ### J. Announcement details page
 
@@ -259,7 +266,7 @@ Every page in Chrome DevTools with the iPhone SE size, and on a real phone (see 
 | ID | Scenario | Steps | Expected | Status |
 |---|---|---|---|---|
 | L1 | no side scrolling | open the list, the map, the form and a details page | nothing can be dragged left or right | ready |
-| L2 | header | open any page, logged out | the brand on top, the four links on one row below it, the current one highlighted | ready |
+| L2 | header | open any page, logged out | the brand on top, the four links (`Announcements`, `Map`, `Log in`, `Register`; `About` is in the footer below 420 px) on one row below it, the current one highlighted | ready |
 | L3 | filters | open the list | the filters are in two columns, `Clear filters` is full width | ready |
 | L4 | form and details | open the form and a details page | one column, buttons full width | ready |
 | L5 | same date everywhere | compare a card, its map popup, its details page, its poster, and the dates on `/messages` and in a conversation | the same date format, `30 Oct 2026, 18:00` | ready |
@@ -271,7 +278,7 @@ Every page in Chrome DevTools with the iPhone SE size, and on a real phone (see 
 
 ### M. Accounts: register, log in, log out
 
-Pages `/register` and `/login`, endpoints `POST /auth/register`, `POST /auth/login`, `GET /auth/me`. Owners: Antonia (register API), Alexandru (login API), Victor (pages). Password rules: at least 8 characters, one uppercase letter, one digit, one special character.
+Pages `/register` and `/login`, endpoints `POST /auth/register`, `POST /auth/login`, `GET /auth/me`. Owners: Antonia (register API), Alexandru (login API), Victor (pages). Password rules: at least 8 characters, one uppercase letter, one digit, one special character. Display name: 2 to 50 characters.
 
 | ID | Scenario | Steps | Expected | Status |
 |---|---|---|---|---|
@@ -279,7 +286,7 @@ Pages `/register` and `/login`, endpoints `POST /auth/register`, `POST /auth/log
 | M2 | same email twice | register again with the M1 email, then with it in capitals | `This email address is already registered.`; the API answers `409 Email is already registered` both times | ready |
 | M3 | weak password | passwords without an uppercase letter (`safepaws1!`), without a digit (`SafePaws!!`), without a special character (`SafePaws12`) | `Your password does not meet all the requirements.`, nothing sent; the API answers `400` with a field error on `password` | ready |
 | M4 | rules tick as you type | type `safepaws`, then `Safepaws`, `Safepaws1`, `Safepaws1!` | the rules turn from `•` to `✓` one by one: length, uppercase, digit, special character | ready |
-| M5 | passwords do not match | `SafePaws1!` and `SafePaws2!` | `Passwords do not match.`, nothing sent | ready |
+| M5 | passwords do not match | `SafePaws1!` and `SafePaws2!` | `The passwords do not match.`, nothing sent | ready |
 | M6 | email with spaces | register with `  someone@example.com ` | accepted; saved without the spaces and in lowercase (psql: `select email from users`) | ready |
 | M7 | log in | `/login` with `ana@safepaws.dev` / `SafePaws1!` | taken to the list (or to `returnUrl`), the header shows `Ana Pop` | ready |
 | M8 | wrong password | Ana with a wrong password, and an email without an account | `Invalid email or password.` for both, the same message; API `401` | ready |
@@ -288,10 +295,11 @@ Pages `/register` and `/login`, endpoints `POST /auth/register`, `POST /auth/log
 | M11 | refresh while logged in | log in, reload the page, close and reopen the tab | still logged in | ready |
 | M12 | auth pages while logged in | logged in, open `/login` and `/register` | taken to the list | ready |
 | M13 | who am I | `GET /auth/me` with Ana's token, then without a token | `200` with `id`, `email`, `displayName`; without a token `401 Authentication is required` | ready |
+| M14 | display name length | register with the display name `A`, then with 51 characters, then with `  Al  ` | `Display name must be between 2 and 50 characters.` twice, nothing sent; the API answers `400 displayName: Display name must be between 2 and 50 characters`; `Al` is accepted, without the spaces | ready |
 
 ### N. Permissions and owners
 
-Endpoints that need a token: `POST /announcements`, `PUT /announcements/{id}`, `PATCH /announcements/{id}/status`, `POST /announcements/{id}/photos`. Errors: no token, invalid or expired token `401 Authentication is required`; another user `403 You can only change your own announcements`. Checks run in the order 401, 400, 404, 403. Owners: Alexandru (API protection), Patrick (owner check, owner buttons), Matei (`V8`), Tudor (`auth.http`).
+Endpoints that need a token: `POST /announcements`, `PUT /announcements/{id}`, `PATCH /announcements/{id}/status`, `POST /announcements/{id}/photos`, `POST /announcements/{id}/boost`. Errors: no token, invalid or expired token `401 Authentication is required`; another user `403 You can only change your own announcements`. Checks run in the order 401, 400, 404, 403. The boost is tested in `test-plan.md`. Owners: Alexandru (API protection), Patrick (owner check, owner buttons), Matei (`V8`), Tudor (`auth.http`).
 
 | ID | Scenario | Steps | Expected | Status |
 |---|---|---|---|---|
@@ -405,6 +413,15 @@ The whole flow in the browser, on a phone screen (DevTools, iPhone SE) with the 
 
 ## 4. Last run
 
+Run on 30 Dec 2026 on branch `chore/code-cleanup` (`bb1c02f`), after the code cleanup: both test suites. The manual scenarios that the cleanup can change (B11, I16, M5, M14 and the checks in `test-plan.md`) are run in the browser before the pull request is merged.
+
+| Area | Result |
+|---|---|
+| backend suite | pass, 549 tests, 97.3% instructions (86.7% branches), all 10 migrations applied from empty in every Testcontainers database |
+| frontend suite | pass, 678 tests, 98.7% statements (98.6% lines, 95.5% branches, 98.4% functions), every file of `src/app` in the report; `npm run format:check` and the production build clean |
+
+Earlier run:
+
 Run on 8 Dec 2026 on `main`, on a fresh database, after the backend and frontend cleanup: both test suites, and again every scenario that failed on 4 Dec.
 
 | Area | Result |
@@ -420,7 +437,7 @@ Run on 8 Dec 2026 on `main`, on a fresh database, after the backend and frontend
 
 Every finding of 4 Dec is fixed. O6 (`403 You can only write in your own conversations`) is now described in `api.md`, and the frontend tests now cover the messages pages (`conversation.ts` 100% lines, `messages.ts` 100%).
 
-Earlier run:
+Run before that:
 
 Run on 4 Dec 2026 on `main` (`8a8f3e1`), on a fresh database (all 9 migration files `V1` to `V9` applied from empty), both test suites, the API through a script with the same requests as the tables (O1 to O9, P1 to P6, Q1 to Q9, R1 to R4), and the UI in Chrome at 375 x 667 (iPhone SE) with the Console open. The API run came first, so in the UI run Mitzi already had its messages and sightings changed, and the unread counts in S4 were different from the table. Not run in this pass: O13 (only the header count was checked), S6, the older scenarios A to N, and nothing on a real phone. The poster in R7 was checked by reading the text of the PDF, not by printing it.
 
@@ -454,7 +471,7 @@ Findings from this run:
 - Coverage: the messages pages (`conversation.ts`, `messages.ts`) have no spec, and because the routes load them lazily, no spec imports them, so they are missing from the coverage report; `message.service.ts` is covered 30% (lines). The frontend total of 93.7% does not include them, so the 70% threshold cannot catch it.
 - Passed and worth knowing: the 401 answer now uses the standard format (`fieldErrors: []`, whole seconds), as Alexandru's card asked; the header count of unread messages updates within 30 seconds of opening a conversation, as in ADR 015.
 
-Run before that:
+Run on 17 Nov:
 
 Run on 17 Nov 2026 on `main` (`324315d`), fresh database (all 7 migration files `V1` to `V8` applied from empty), both test suites, the API through curl (the same requests as `backend/auth.http`), the UI in Chrome on the laptop and in a 375 x 667 frame for the phone width. Not run in this pass: the older manual UI scenarios (C1 to C3, C7 to C11, D, E7 to E9, F12, G12 to G14, H, I, J, K5 to K8, L1 to L6) and D11 (QR scan); M and N were not run on a real phone. Parts not checked: in M10 the local storage key, in M11 closing and reopening the tab, in N10 announcement 1 while logged out, in N13 deleting the key (the token was changed instead).
 
@@ -503,13 +520,9 @@ On 12 Nov both automated suites passed on `main`: backend 127 tests, 97.0% instr
 
 ## 5. Known issues
 
-- `contactName` and `contactPhone` are returned by `GET /announcements/{id}` (and in the `POST /announcements` and `PATCH /announcements/{id}/status` responses) to anyone, because reading is public. They are not in the list response. Since 24 Nov the phone is optional, so an owner who does not want a public number can leave it empty and be contacted through messages (R).
+- `contactName` and `contactPhone` are returned by `GET /announcements/{id}` (and in the `POST /announcements`, `PUT /announcements/{id}` and `PATCH /announcements/{id}/status` responses) to anyone, because reading is public. They are not in the list response. Since 24 Nov the phone is optional, so an owner who does not want a public number can leave it empty and be contacted through messages (R).
 - Messages and notifications reach the user up to 30 seconds late, because the frontend checks every 30 seconds (ADR 015).
 - A token cannot be revoked before it expires (24 hours): `Log out` only forgets it in the browser (see `api.md`).
 - `grey` does not find `Gray` (F7): they are different words, not an accent difference.
 - On the poster, distinctive marks longer than 140 characters are cut, sometimes in the middle of a word (D5). The full text is on the details page, which the QR code opens.
 - On a phone over `http://<laptop IP>`, the browser does not give the location, so the radius filter and `Closest first` are disabled (G12 to G14 only run on the laptop).
-
-## 6. Reporting bugs
-
-One Trello card per bug, label `bug`, with: what you did (steps), what you expected, what happened, branch or commit. Attach the response body or a screenshot. Link the scenario ID from this file when there is one.

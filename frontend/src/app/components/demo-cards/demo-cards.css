@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  padding: 12px 16px;
+  border: 1px dashed var(--color-primary);
+  border-radius: var(--radius-card);
+  background-color: var(--color-primary-light);
+}
+
+.title {
+  margin: 0 0 4px;
+  color: var(--color-primary);
+  font-size: 1rem;
+}
+
+p,
+ul {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+p {
+  margin: 0 0 6px;
+}
+
+ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+code {
+  white-space: nowrap;
+}

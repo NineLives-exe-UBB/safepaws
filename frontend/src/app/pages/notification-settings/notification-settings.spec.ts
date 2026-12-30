@@ -88,7 +88,7 @@ describe('NotificationSettings', () => {
     service.getArea.mockReturnValue(new Subject<NotificationArea | null>());
     await render();
 
-    expect(text('.status')).toBe('Loading your area...');
+    expect(text('.status-message')).toBe('Loading your area...');
   });
 
   it('should offer the radii 1, 2, 5, 10 and 20 km', async () => {
@@ -135,7 +135,7 @@ describe('NotificationSettings', () => {
         longitude: 23.6,
         radiusKm: 2,
       });
-      expect(text('.success')).toBe('Your area was saved.');
+      expect(text('.success-message')).toBe('Your area was saved.');
       expect(text('.current')).toContain('2 km');
     });
 
@@ -145,7 +145,7 @@ describe('NotificationSettings', () => {
       await press('.remove');
 
       expect(service.deleteArea).toHaveBeenCalled();
-      expect(text('.success')).toBe('Your area was removed.');
+      expect(text('.success-message')).toBe('Your area was removed.');
       expect(text('.current')).toBe('You have no saved area, so you get no new notifications.');
       expect(circles()).toHaveLength(0);
       expect(find('.remove')).toBeNull();
@@ -158,7 +158,7 @@ describe('NotificationSettings', () => {
 
       await press('.remove');
 
-      expect(text('.error')).toBe('Could not remove your area.');
+      expect(text('.error-message')).toBe('Could not remove your area.');
       expect(circles()).toHaveLength(1);
     });
   });
@@ -172,7 +172,7 @@ describe('NotificationSettings', () => {
       expect(find<HTMLButtonElement>('.save')!.disabled).toBe(true);
       expect(find('.remove')).toBeNull();
       expect(circles()).toHaveLength(0);
-      expect(text('.hint')).toBe('Click on the map to choose the center of your area.');
+      expect(text('.field-hint')).toBe('Click on the map to choose the center of your area.');
     });
 
     it('should start the map around the user', async () => {
@@ -229,7 +229,9 @@ describe('NotificationSettings', () => {
 
       await press('.save');
 
-      expect(text('.error')).toBe('Latitude is required. Radius must be between 1 and 20 km.');
+      expect(text('.error-message')).toBe(
+        'Latitude is required. Radius must be between 1 and 20 km.',
+      );
     });
   });
 
@@ -241,6 +243,6 @@ describe('NotificationSettings', () => {
     );
     await render();
 
-    expect(text('.error')).toBe('Could not load your area.');
+    expect(text('.error-message')).toBe('Could not load your area.');
   });
 });

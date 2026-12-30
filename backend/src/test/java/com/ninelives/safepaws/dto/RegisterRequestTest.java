@@ -151,9 +151,12 @@ class RegisterRequestTest {
     }
 
     @Test
-    void displayNameLongerThan50CharactersIsRejected() {
-        assertThat(errors("a@b.ro", VALID_PASSWORD, "a".repeat(51)))
-                .containsExactly("displayName: Display name must be at most 50 characters");
+    void displayNameMustHaveBetween2And50Characters() {
+        String tooShortOrLong = "displayName: Display name must be between 2 and 50 characters";
+
+        assertThat(errors("a@b.ro", VALID_PASSWORD, " A ")).containsExactly(tooShortOrLong);
+        assertThat(errors("a@b.ro", VALID_PASSWORD, "a".repeat(51))).containsExactly(tooShortOrLong);
+        assertThat(errors("a@b.ro", VALID_PASSWORD, "Al")).isEmpty();
         assertThat(errors("a@b.ro", VALID_PASSWORD, "a".repeat(50))).isEmpty();
     }
 

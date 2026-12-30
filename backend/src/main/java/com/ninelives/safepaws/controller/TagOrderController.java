@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
  * SafePaws Tag orders. Needs a token.
  */
 @RestController
-@RequestMapping("/api/tag-orders")
+@RequestMapping("/tag-orders")
 public class TagOrderController {
 
     private final TagOrderService tagOrderService;

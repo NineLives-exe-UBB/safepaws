@@ -1,8 +1,17 @@
 package com.ninelives.safepaws.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 
+/**
+ * A test card for the demo payments, seeded in V10. Its balance goes down with every payment.
+ */
 @Entity
 @Table(name = "demo_card")
 public class DemoCard {
@@ -35,8 +44,7 @@ public class DemoCard {
     protected DemoCard() {
     }
 
-    public DemoCard(String cardNumber, String holderName,
-                    int expMonth, int expYear, String cvc,
+    public DemoCard(String cardNumber, String holderName, int expMonth, int expYear, String cvc,
                     BigDecimal balance, boolean alwaysDeclined) {
         this.cardNumber = cardNumber;
         this.holderName = holderName;

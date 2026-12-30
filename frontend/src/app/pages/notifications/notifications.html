@@ -1,9 +1,7 @@
-<main class="notifications-page">
+<section class="notifications-page">
   <header class="page-heading">
-    <div>
-      <h1>Notifications</h1>
-      <p>Updates about announcements near your selected area.</p>
-    </div>
+    <h1>Notifications</h1>
+    <p>Updates about announcements near your selected area.</p>
   </header>
 
   <section class="notifications-panel" aria-label="Your notifications">
@@ -28,18 +26,18 @@
     </div>
 
     @if (errorMessage()) {
-      <p class="feedback error" role="alert">{{ errorMessage() }}</p>
+      <p class="error-message" role="alert">{{ errorMessage() }}</p>
     }
 
     @switch (state()) {
       @case ('loading') {
-        <p class="state-message">Loading notifications...</p>
+        <p class="status-message">Loading notifications...</p>
       }
 
       @case ('error') {
         <div class="empty-state">
           <p>We couldn't load your notifications.</p>
-          <button type="button" (click)="retry()">Try again</button>
+          <button class="button" type="button" (click)="retry()">Try again</button>
         </div>
       }
 
@@ -86,7 +84,5 @@
     }
   </section>
 
-  <p class="back-link">
-    <a routerLink="/announcements">Back to announcements</a>
-  </p>
-</main>
+  <a class="back-link" routerLink="/announcements">← Back to announcements</a>
+</section>

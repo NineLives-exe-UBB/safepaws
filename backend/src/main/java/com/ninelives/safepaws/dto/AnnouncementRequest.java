@@ -3,6 +3,7 @@ package com.ninelives.safepaws.dto;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.ninelives.safepaws.model.AnnouncementType;
 import com.ninelives.safepaws.model.Species;
+import com.ninelives.safepaws.validation.CoordinateRules;
 import com.ninelives.safepaws.validation.WholeNumber;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
@@ -44,12 +45,12 @@ public record AnnouncementRequest(
         @PastOrPresent(message = "Event date cannot be in the future")
         LocalDateTime eventDate,
 
-        @DecimalMin(value = "-90.0", message = "Latitude must be between -90 and 90")
-        @DecimalMax(value = "90.0", message = "Latitude must be between -90 and 90")
+        @DecimalMin(value = CoordinateRules.MIN_LATITUDE, message = CoordinateRules.LATITUDE_RANGE_MESSAGE)
+        @DecimalMax(value = CoordinateRules.MAX_LATITUDE, message = CoordinateRules.LATITUDE_RANGE_MESSAGE)
         Double latitude,
 
-        @DecimalMin(value = "-180.0", message = "Longitude must be between -180 and 180")
-        @DecimalMax(value = "180.0", message = "Longitude must be between -180 and 180")
+        @DecimalMin(value = CoordinateRules.MIN_LONGITUDE, message = CoordinateRules.LONGITUDE_RANGE_MESSAGE)
+        @DecimalMax(value = CoordinateRules.MAX_LONGITUDE, message = CoordinateRules.LONGITUDE_RANGE_MESSAGE)
         Double longitude,
 
         @NotBlank(message = "Area is required")
@@ -91,7 +92,7 @@ public record AnnouncementRequest(
      * A map pin needs both coordinates, so they are sent together or not at all.
      */
     @JsonIgnore
-    @AssertTrue(message = "Latitude and longitude must be provided together")
+    @AssertTrue(message = CoordinateRules.TOGETHER_MESSAGE)
     public boolean isCoordinates() {
         return (latitude == null) == (longitude == null);
     }

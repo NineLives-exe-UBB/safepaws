@@ -8,29 +8,12 @@ import { environment } from '../../../environments/environment';
 import { Announcement } from '../../models/announcement.model';
 import { AuthService } from '../../services/auth.service';
 import { BoostCheckout } from './boost-checkout';
+import { testAnnouncement } from '../../testing/fixtures';
 
 describe('BoostCheckout', () => {
-  const announcement: Announcement = {
-    id: 9,
-    ownerId: 5,
-    type: 'LOST',
-    species: 'CAT',
-    petName: 'Misi',
-    breed: null,
-    color: null,
-    distinctiveMarks: null,
-    eventDate: '2026-10-30T18:00:00',
-    latitude: 46.7712,
-    longitude: 23.6236,
-    area: 'Mănăștur, Cluj-Napoca',
-    contactName: 'Ana Pop',
-    contactPhone: null,
-    status: 'ACTIVE',
-    createdAt: '2026-11-01T14:30:00',
-    photos: [{ id: 2, url: '/photos/2', isMain: true }],
-  };
+  const announcement = testAnnouncement({ photos: [{ id: 2, url: '/photos/2', isMain: true }] });
   const announcementUrl = `${environment.apiUrl}/announcements/9`;
-  const boostUrl = `${environment.apiUrl}/api/announcements/9/boost`;
+  const boostUrl = `${environment.apiUrl}/announcements/9/boost`;
 
   const currentUser = signal({ id: 5, email: 'ana@safepaws.dev', displayName: 'Ana Pop' });
 
@@ -156,7 +139,7 @@ describe('BoostCheckout', () => {
       await render({ ...announcement, ...change });
 
       expect(find('form')).toBeNull();
-      expect(text('.error-text')).toBe(message);
+      expect(text('.error-message')).toBe(message);
     });
 
     it.each([
@@ -167,13 +150,13 @@ describe('BoostCheckout', () => {
       http.expectOne(announcementUrl).flush({}, { status, statusText: 'Error' });
       await fixture.whenStable();
 
-      expect(text('.error-text')).toBe(message);
+      expect(text('.error-message')).toBe(message);
     });
 
     it('should not ask the backend for an id that is not a number', async () => {
       await create('abc');
 
-      expect(text('.error-text')).toBe('Announcement not found.');
+      expect(text('.error-message')).toBe('Announcement not found.');
     });
   });
 
@@ -255,11 +238,13 @@ describe('BoostCheckout', () => {
 
       expect(request.request.method).toBe('POST');
       expect(request.request.body).toEqual({
-        cardNumber: '4242424242424242',
-        holderName: 'SafePaws Demo',
-        expMonth: 12,
-        expYear: 2030,
-        cvc: '123',
+        card: {
+          cardNumber: '4242424242424242',
+          holderName: 'SafePaws Demo',
+          expMonth: 12,
+          expYear: 2030,
+          cvc: '123',
+        },
         email: null,
       });
       request.flush({ boostedUntil: '2026-12-19T18:00:00' });
@@ -315,7 +300,7 @@ describe('BoostCheckout', () => {
 
       await answer({ message }, status);
 
-      expect(text('.payment-error')).toBe(shown);
+      expect(text('.error-message')).toBe(shown);
       expect(payButton().disabled).toBe(false);
       expect(field('cardNumber').value).toBe('4242 4242 4242 4242');
     });
@@ -333,7 +318,7 @@ describe('BoostCheckout', () => {
         400,
       );
 
-      expect(text('.payment-error')).toBe('CVC must have 3 digits.');
+      expect(text('.error-message')).toBe('CVC must have 3 digits.');
     });
 
     it('should explain a failure without a message, and let the user try again', async () => {
@@ -341,10 +326,10 @@ describe('BoostCheckout', () => {
       await fill();
       await submit();
       await answer({}, 500);
-      expect(text('.payment-error')).toBe('Could not make the payment. Please try again.');
+      expect(text('.error-message')).toBe('Could not make the payment. Please try again.');
 
       await submit();
-      expect(find('.payment-error')).toBeNull();
+      expect(find('.error-message')).toBeNull();
       await answer({ boostedUntil: '2026-12-19T18:00:00' });
     });
   });

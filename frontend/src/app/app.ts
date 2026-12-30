@@ -5,9 +5,9 @@ import { Header } from './components/header/header';
 import { PartnerBanners } from './components/partner-banners/partner-banners';
 
 @Component({
-  imports: [Footer, Header, PartnerBanners, RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [Footer, Header, PartnerBanners, RouterOutlet],
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App {}

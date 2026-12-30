@@ -1,29 +1,28 @@
 import { Component, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, merge } from 'rxjs';
-import { SPECIES_LABELS } from '../../models/announcement.model';
+import { SPECIES_LABELS, STATUS_LABELS, TYPE_LABELS } from '../../models/announcement.model';
 import {
   AnnouncementFilters,
   DEFAULT_FILTERS,
   LocationStatus,
   RADIUS_OPTIONS_KM,
   SORT_LABELS,
-  STATUS_LABELS,
   TEXT_FILTER_MAX_LENGTH,
-  TYPE_LABELS,
   hasActiveFilters,
 } from '../../models/announcement-filters.model';
 
 const TEXT_DEBOUNCE_MS = 300;
 
 @Component({
-  imports: [ReactiveFormsModule],
   selector: 'app-filter-bar',
-  styleUrl: './filter-bar.css',
+  imports: [ReactiveFormsModule],
   templateUrl: './filter-bar.html',
+  styleUrl: './filter-bar.css',
 })
 export class FilterBar {
+  private readonly fb = inject(FormBuilder);
   /** The filters to show, e.g. the ones read from the URL. */
   readonly filters = input<AnnouncementFilters>(DEFAULT_FILTERS);
   /** Radius and distance sorting are only available once the browser location is known. */
@@ -38,7 +37,7 @@ export class FilterBar {
   protected readonly radiusOptions = RADIUS_OPTIONS_KM;
   protected readonly maxLength = TEXT_FILTER_MAX_LENGTH;
 
-  protected readonly form = inject(NonNullableFormBuilder).group({
+  protected readonly form = this.fb.nonNullable.group({
     type: DEFAULT_FILTERS.type,
     species: DEFAULT_FILTERS.species,
     status: DEFAULT_FILTERS.status,

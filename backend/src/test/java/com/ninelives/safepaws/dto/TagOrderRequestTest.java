@@ -17,7 +17,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The validation rules of POST /api/tag-orders, without Spring.
+ * The validation rules of POST /tag-orders, without Spring.
  */
 class TagOrderRequestTest {
 

@@ -3,12 +3,13 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, safeReturnUrl } from '../../services/auth.service';
+import { emailValidator } from '../../shared/account-rules';
 
 @Component({
   selector: 'app-login',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
-  styleUrl: './login.css',
+  styleUrl: '../../shared/auth-page.css',
 })
 export class Login {
   private readonly fb = inject(FormBuilder);
@@ -20,7 +21,7 @@ export class Login {
   protected readonly errorMessage = signal('');
 
   protected readonly form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, emailValidator]],
     password: ['', Validators.required],
   });
 

@@ -14,11 +14,17 @@ import org.springframework.http.HttpStatus;
 import java.math.BigDecimal;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class DemoPaymentServiceTest {
+
+    private static final String VISA = "4242424242424242";
+    private static final BigDecimal PRICE = new BigDecimal("9.99");
+    private static final String INVALID_CARD = "Card details are invalid";
 
     @Mock
     private DemoCardRepository demoCardRepository;
@@ -26,177 +32,111 @@ class DemoPaymentServiceTest {
     @InjectMocks
     private DemoPaymentService paymentService;
 
-    private CardDetails card(String number, int year) {
-        return new CardDetails(
-                number, "SafePaws Demo", 12, year, "123"
-        );
+    private static CardDetails card(String number, int expYear) {
+        return new CardDetails(number, "SafePaws Demo", 12, expYear, "123");
     }
 
-    private DemoCard storedCard(String number, int year,
-                                String balance, boolean declined) {
-        return new DemoCard(
-                number, "SafePaws Demo", 12, year, "123",
-                new BigDecimal(balance), declined
-        );
+    private DemoCard cardInTheDatabase(String number, int expYear, String balance, boolean alwaysDeclined) {
+        DemoCard demoCard = new DemoCard(number, "SafePaws Demo", 12, expYear, "123",
+                new BigDecimal(balance), alwaysDeclined);
+        when(demoCardRepository.findByCardNumberForUpdate(number)).thenReturn(Optional.of(demoCard));
+        return demoCard;
     }
 
-    private void expectError(CardDetails details, BigDecimal amount,
-                             HttpStatus status, String message) {
-        assertThatThrownBy(() -> paymentService.charge(details, amount))
-                .isInstanceOfSatisfying(PaymentException.class, ex -> {
-                    assertThat(ex.getStatus()).isEqualTo(status);
-                    assertThat(ex.getMessage()).isEqualTo(message);
+    private void expectError(CardDetails card, BigDecimal amount, HttpStatus status, String message) {
+        assertThatThrownBy(() -> paymentService.charge(card, amount))
+                .isInstanceOfSatisfying(PaymentException.class, exception -> {
+                    assertThat(exception.getStatus()).isEqualTo(status);
+                    assertThat(exception.getMessage()).isEqualTo(message);
                 });
     }
 
     @Test
     void validCardIsChargedSuccessfully() {
-        String number = "4242424242424242";
-        DemoCard demoCard = storedCard(number, 2030, "1000.00", false);
+        DemoCard demoCard = cardInTheDatabase(VISA, 2030, "1000.00", false);
 
-        when(demoCardRepository.findByCardNumberForUpdate(number))
-                .thenReturn(Optional.of(demoCard));
-
-        String last4 = paymentService.charge(
-                card(number, 2030), new BigDecimal("9.99")
-        );
-
-        assertThat(last4).isEqualTo("4242");
-        assertThat(demoCard.getBalance())
-                .isEqualByComparingTo("990.01");
+        assertThat(paymentService.charge(card(VISA, 2030), PRICE)).isEqualTo("4242");
+        assertThat(demoCard.getBalance()).isEqualByComparingTo("990.01");
     }
 
     @Test
     void unknownCardIsRejected() {
-        String number = "1111111111111111";
+        String unknown = "1111111111111111";
+        when(demoCardRepository.findByCardNumberForUpdate(unknown)).thenReturn(Optional.empty());
 
-        when(demoCardRepository.findByCardNumberForUpdate(number))
-                .thenReturn(Optional.empty());
-
-        expectError(card(number, 2030), new BigDecimal("9.99"),
-                HttpStatus.BAD_REQUEST, "Card details are invalid");
+        expectError(card(unknown, 2030), PRICE, HttpStatus.BAD_REQUEST, INVALID_CARD);
     }
 
     @Test
     void wrongCvcIsRejected() {
-        String number = "4242424242424242";
-        DemoCard demoCard = storedCard(number, 2030, "1000.00", false);
+        DemoCard demoCard = cardInTheDatabase(VISA, 2030, "1000.00", false);
+        CardDetails wrongCvc = new CardDetails(VISA, "SafePaws Demo", 12, 2030, "999");
 
-        when(demoCardRepository.findByCardNumberForUpdate(number))
-                .thenReturn(Optional.of(demoCard));
-
-        CardDetails wrong = new CardDetails(
-                number, "SafePaws Demo", 12, 2030, "999"
-        );
-
-        expectError(wrong, new BigDecimal("9.99"),
-                HttpStatus.BAD_REQUEST, "Card details are invalid");
-
-        assertThat(demoCard.getBalance())
-                .isEqualByComparingTo("1000.00");
+        expectError(wrongCvc, PRICE, HttpStatus.BAD_REQUEST, INVALID_CARD);
+        assertThat(demoCard.getBalance()).isEqualByComparingTo("1000.00");
     }
 
     @Test
     void anyHolderNameIsAccepted() {
-        String number = "4242424242424242";
+        cardInTheDatabase(VISA, 2030, "1000.00", false);
+        CardDetails otherName = new CardDetails(VISA, "Ana Pop", 12, 2030, "123");
 
-        when(demoCardRepository.findByCardNumberForUpdate(number))
-                .thenReturn(Optional.of(
-                        storedCard(number, 2030, "1000.00", false)
-                ));
-
-        CardDetails anyName = new CardDetails(
-                number, "Ana Pop", 12, 2030, "123"
-        );
-
-        assertThat(paymentService.charge(anyName, new BigDecimal("9.99")))
-                .isEqualTo("4242");
+        assertThat(paymentService.charge(otherName, PRICE)).isEqualTo("4242");
     }
 
     @Test
     void wrongExpirationDetailsAreRejected() {
-        String number = "4242424242424242";
+        cardInTheDatabase(VISA, 2030, "1000.00", false);
 
-        when(demoCardRepository.findByCardNumberForUpdate(number))
-                .thenReturn(Optional.of(
-                        storedCard(number, 2030, "1000.00", false)
-                ));
-
-        expectError(card(number, 2029), new BigDecimal("9.99"),
-                HttpStatus.BAD_REQUEST, "Card details are invalid");
+        expectError(card(VISA, 2029), PRICE, HttpStatus.BAD_REQUEST, INVALID_CARD);
     }
 
     @Test
     void expiredCardIsRejected() {
-        String number = "4000000000000069";
+        String expired = "4000000000000069";
+        cardInTheDatabase(expired, 2025, "1000.00", false);
 
-        when(demoCardRepository.findByCardNumberForUpdate(number))
-                .thenReturn(Optional.of(
-                        storedCard(number, 2025, "1000.00", false)
-                ));
-
-        expectError(card(number, 2025), new BigDecimal("9.99"),
-                HttpStatus.BAD_REQUEST, "The card has expired");
+        expectError(card(expired, 2025), PRICE, HttpStatus.BAD_REQUEST, "The card has expired");
     }
 
     @Test
     void declinedCardIsRejected() {
-        String number = "4000000000000002";
+        String declined = "4000000000000002";
+        cardInTheDatabase(declined, 2030, "1000.00", true);
 
-        when(demoCardRepository.findByCardNumberForUpdate(number))
-                .thenReturn(Optional.of(
-                        storedCard(number, 2030, "1000.00", true)
-                ));
-
-        expectError(card(number, 2030), new BigDecimal("9.99"),
-                HttpStatus.PAYMENT_REQUIRED, "The card was declined");
+        expectError(card(declined, 2030), PRICE, HttpStatus.PAYMENT_REQUIRED, "The card was declined");
     }
 
     @Test
     void insufficientFundsAreRejected() {
-        String number = "4000000000009995";
-        DemoCard demoCard = storedCard(number, 2030, "5.00", false);
+        String almostEmpty = "4000000000009995";
+        DemoCard demoCard = cardInTheDatabase(almostEmpty, 2030, "5.00", false);
 
-        when(demoCardRepository.findByCardNumberForUpdate(number))
-                .thenReturn(Optional.of(demoCard));
-
-        expectError(card(number, 2030), new BigDecimal("9.99"),
-                HttpStatus.PAYMENT_REQUIRED, "Insufficient funds");
-
-        assertThat(demoCard.getBalance())
-                .isEqualByComparingTo("5.00");
+        expectError(card(almostEmpty, 2030), PRICE, HttpStatus.PAYMENT_REQUIRED, "Insufficient funds");
+        assertThat(demoCard.getBalance()).isEqualByComparingTo("5.00");
     }
 
     @Test
     void malformedCardNumberIsRejected() {
-        expectError(card("1234", 2030), new BigDecimal("9.99"),
-                HttpStatus.BAD_REQUEST, "Card details are invalid");
-
+        expectError(card("1234", 2030), PRICE, HttpStatus.BAD_REQUEST, INVALID_CARD);
         verifyNoInteractions(demoCardRepository);
     }
 
     @Test
     void zeroAmountIsRejected() {
-        expectError(card("4242424242424242", 2030), BigDecimal.ZERO,
-                HttpStatus.BAD_REQUEST, "Invalid payment amount");
-
+        expectError(card(VISA, 2030), BigDecimal.ZERO, HttpStatus.BAD_REQUEST, "Invalid payment amount");
         verifyNoInteractions(demoCardRepository);
     }
 
     @Test
     void negativeAmountIsRejected() {
-        expectError(card("4242424242424242", 2030),
-                new BigDecimal("-9.99"),
-                HttpStatus.BAD_REQUEST, "Invalid payment amount");
-
+        expectError(card(VISA, 2030), PRICE.negate(), HttpStatus.BAD_REQUEST, "Invalid payment amount");
         verifyNoInteractions(demoCardRepository);
     }
 
     @Test
     void nullCardIsRejected() {
-        expectError(null, new BigDecimal("9.99"),
-                HttpStatus.BAD_REQUEST, "Card details are invalid");
-
+        expectError(null, PRICE, HttpStatus.BAD_REQUEST, INVALID_CARD);
         verifyNoInteractions(demoCardRepository);
     }
 }

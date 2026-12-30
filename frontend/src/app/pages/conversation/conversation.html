@@ -8,7 +8,7 @@
     </header>
 
     @if (error()) {
-      <p class="error-message">{{ error() }}</p>
+      <p class="error-message" role="alert">{{ error() }}</p>
     }
 
     <div class="message-list" #messageList>
@@ -21,7 +21,9 @@
           <div class="message-row" [class.mine]="message.senderId === currentUserId()">
             <article class="message-bubble">
               <p>{{ message.body }}</p>
-              <time>{{ message.createdAt | date: dateFormat }}</time>
+              <time [attr.datetime]="message.createdAt">{{
+                message.createdAt | date: dateFormat
+              }}</time>
             </article>
           </div>
         }
@@ -44,6 +46,7 @@
         <span>{{ draft().length }}/1000</span>
 
         <button
+          class="button"
           type="submit"
           [disabled]="!draft().trim() || sending() || draft().trim().length > 1000"
         >
@@ -52,7 +55,7 @@
       </div>
 
       @if (sendError()) {
-        <p class="error-message">{{ sendError() }}</p>
+        <p class="error-message" role="alert">{{ sendError() }}</p>
       }
     </form>
   </section>

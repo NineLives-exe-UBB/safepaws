@@ -5,6 +5,9 @@ import jakarta.validation.ConstraintValidatorContext;
 
 import java.nio.charset.StandardCharsets;
 
+/**
+ * Checks {@link MaxUtf8Bytes}. An empty value passes; {@code @NotBlank} reports it.
+ */
 public class MaxUtf8BytesValidator implements ConstraintValidator<MaxUtf8Bytes, String> {
 
     private int max;

@@ -3,14 +3,3 @@
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 24px;
 }
-
-.message {
-  padding: 24px;
-  border-radius: var(--radius-card);
-  background-color: var(--color-surface);
-  text-align: center;
-}
-
-.message.error {
-  color: var(--color-error);
-}

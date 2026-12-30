@@ -4,6 +4,7 @@ import com.ninelives.safepaws.TestcontainersConfiguration;
 import com.ninelives.safepaws.dto.ConversationResponse;
 import com.ninelives.safepaws.dto.MessageRequest;
 import com.ninelives.safepaws.dto.MessageResponse;
+import com.ninelives.safepaws.exception.ApiException;
 import com.ninelives.safepaws.exception.InvalidRequestException;
 import com.ninelives.safepaws.model.User;
 import com.ninelives.safepaws.repository.UserRepository;
@@ -16,12 +17,11 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+import static com.ninelives.safepaws.support.SecurityTestSupport.logInAs;
+import static com.ninelives.safepaws.support.SecurityTestSupport.logOut;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -57,20 +57,11 @@ class MessageServiceIntegrationTest {
     }
 
     @AfterEach
-    void logOut() {
-        SecurityContextHolder.clearContext();
+    void tearDown() {
+        logOut();
     }
-
     private Long idOf(String email) {
         return userRepository.findByEmail(email).orElseThrow().getId();
-    }
-
-    /**
-     * Logs in the way JwtAuthenticationFilter does: the principal is the user id.
-     */
-    private void logInAs(Long userId) {
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(userId, null, List.of()));
     }
 
     @Test
@@ -182,7 +173,7 @@ class MessageServiceIntegrationTest {
         logInAs(elena);
 
         assertThatThrownBy(() -> messageService.readConversation(mitzi, mihai))
-                .isInstanceOf(ResponseStatusException.class)
+                .isInstanceOf(ApiException.class)
                 .hasMessageContaining("You can only read your own conversations");
     }
 

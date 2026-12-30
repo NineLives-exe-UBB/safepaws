@@ -6,7 +6,7 @@
       <div class="no-photo">No photo</div>
     }
     <span
-      class="label"
+      class="photo-label"
       [class.lost]="announcement().type === 'LOST'"
       [class.found]="announcement().type === 'FOUND'"
     >
@@ -26,6 +26,7 @@
       <p class="pet-name">{{ announcement().petName }}</p>
     }
     <app-announcement-badges
+      [status]="announcement().status"
       [reward]="announcement().reward"
       [boostedUntil]="announcement().boostedUntil"
     />
@@ -33,7 +34,11 @@
     @if (distanceText(); as distance) {
       <p class="distance">{{ distance }}</p>
     }
-    <p class="date">{{ announcement().eventDate | date: dateFormat }}</p>
-    <a class="poster-button" [href]="posterUrl()" download>Download poster</a>
+    <p class="date">
+      <time [attr.datetime]="announcement().eventDate">{{
+        announcement().eventDate | date: dateFormat
+      }}</time>
+    </p>
+    <a class="button poster-button" [href]="posterUrl()" download>Download poster</a>
   </div>
 </article>

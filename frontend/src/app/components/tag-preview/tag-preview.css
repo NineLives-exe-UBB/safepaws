@@ -48,7 +48,7 @@
 
 .brand {
   fill: var(--color-tag-engraving);
-  font-size: 10px;
+  font-size: 0.625rem;
   letter-spacing: 2px;
   opacity: 0.7;
 }

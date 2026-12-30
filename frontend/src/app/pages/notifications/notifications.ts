@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { TYPE_LABELS } from '../../models/announcement-filters.model';
+import { TYPE_LABELS } from '../../models/announcement.model';
 import { AreaNotification } from '../../models/notification.model';
 import { NotificationService } from '../../services/notification.service';
 import { DATE_FORMAT } from '../../shared/date-format';
@@ -22,7 +22,6 @@ export class Notifications implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly dateFormat = DATE_FORMAT;
-  protected readonly typeLabels = TYPE_LABELS;
 
   protected readonly notifications = signal<AreaNotification[]>([]);
   protected readonly filter = signal<NotificationFilter>('all');
@@ -33,7 +32,7 @@ export class Notifications implements OnInit {
     this.loadNotifications();
   }
 
-  protected loadNotifications(): void {
+  private loadNotifications(): void {
     this.state.set('loading');
     this.errorMessage.set('');
 

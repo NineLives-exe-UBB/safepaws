@@ -13,11 +13,11 @@ describe('NotFound', () => {
     element = fixture.nativeElement as HTMLElement;
   });
 
-  it('says that the page does not exist', () => {
+  it('should say that the page does not exist', () => {
     expect(element.querySelector('h1')?.textContent).toBe('This page does not exist');
   });
 
-  it('does not pretend the address was found', () => {
+  it('should not pretend the address was found', () => {
     expect(element.textContent).toContain('not one of ours');
   });
 
@@ -25,7 +25,7 @@ describe('NotFound', () => {
     ['/announcements', 'See the announcements'],
     ['/map', 'Open the map'],
     ['/about', 'About SafePaws'],
-  ])('offers a way to %s', (href, label) => {
+  ])('should offer a way to %s', (href, label) => {
     const link = Array.from(element.querySelectorAll('a')).find(
       (a) => a.textContent?.trim() === label,
     );

@@ -33,11 +33,13 @@ class BoostControllerTest {
 
     private static final String VALID_REQUEST = """
             {
-              "cardNumber": "4242424242424242",
-              "holderName": "SafePaws Demo",
-              "expMonth": 12,
-              "expYear": 2030,
-              "cvc": "123",
+              "card": {
+                "cardNumber": "4242424242424242",
+                "holderName": "SafePaws Demo",
+                "expMonth": 12,
+                "expYear": 2030,
+                "cvc": "123"
+              },
               "email": " buyer@example.com "
             }
             """;
@@ -68,7 +70,7 @@ class BoostControllerTest {
                 eq(9L), any(CardDetails.class), eq("buyer@example.com")
         )).thenReturn(boostedResponse());
 
-        mockMvc.perform(post("/api/announcements/9/boost")
+        mockMvc.perform(post("/announcements/9/boost")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_REQUEST))
                 .andExpect(status().isOk())
@@ -95,7 +97,7 @@ class BoostControllerTest {
                 " buyer@example.com ", "   "
         );
 
-        mockMvc.perform(post("/api/announcements/9/boost")
+        mockMvc.perform(post("/announcements/9/boost")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isOk());
@@ -111,7 +113,7 @@ class BoostControllerTest {
                 " buyer@example.com ", "invalid-email"
         );
 
-        mockMvc.perform(post("/api/announcements/9/boost")
+        mockMvc.perform(post("/announcements/9/boost")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isBadRequest())
@@ -124,8 +126,20 @@ class BoostControllerTest {
     }
 
     @Test
+    void missingCardReturns400() throws Exception {
+        mockMvc.perform(post("/announcements/9/boost")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\": \"buyer@example.com\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("card"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Card details are required"));
+
+        verify(boostService, never()).boost(any(), any(), any());
+    }
+
+    @Test
     void unauthenticatedRequestReturns401() throws Exception {
-        mockMvc.perform(post("/api/announcements/9/boost")
+        mockMvc.perform(post("/announcements/9/boost")
                         .header("Authorization", "")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_REQUEST))

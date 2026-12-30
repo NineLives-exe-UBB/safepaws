@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
-import { fakeToken } from './auth.testing';
+import { fakeToken } from '../testing/auth.testing';
 import { authInterceptor } from './auth.interceptor';
 
 describe('authInterceptor', () => {

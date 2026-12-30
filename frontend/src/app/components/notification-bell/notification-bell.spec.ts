@@ -148,14 +148,14 @@ describe('NotificationBell', () => {
   describe('the list', () => {
     it('should open under the bell, and close when it is clicked again', async () => {
       await render();
-      expect(find('.panel')).toBeNull();
+      expect(find('.dropdown')).toBeNull();
 
       await open();
-      expect(find('.panel')).not.toBeNull();
+      expect(find('.dropdown')).not.toBeNull();
       expect(find('.bell')?.getAttribute('aria-expanded')).toBe('true');
 
       await open();
-      expect(find('.panel')).toBeNull();
+      expect(find('.dropdown')).toBeNull();
     });
 
     it('should show the type, species, name, area and date in the order of the backend', async () => {
@@ -185,7 +185,7 @@ describe('NotificationBell', () => {
       await render();
       await open();
 
-      expect(text('.panel-message')).toBe('Loading notifications...');
+      expect(text('.dropdown-message')).toBe('Loading notifications...');
     });
 
     it('should link to the settings', async () => {
@@ -225,22 +225,22 @@ describe('NotificationBell', () => {
       await open();
       document.body.click();
       await settle();
-      expect(find('.panel')).toBeNull();
+      expect(find('.dropdown')).toBeNull();
 
       await open();
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       await settle();
-      expect(find('.panel')).toBeNull();
+      expect(find('.dropdown')).toBeNull();
     });
 
     it('should stay open on a click inside it', async () => {
       await render();
       await open();
 
-      find('.panel-heading')!.click();
+      find('.dropdown-heading')!.click();
       await settle();
 
-      expect(find('.panel')).not.toBeNull();
+      expect(find('.dropdown')).not.toBeNull();
     });
 
     it('should close when another page is opened', async () => {
@@ -250,7 +250,7 @@ describe('NotificationBell', () => {
       await TestBed.inject(Router).navigateByUrl('/map');
       await settle();
 
-      expect(find('.panel')).toBeNull();
+      expect(find('.dropdown')).toBeNull();
     });
   });
 
@@ -261,7 +261,7 @@ describe('NotificationBell', () => {
       await render();
       await open();
 
-      expect(text('.panel-message.empty')).toBe('You have no notifications yet.');
+      expect(text('.dropdown-message.empty')).toBe('You have no notifications yet.');
       expect(text('.settings-link')).toBe('Notification settings');
       expect(find('.mark-all')).toBeNull();
     });
@@ -284,7 +284,7 @@ describe('NotificationBell', () => {
       await render();
       await open();
 
-      expect(text('.panel-message.empty')).toBe('You have no notifications yet.');
+      expect(text('.dropdown-message.empty')).toBe('You have no notifications yet.');
     });
   });
 
@@ -300,7 +300,7 @@ describe('NotificationBell', () => {
       expect(service.markAsRead).toHaveBeenCalledWith(8);
       expect(TestBed.inject(Router).url).toBe('/announcements/31');
       expect(find('.bell-count')).toBeNull();
-      expect(find('.panel')).toBeNull();
+      expect(find('.dropdown')).toBeNull();
     });
 
     it('should change the number before the backend answers', async () => {
@@ -350,7 +350,7 @@ describe('NotificationBell', () => {
       expect(find('.bell-count')).toBeNull();
       expect(element.querySelector('.item.unread')).toBeNull();
       expect(find('.mark-all')).toBeNull();
-      expect(find('.panel')).not.toBeNull();
+      expect(find('.dropdown')).not.toBeNull();
     });
 
     it('should show what is unread again when marking all fails', async () => {

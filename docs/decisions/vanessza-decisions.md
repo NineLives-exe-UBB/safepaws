@@ -1,6 +1,6 @@
 # Vanessza's decisions and messages
 
-Decisions and team messages for the cards "Announcement details page", "CSS variables", "UI polish and poster redesign", and for the fixes to the existing frontend and backend code before DEMO 1. The sections at the end have the contracts for DEMO 2 (user accounts, then messages, sightings and notifications) and the cleanup before DEMO 2.
+Decisions and team messages for the cards "Announcement details page", "CSS variables", "UI polish and poster redesign", and for the fixes to the existing frontend and backend code before DEMO 1. The sections at the end have the contracts for DEMO 2 (user accounts, then messages, sightings and notifications), the cleanup before DEMO 2 and the code cleanup before the final evaluation.
 
 ## Decisions
 
@@ -145,7 +145,7 @@ All requests and responses use JSON. Errors use the usual `ErrorResponse` format
 - `400` with `fieldErrors`:
   - `email`: "Email is required", "Email must be a valid email address", "Email must be at most 255 characters"
   - `password`: "Password is required", "Password must have at least 8 characters, one uppercase letter, one digit and one special character", "Password must be at most 72 characters"
-  - `displayName`: "Display name is required", "Display name must be at most 50 characters"
+  - `displayName`: "Display name is required", "Display name must be at most 50 characters" *(Since the code cleanup: 2 to 50 characters, "Display name must be between 2 and 50 characters", the same rule as on the profile.)*
 - `409 Conflict` → "Email is already registered"
 - The email is trimmed and saved in lowercase. A special character is anything that is not a letter or a digit.
 - Registering does not log the user in: the frontend calls `/auth/login` right after.
@@ -192,7 +192,8 @@ All requests and responses use JSON. Errors use the usual `ErrorResponse` format
 - **403** → "You can only change your own announcements"
 - The checks run in this order: 401, then 400 (validation), then 404, then 403.
 - On public endpoints an invalid or expired token is ignored: the request works as if there were no token, so the list never breaks.
-- `GET /announcements/{id}` and the responses of `POST`, `PUT` and `PATCH` include `"ownerId": 1`. The list (`GET /announcements`) does not need it.
+- `GET /announcements`, `GET /announcements/{id}` and the responses of `POST`, `PUT` and `PATCH` include `"ownerId": 1` only on the single announcement; the list (`GET /announcements`) does not need it.
+- *(Since DEMO 3 `POST /announcements/{id}/boost` follows the same rules as the status. The full table, with every endpoint added later, is in `api.md`, section 1.)*
 
 ### Token
 
@@ -390,7 +391,7 @@ A user chooses an area (a point and a radius). When a new announcement is posted
 
 **Matei**
 
-> V9: the `notifications` table, the notification area on `users` (a point and a radius in km) and the optional `contact_phone`. You choose the column names; the API above stays the same.
+> V9: the `notifications` table, the notification area on `users` (a point and a radius in km) and the optional `contact_phone`. You choose the column names; the API above stays the same. *(Matei named the table `notification`, singular like the others; see `matei-decisions.md`.)*
 
 ---
 
@@ -429,3 +430,54 @@ A user chooses an area (a point and a radius). When a new announcement is posted
 **Luca**
 
 > The sighting errors of the backend changed to the contract's texts (`Seen at cannot be in the future`, `Sightings can only be added to active lost pet announcements`...). The details page already shows whatever the backend sends, with a full stop, so nothing to change; the tests use the new texts.
+
+---
+
+## Code cleanup before the final evaluation
+
+Branch `chore/code-cleanup`, one pull request with 26 commits, before the final evaluation of 16–17 Jan 2027. Nothing new for the user, apart from the fixes below; the aim is code that is uniform and easy to read in every part of the project. The reasons for the error format and the shared rules are in ADR 016 (`decisions.md`).
+
+### Backend
+
+- **One way to report an error:** every service throws one of the `ApiException` subclasses (`NotFoundException`, `ForbiddenException`, `BadRequestException`, `InvalidRequestException` with field errors, `UnauthorizedException`, `PaymentException`...), each with its status, never `ResponseStatusException`. `GlobalExceptionHandler` turns all of them into the same `ErrorResponse`.
+- **One way to get the logged-in user:** `CurrentUserService` everywhere, including `GET /auth/me`; nothing reads `SecurityContextHolder` directly.
+- **Rules written once:** `validation/` has `PasswordRules`, `DisplayNameRules`, `EmailRules` and `CoordinateRules`, with their limits and messages. Register and the profile now accept exactly the same display names (2 to 50 characters) and passwords, and every email field (register, boost, tag order) the same emails.
+- **Responses built in one place:** each response DTO has its own `from(...)` method (for example `PhotoResponse.from`, `NotificationAreaResponse.from`).
+- **One path style:** the `/api` prefix is gone, so the profile, the statistics, the boost and the tag orders are `/users/me/...`, `/stats`, `/announcements/{id}/boost` and `/tag-orders`, like every other endpoint. `GET /users/me` is removed: the profile reads the user from the login and from `GET /auth/me`.
+- **The boost body has the card under `card`**, like a tag order: `{ "card": { ... }, "email": "..." }`.
+- **Fixes:** a boost counts only while the announcement is `ACTIVE` (`Announcement.isBoostedAt`), so a resolved announcement is no longer shown first; an announcement has at most 5 photos, counting the ones it already has; a request can carry 30 MB of photos.
+- **Tests:** shared helpers in `src/test/java/.../support/` (`TestEntities`, `SecurityTestSupport`) instead of building users and the security context in every test. JaCoCo still needs 70% instruction coverage.
+- **Javadoc** on the public classes and on every method whose name does not say everything.
+
+### Frontend
+
+- **Shared styles:** the page title (`.page-heading`), the buttons, the form fields with `.field-error` and `.field-hint`, the messages (`.status-message`, `.empty-state`, `.error-message`, `.success-message`), `.panel`, `.back-link`, `.photo-label` and `.password-rules` are styled once in `styles.css`; a page only sets their spacing. The login and register pages share `shared/auth-page.css`, and their own CSS files are gone.
+- **A global name is never reused:** the bell's list was `.panel` and became `.dropdown`, and the photo label is `.photo-label`, apart from the type label on the profile.
+- **Three breakpoints only:** `960px`, `600px` and `420px`. Below 420px the header hides the "About" link, which stays in the footer.
+- **Rules like the backend:** `shared/account-rules.ts` (`displayNameValidator`, `PASSWORD_PATTERN`, `emailValidator`), with the same limits and messages as `validation/`. The backend's field errors are shown under their fields with `showFieldErrors` (`shared/messages.ts`).
+- **New shared pieces:** `<app-search-status>` (the loading, error and empty messages of the list and the map), `<app-demo-cards>` (the test cards box on both checkout pages), `shared/route-id.ts` (reading a positive id from the route) and `models/payment.model.ts`.
+- **Naming:** the `AuthService` field is called `authService` in every component; dates are inside `<time datetime>`; every test name starts with "should".
+- **Test helpers in one folder:** `src/app/testing/` has `auth.testing.ts` (moved from `services/`) and `fixtures.ts` (`testSummary`, `testAnnouncement`). The coverage report leaves out `src/app/testing/**`.
+
+### Messages
+
+**Everyone**
+
+> The code cleanup is on `main` (PR `chore/code-cleanup`). After pulling:
+>
+> 1. In the frontend run `npm ci`, then `npm run test:coverage` once to see that everything passes on your machine.
+> 2. If you have an open branch, merge `main` into it before you continue. Expect conflicts in `styles.css` and in the component CSS files, where the shared classes replaced the local ones.
+> 3. If your branch calls `/api/...` or `GET /users/me`, change it to the paths without `/api`; the profile takes the user from `authService`.
+> 4. A new error in the backend is an `ApiException` subclass, a rule used twice goes into `validation/` (and `shared/account-rules.ts` if a page checks it too), and a test uses the helpers in `support/` or `src/app/testing/`. The rules are in `workflow.md`, section 5.
+
+**Luca and Victor**
+
+> Use the shared classes from `styles.css` for titles, buttons, fields, errors and messages, and never give a component class the name of a global one. Only the breakpoints 960, 600 and 420. `auth.testing.ts` is now in `src/app/testing/`, so update the import if your branch has a new spec.
+
+**Jessica**
+
+> New numbers for `testing.md`: 678 frontend tests, 98.7% statements. New manual scenarios: a 6th photo (API and form), a display name of 1 and of 51 characters, `The passwords do not match.` on register, and a resolved announcement that was boosted (not first in the list, no badge). They are in `testing.md` (B11, I16, M5, M14) and `test-plan.md`.
+
+**Tudor**
+
+> Every file in `docs/` and the three README files were checked against the code and updated in the same PR: the paths without `/api`, the boost body, the 5-photo limit, the display name rule, the error format (`api.md`, section 4) and ADR 016 in `decisions.md`.

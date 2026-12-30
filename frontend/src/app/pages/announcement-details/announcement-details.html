@@ -2,11 +2,11 @@
 
 @switch (state()) {
   @case ('loading') {
-    <p class="message">Loading announcement...</p>
+    <p class="status-message">Loading announcement...</p>
   }
 
   @case ('not-found') {
-    <div class="message">
+    <div class="status-message">
       <h1>Announcement not found</h1>
       <p>It may have been removed, or the link is not correct.</p>
       <a class="button" routerLink="/announcements">See all announcements</a>
@@ -14,7 +14,9 @@
   }
 
   @case ('error') {
-    <p class="message error">Could not load the announcement. Please try again later.</p>
+    <p class="error-message" role="alert">
+      Could not load the announcement. Please try again later.
+    </p>
   }
 
   @case ('loaded') {
@@ -29,7 +31,7 @@
             }
 
             <span
-              class="label"
+              class="photo-label"
               [class.lost]="announcement.type === 'LOST'"
               [class.found]="announcement.type === 'FOUND'"
             >
@@ -68,6 +70,7 @@
 
           <app-announcement-badges
             class="badges"
+            [status]="announcement.status"
             [reward]="announcement.reward"
             [boostedUntil]="announcement.boostedUntil"
           />
@@ -89,13 +92,21 @@
             }
 
             <dt>{{ announcement.type === 'LOST' ? 'Lost on' : 'Found on' }}</dt>
-            <dd>{{ announcement.eventDate | date: dateFormat }}</dd>
+            <dd>
+              <time [attr.datetime]="announcement.eventDate">{{
+                announcement.eventDate | date: dateFormat
+              }}</time>
+            </dd>
 
             <dt>Area</dt>
             <dd>{{ announcement.area }}</dd>
 
             <dt>Posted on</dt>
-            <dd>{{ announcement.createdAt | date: dateFormat }}</dd>
+            <dd>
+              <time [attr.datetime]="announcement.createdAt">{{
+                announcement.createdAt | date: dateFormat
+              }}</time>
+            </dd>
           </dl>
 
           <div class="contact">
@@ -110,7 +121,7 @@
           </div>
 
           <div class="actions">
-            <a class="button" [href]="posterUrl()" download> Download poster </a>
+            <a class="button" [href]="posterUrl()" download>Download poster</a>
 
             @if (announcement.status === 'ACTIVE') {
               <app-share-button [announcement]="announcement" />
@@ -123,7 +134,7 @@
 
               <button
                 type="button"
-                class="button secondary"
+                class="button-secondary status-button"
                 [disabled]="updatingStatus()"
                 (click)="toggleStatus()"
               >
@@ -146,7 +157,7 @@
           </div>
 
           @if (statusError()) {
-            <p class="status-error">Could not update the status. Please try again.</p>
+            <p class="error-message" role="alert">Could not update the status. Please try again.</p>
           }
         </section>
 
@@ -192,11 +203,13 @@
             />
 
             @if (sightingSaved()) {
-              <p class="sighting-success" role="status">Thank you, the sighting was added.</p>
+              <p class="success-message sighting-success" role="status">
+                Thank you, the sighting was added.
+              </p>
             }
 
             @if (sightingError()) {
-              <p class="sighting-error" role="alert">{{ sightingError() }}</p>
+              <p class="error-message sighting-error" role="alert">{{ sightingError() }}</p>
             }
 
             @if (draft()) {
@@ -246,7 +259,7 @@
                   </button>
                   <button
                     type="button"
-                    class="button secondary"
+                    class="button-secondary"
                     [disabled]="savingSighting()"
                     (click)="cancelSighting()"
                   >
@@ -272,7 +285,7 @@
                   <p class="sighting-author">Added by {{ sighting.reporter.displayName }}.</p>
 
                   @if (canDelete(sighting)) {
-                    <button type="button" class="button danger" (click)="deleteSighting(sighting)">
+                    <button type="button" class="button-danger" (click)="deleteSighting(sighting)">
                       Delete
                     </button>
                   }

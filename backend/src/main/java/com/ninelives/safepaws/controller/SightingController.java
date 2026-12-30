@@ -29,9 +29,7 @@ public class SightingController {
 
     @PostMapping("/announcements/{id}/sightings")
     @ResponseStatus(HttpStatus.CREATED)
-    public SightingResponse create(
-            @PathVariable Long id,
-            @Valid @RequestBody SightingRequest request) {
+    public SightingResponse create(@PathVariable Long id, @Valid @RequestBody SightingRequest request) {
         return sightingService.create(id, request);
     }
 

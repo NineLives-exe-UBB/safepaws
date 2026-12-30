@@ -3,19 +3,6 @@
   margin: 0 auto;
 }
 
-.form-heading {
-  margin-bottom: 24px;
-}
-
-.form-heading h1 {
-  margin-bottom: 8px;
-}
-
-.form-heading p {
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
 .announcement-form {
   display: flex;
   flex-direction: column;
@@ -68,26 +55,7 @@ legend {
 .form-group input,
 .form-group textarea,
 .form-group select {
-  box-sizing: border-box;
   width: 100%;
-  padding: 11px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  font: inherit;
-  color: var(--color-text);
-  background-color: var(--color-surface);
-}
-
-.form-group input:focus,
-.form-group textarea:focus,
-.form-group select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-focus);
-}
-
-.form-group textarea {
-  resize: vertical;
 }
 
 .type-options {
@@ -113,18 +81,6 @@ legend {
 
 .type-option input {
   accent-color: var(--color-primary);
-}
-
-.field-hint {
-  margin: 0;
-  color: var(--color-text-subtle);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.field-error {
-  color: var(--color-error);
-  font-size: 0.85rem;
 }
 
 .upload-area {
@@ -190,27 +146,15 @@ legend {
   background-color: var(--color-error-light-hover);
 }
 
-.message {
+.success-message {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
-  border-radius: 6px;
 }
 
-.message.success {
-  color: var(--color-success);
-  background-color: var(--color-success-light);
-}
-
-.message.success a {
-  color: var(--color-success);
+.success-message a {
+  color: inherit;
   font-weight: 600;
-}
-
-.message.error {
-  color: var(--color-error);
-  background-color: var(--color-error-light);
 }
 
 .form-actions {
@@ -220,22 +164,6 @@ legend {
 
 .submit-button {
   padding: 12px 22px;
-  border: none;
-  border-radius: var(--radius-control);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.submit-button:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.submit-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .required-note {
@@ -291,7 +219,7 @@ legend {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .location-picker {
@@ -329,7 +257,7 @@ legend {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 420px) {
   .photo-preview-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

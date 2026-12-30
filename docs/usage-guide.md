@@ -4,17 +4,17 @@ This guide has two parts: how to use the app (section 0), and how to set it up a
 
 ## 0. Using SafePaws
 
-Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements**, **Map** and **About**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), the notifications bell, **Post announcement**, your display name, **Profile** and **Log out** instead. The footer has **About** and **Support our platform**. On a phone the header takes two rows: the brand and **Log out** on top, the links below (**Post** instead of **Post announcement**, and without your display name).
+Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements**, **Map** and **About**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), the notifications bell, **Post announcement**, your display name, **Profile** and **Log out** instead. The footer has **About** and **Support our platform**. On a phone the header takes two rows: the brand and **Log out** on top, the links below (**Post** instead of **Post announcement**, and without your display name). On a very small phone **About** is only in the footer.
 
 Reading is public: the list, the map, an announcement's page, its sightings, the posters, sharing, and the About, Support and SafePaws Tag pages work without an account. Posting, editing, resolving and boosting an announcement, sending messages, adding sightings, notifications, your profile and ordering a tag need you to be logged in. For a local demo you can use the demo accounts in the root `README.md` (for example `ana@safepaws.dev` / `SafePaws1!`).
 
 ### Creating an account (`/register`)
 1. Click **Register** in the header (or **Create an account** on the login page).
-2. Enter your **email address**, a **display name** (shown in the header) and a **password**. The password needs at least 8 characters, one uppercase letter, one digit and one special character (anything that is not a letter or a digit); the checklist under the field ticks each rule as you type. The maximum is 72 bytes, so about 72 characters without diacritics.
-3. Enter the password again in **Confirm password**. If they differ, the form says `Passwords do not match.`
+2. Enter your **email address**, a **display name** (shown in the header) and a **password**. The email needs the usual form, like `name@example.com`; otherwise the form says `Enter a valid email address.` The password needs at least 8 characters, one uppercase letter, one digit and one special character (anything that is not a letter or a digit); the checklist under the field ticks each rule as you type. The maximum is 72 bytes, so about 72 characters without diacritics.
+3. Enter the password again in **Confirm password**. If they differ, the form says `The passwords do not match.`
 4. Click **Create account**. You are logged in straight away and taken back to the page you came from (or to the announcements list).
 - If the email already has an account (capital letters do not matter), the form says `This email address is already registered.`
-- Your email is saved in lowercase, without spaces at the ends. The display name must be at most 50 characters.
+- Your email is saved in lowercase, without spaces at the ends. The display name must have 2 to 50 characters (spaces at the ends do not count).
 
 ### Logging in (`/login`)
 1. Click **Log in** in the header.
@@ -56,7 +56,7 @@ You need to be logged in: the **Post announcement** link only appears in the hea
 2. Optionally add the pet name, breed, color and distinctive marks. For a lost pet you can also offer a **Reward (lei)** (see **Adding a reward** below).
 3. Enter the **date and time** (not in the future) and the **area**, then click the map to **pinpoint the location** (all required). If you allow your location, the map starts around you.
 4. Enter **your name** (required) and, optionally, a **phone number** (7–15 digits, optionally starting with `+`). Without a phone, people can reach you only through messages.
-5. Optionally choose photos (JPG or PNG, max 5 MB each). The first one becomes the main photo; **Remove** takes a photo out.
+5. Optionally choose up to 5 photos (JPG or PNG, max 5 MB each). The first one becomes the main photo; **Remove** takes a photo out. A photo over the limit is not added, and the form says why.
 6. Click **Submit announcement**. The form is locked while it is being sent. After the success message, the new announcement opens. If the announcement was created but the photos failed, fix or remove the photos and submit again: only the photos are sent again.
 
 ### View an announcement (`/announcements/{id}`)
@@ -65,7 +65,7 @@ You need to be logged in: the **Post announcement** link only appears in the hea
 - **Contact:** the name and the phone number, when there is one. On a phone, tap the number to call.
 - **Send a message:** shown to everyone except the owner; see **Sending a message** below.
 - **Location:** a small map with the pin, when the announcement has one. For a lost pet it also shows the sightings (see **Adding a sighting** below).
-- **Badges:** `Reward: 200 lei` when the owner offers a reward, and `Boosted` while a boost is active. The same badges are on the cards in the list (the map popup shows the reward).
+- **Badges:** `Reward: 200 lei` when the owner offers a reward, and `Boosted` while a boost is running on an active announcement. The same badges are on the cards in the list (the map popup shows the reward).
 - **Download poster:** the printable PDF poster.
 - **Share:** only while the announcement is active; see **Sharing an announcement** below.
 - **Edit:** only for the owner; see **Editing an announcement** below.
@@ -76,7 +76,7 @@ You need to be logged in: the **Post announcement** link only appears in the hea
 ### Adding a reward
 A lost pet can have a reward, to encourage people to look for it. Found animals have none.
 
-1. In the form (posting or **Edit**), with **Lost pet** chosen, fill in **Reward (lei)**: a whole number from 1 to 10000 (`Optional. A whole number from 1 to 10000.`). Anything else shows `Enter a whole number from 1 to 10000.`
+1. In the form (posting or **Edit**), with **Lost pet** chosen, fill in **Reward (lei)**: a whole number from 1 to 10000 (`Optional. A whole number from 1 to 10000.`). Anything else shows `Reward must be a whole number between 1 and 10000 lei.`
 2. Save the announcement. The card in the list, the map popup and the announcement's page show `Reward: 200 lei`.
 - To remove the reward, edit the announcement and empty the field. Switching the announcement to **Found animal** hides the field and removes the reward.
 - The reward is only shown; SafePaws does not handle the payment of a reward.
@@ -100,6 +100,7 @@ Demo cards (from `V10`, also listed on the checkout pages):
 
 - Any other number, a wrong expiry or a wrong CVC shows `Card details are invalid.` Nothing is paid when the payment fails.
 - Boosted announcements come first in the list, whatever the sorting; inside the boosted group and the others, the chosen sorting still applies. After 7 days the announcement goes back to its normal place by itself.
+- A boost counts only while the announcement is active: a resolved announcement is not shown first, even before its 7 days end. If it is marked active again in time, the boost goes on until its end date.
 - Boosting again restarts the 7 days from the new payment.
 - Opening the boost page of an announcement that is not yours shows `You can only boost your own announcements.`; for a resolved one, `Only active announcements can be boosted.`
 
@@ -114,7 +115,7 @@ Only the owner can edit an announcement.
 
 1. Open your announcement and click **Edit**. The page **Edit announcement** opens with the form already filled in.
 2. Change what you need. The fields and their rules are the same as when posting (see **Post an announcement**); the map shows the current location, and clicking it moves the pin.
-3. Optionally choose more photos. They are added to the ones the announcement already has; photos cannot be removed here.
+3. Optionally choose more photos. They are added to the ones the announcement already has, up to 5 in total (the form says how many it already has); photos cannot be removed here.
 4. Click **Save changes**. After `Your changes were saved.` the announcement opens again with the new details.
 - The status does not change here: use **Mark as resolved** / **Mark as active** on the announcement's page.
 - Opening the edit page of an announcement that is not yours shows `You can only change your own announcements.`, and the form stays locked. Without an account, the page takes you to the login page first.
@@ -172,7 +173,7 @@ A one-page A4 PDF to print and put up in the area: a large LOST or FOUND label, 
 Click **Profile** in the header. The page **My profile** has three parts:
 
 - **Your details:** your **Email** (it cannot be changed) and your **Display name**. Change the name (2 to 50 characters) and click **Save changes**; the page says `Name updated.` and the header shows the new name.
-- **Change password:** fill in **Current password**, **New password** (the same rules as when registering) and **Confirm new password**, then click **Change password**. The page says `Password changed.` A wrong current password shows `Current password is incorrect.`, and a new password equal to the current one shows `New password must be different from the current password.` You stay logged in; the next login uses the new password.
+- **Change password:** fill in **Current password**, **New password** (the same rules as when registering, with the same checklist that ticks each rule as you type) and **Confirm new password**, then click **Change password**. The page says `Password changed.` A wrong current password shows `Current password is incorrect.`, and a new password equal to the current one shows `New password must be different from the current password.` You stay logged in; the next login uses the new password.
 - **My announcements:** all the announcements you posted, active and resolved, newest first, with the photo, the area, the type, the status and the date. Click one to open it. **Create announcement** opens the form; without announcements the page says `You have no announcements yet.`
 
 ### Ordering a SafePaws Tag (`/tag`, `/tag/checkout`)

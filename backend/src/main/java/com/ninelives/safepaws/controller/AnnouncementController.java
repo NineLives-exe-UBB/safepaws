@@ -16,7 +16,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -109,20 +108,19 @@ public class AnnouncementController {
     }
 
     @PatchMapping("/{id}/status")
-    public AnnouncementResponse updateStatus(@PathVariable Long id, @Valid @RequestBody AnnouncementStatusRequest request) {
+    public AnnouncementResponse updateStatus(@PathVariable Long id,
+                                             @Valid @RequestBody AnnouncementStatusRequest request) {
         return announcementService.updateStatus(id, request.status());
     }
 
     @GetMapping("/{id}/poster")
-    public ResponseEntity<byte[]> getAnnouncementPoster(@PathVariable Long id) {
-        byte[] pdfBytes = posterService.generatePoster(id);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDisposition(ContentDisposition.attachment()
+    public ResponseEntity<byte[]> poster(@PathVariable Long id) {
+        ContentDisposition attachment = ContentDisposition.attachment()
                 .filename("announcement-" + id + "-poster.pdf")
-                .build());
-
-        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
+                .build();
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, attachment.toString())
+                .body(posterService.generatePoster(id));
     }
 }
