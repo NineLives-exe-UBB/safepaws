@@ -11,11 +11,11 @@ import { AnnouncementService } from '../../services/announcement.service';
 import { AuthService } from '../../services/auth.service';
 import {
   CARD_VALIDATORS,
-  emailValidator,
   formatCardNumberInput,
   formatExpiryInput,
   toCardDetails,
 } from '../../shared/card-form';
+import { emailValidator } from '../../shared/account-rules';
 import { DATE_FORMAT } from '../../shared/date-format';
 import { backendErrorMessage } from '../../shared/messages';
 import { routeId } from '../../shared/route-id';

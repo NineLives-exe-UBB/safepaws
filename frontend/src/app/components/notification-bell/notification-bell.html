@@ -18,8 +18,8 @@
 </button>
 
 @if (isOpen()) {
-  <div class="panel" id="notification-panel" role="region" aria-label="Notifications">
-    <div class="panel-heading">
+  <div class="dropdown" id="notification-panel" role="region" aria-label="Notifications">
+    <div class="dropdown-heading">
       <h2>Notifications</h2>
 
       @if (state() === 'loaded' && notifications().length > 0 && hasUnread()) {
@@ -28,20 +28,20 @@
     </div>
 
     @if (errorMessage()) {
-      <p class="panel-message error" role="alert">{{ errorMessage() }}</p>
+      <p class="dropdown-message error" role="alert">{{ errorMessage() }}</p>
     }
 
     @switch (state()) {
       @case ('loading') {
-        <p class="panel-message">Loading notifications...</p>
+        <p class="dropdown-message">Loading notifications...</p>
       }
 
       @case ('loaded') {
         @if (notifications().length === 0) {
-          <p class="panel-message empty">You have no notifications yet.</p>
+          <p class="dropdown-message empty">You have no notifications yet.</p>
 
           @if (noArea()) {
-            <p class="panel-message">Choose an area to hear about new announcements near you.</p>
+            <p class="dropdown-message">Choose an area to hear about new announcements near you.</p>
             <a class="settings-link" routerLink="/notifications/settings">Choose your area</a>
           }
         } @else {

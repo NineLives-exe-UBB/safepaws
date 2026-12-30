@@ -113,11 +113,6 @@
   margin-top: 20px;
 }
 
-.back-link a {
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
 @media (max-width: 600px) {
   .notification-item {
     align-items: flex-start;

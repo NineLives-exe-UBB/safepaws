@@ -51,26 +51,6 @@
   color: var(--color-text-subtle);
 }
 
-.label {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-on-primary);
-  text-transform: uppercase;
-}
-
-.label.lost {
-  background-color: var(--color-lost);
-}
-
-.label.found {
-  background-color: var(--color-found);
-}
-
 .resolved-badge {
   position: absolute;
   top: 12px;

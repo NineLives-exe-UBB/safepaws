@@ -257,6 +257,27 @@ input[readonly] {
   color: var(--color-success);
 }
 
+/* "Lost" or "Found" on the photo of an announcement */
+.type-label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-on-primary);
+  text-transform: uppercase;
+}
+
+.type-label.lost {
+  background-color: var(--color-lost);
+}
+
+.type-label.found {
+  background-color: var(--color-found);
+}
+
 /* The password requirements, ticked while typing (register and profile) */
 .password-rules {
   display: flex;

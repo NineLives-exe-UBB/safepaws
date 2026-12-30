@@ -22,11 +22,11 @@ import { TagOrderService } from '../../services/tag-order.service';
 import {
   CARD_VALIDATORS,
   CardField,
-  emailValidator,
   formatCardNumberInput,
   formatExpiryInput,
   toCardDetails,
 } from '../../shared/card-form';
+import { emailValidator } from '../../shared/account-rules';
 import { backendErrorMessage } from '../../shared/messages';
 
 /** The order of a SafePaws Tag: delivery, payment (demo card or cash on delivery) and summary. */

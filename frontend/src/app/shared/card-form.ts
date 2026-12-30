@@ -26,13 +26,6 @@ export function cardNumberValidator({ value }: AbstractControl<string>): Validat
   return !value || onlyDigits(value).length === CARD_DIGITS ? null : { cardNumber: true };
 }
 
-/** The email is optional, but what is typed has to look like an address. */
-export function emailValidator({ value }: AbstractControl<string>): ValidationErrors | null {
-  const email = value?.trim();
-
-  return !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : { email: true };
-}
-
 /** Shows the digits in groups of 4, keeping the cursor after the digit it was after. */
 export function formatCardNumberInput(input: HTMLInputElement): string {
   const cursor = input.selectionStart ?? input.value.length;

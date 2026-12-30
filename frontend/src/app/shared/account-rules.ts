@@ -53,3 +53,13 @@ export function passwordsMatchValidator(
     return password === confirmation ? null : { passwordsMismatch: true };
   };
 }
+
+/**
+ * Something@something.something, the same as the backend. Empty passes: Validators.required
+ * reports it where the email is required, and it is optional in the checkouts.
+ */
+export function emailValidator({ value }: AbstractControl<string>): ValidationErrors | null {
+  const email = value?.trim();
+
+  return !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : { email: true };
+}

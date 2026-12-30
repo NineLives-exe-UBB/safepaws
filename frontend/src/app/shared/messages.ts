@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormGroup } from '@angular/forms';
 
+/** One entry of `fieldErrors` in an error answer of the backend. */
+interface FieldError {
+  field: string;
+  message: string;
+}
+
 /** The backend writes its messages without a full stop; every message the app shows ends with one. */
 export function withFullStop(message: string): string {
   const trimmed = message.trim();
@@ -26,7 +32,7 @@ export function backendErrorMessage(error: unknown, fallback: string): string {
     return fallback;
   }
 
-  const fieldErrors: { message: string }[] = error.error?.fieldErrors ?? [];
+  const fieldErrors: FieldError[] = error.error?.fieldErrors ?? [];
 
   if (fieldErrors.length > 0) {
     return fieldErrors.map(({ message }) => withFullStop(message)).join(' ');
@@ -55,7 +61,7 @@ export function showFieldErrors(
     return false;
   }
 
-  const fieldErrors: { field: string; message: string }[] = error.error?.fieldErrors ?? [];
+  const fieldErrors: FieldError[] = error.error?.fieldErrors ?? [];
   let shown = false;
 
   for (const { field, message } of fieldErrors) {

@@ -7,6 +7,7 @@ import { showFieldErrors } from '../../shared/messages';
 import {
   checkPasswordRules,
   displayNameValidator,
+  emailValidator,
   PASSWORD_PATTERN,
   PasswordRule,
   passwordsMatchValidator,
@@ -29,7 +30,7 @@ export class Register {
 
   protected readonly form = this.fb.nonNullable.group(
     {
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.required, emailValidator]],
       displayName: ['', [Validators.required, displayNameValidator]],
       password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
       confirmPassword: ['', Validators.required],

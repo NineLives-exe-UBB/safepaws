@@ -10,5 +10,7 @@
       announcement().eventDate | date: dateFormat
     }}</time>
   </p>
-  <a class="details-link" [routerLink]="['/announcements', announcement().id]">View details</a>
+  <a class="button details-link" [routerLink]="['/announcements', announcement().id]"
+    >View details</a
+  >
 </article>
