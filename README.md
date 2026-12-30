@@ -24,7 +24,7 @@ SafePaws is a collaborative web platform designed to help communities report, tr
 - **Profile:** change your display name and password, and see all your announcements.
 - **SafePaws Tag:** order a collar tag with your pet's name and a QR code, paid by demo card or cash on delivery (from 29 lei). Scanning the tag is planned.
 - **Confirmation emails:** an optional email after a boost or a tag order, caught locally by Mailpit (`http://localhost:8025`).
-- **About and Support pages:** what SafePaws is, live numbers (`GET /stats`), and demo donation buttons. Partner banners (fictional) on wide screens.
+- **About and Support pages:** what SafePaws is, live numbers (`GET /stats`), and a demo donation form (no money is taken). Partner banners (fictional) on wide screens.
 - **Works on phones:** the pages adapt to small screens, and the app can be opened from a phone on the same Wi-Fi.
 
 ---
@@ -36,7 +36,7 @@ Announcement owners can pay **9.99 lei** to boost an active announcement using t
 - **7-day visibility:** boosted announcements appear before regular announcements for 7 days.
 - **Active only:** a boost counts only while the announcement is active; a resolved announcement is not shown first, even before its boost ends.
 - **Existing sorting preserved:** `newest`, `oldest`, and `closest` still apply within boosted and regular groups.
-- **Repeat purchases:** buying another boost resets the expiration to 7 days from the new payment date.
+- **One at a time:** while a boost is running, another one cannot be bought (`400 This announcement is already boosted`); once it has ended, a new boost lasts 7 days from the new payment.
 - **Demo cards:** the 4 test cards of `V10` (works, insufficient funds, always declined, expired) are listed in the [Usage & Setup Guide](./docs/usage-guide.md#boosting-an-announcement-announcementsidboost).
 - **Secure demo payments:** card details are validated, and payment history stores only the last four card digits.
 - **Atomic transactions:** the card deduction, payment record, and boost update are committed or rolled back together.
@@ -96,7 +96,7 @@ Flyway seeds three demo accounts (`V6__users_and_owners.sql`). They exist only i
 | `mihai@safepaws.dev` | Mihai Rus | `SafePaws1!` |
 | `elena@safepaws.dev` | Elena Moldovan | `SafePaws1!` |
 
-The 22 demo announcements are shared between the three accounts (V6 sets `owner_id`); announcement 1 (Mitzi) belongs to Ana. Mitzi also has 4 demo sightings and 2 demo conversations, Ana with Mihai and Ana with Elena (`V9`). Log in at `http://localhost:4200/login`, or use the ready-made requests in [`backend/auth.http`](backend/auth.http) (accounts, announcements, messages, sightings, notifications, statistics, rewards, the profile, boosts and tag orders, including the error cases). A `docker compose down -v` recreates the accounts and removes any account registered by hand.
+The 22 demo announcements are shared between the three accounts (V6 sets `owner_id`); announcement 1 (Mitzi) belongs to Ana. Since `V11` the owner is also the contact of each demo announcement, with one phone per account (`0700000101`, `0700000102`, `0700000103`). Mitzi also has 4 demo sightings and 2 demo conversations, Ana with Mihai and Ana with Elena (`V9`). Log in at `http://localhost:4200/login`, or use the ready-made requests in [`backend/auth.http`](backend/auth.http) (accounts, announcements, messages, sightings, notifications, statistics, rewards, the profile, boosts and tag orders, including the error cases). A `docker compose down -v` recreates the accounts and removes any account registered by hand.
 
 ---
 

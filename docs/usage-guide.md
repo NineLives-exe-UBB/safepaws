@@ -4,7 +4,7 @@ This guide has two parts: how to use the app (section 0), and how to set it up a
 
 ## 0. Using SafePaws
 
-Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements**, **Map** and **About**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), the notifications bell, **Post announcement**, your display name, **Profile** and **Log out** instead. The footer has **About** and **Support our platform**. On a phone the header takes two rows: the brand and **Log out** on top, the links below (**Post** instead of **Post announcement**, and without your display name). On a very small phone **About** is only in the footer.
+Open `http://localhost:4200` (see section 2 to start it). The header has **Announcements** and **Map**, plus **Log in** and **Register** when you are not logged in. Once you are logged in it shows **Messages** (with the number of unread messages), the notifications bell and **Post announcement** instead, and on the right your display name with a small arrow (`Ana Pop ▾`). Clicking your name opens a menu with **Profile** and **Log out**; it closes when you click outside it, press Esc or open another page. The footer has **About** and **Support our platform**. On a narrow screen the header takes two rows: the brand and your name on top, the links below (on a phone **Post** instead of **Post announcement**).
 
 Reading is public: the list, the map, an announcement's page, its sightings, the posters, sharing, and the About, Support and SafePaws Tag pages work without an account. Posting, editing, resolving and boosting an announcement, sending messages, adding sightings, notifications, your profile and ordering a tag need you to be logged in. For a local demo you can use the demo accounts in the root `README.md` (for example `ana@safepaws.dev` / `SafePaws1!`).
 
@@ -22,7 +22,7 @@ Reading is public: the list, the map, an announcement's page, its sightings, the
 3. You are taken back to the page you came from (or to the announcements list). Your display name appears in the header.
 - A wrong email or password shows `Invalid email or password.` The message is the same for both, so it does not reveal which emails have an account.
 - You stay logged in for **24 hours**, also after closing the browser (the session is kept in the browser's local storage). After that you are sent to the login page and brought back to the page you were on once you log in again.
-- **Log out** in the header logs you out on this browser.
+- **Log out**, in the menu under your name in the header, logs you out on this browser.
 - While you are logged in, `/login` and `/register` take you to the announcements list.
 
 ### Your announcements
@@ -47,7 +47,7 @@ The filter bar above the cards narrows the list:
 - A pin for each announcement that has a location: red for lost, green for found.
 - If you allow your location, the map starts around you; otherwise it zooms so that all the pins fit.
 - Click a pin to see the photo, the name (or species), the area and the date. **View details** opens the announcement.
-- The filter bar works like the one on the list, and the same filters give the same announcements. Announcements without a location are counted in a note above the map.
+- The filter bar works like the one on the list, and the same filters give the same announcements, but without **Sort by**: the order does not matter on a map. Announcements without a location are counted in a note above the map.
 
 ### Post an announcement (`/announcements/new`)
 You need to be logged in: the **Post announcement** link only appears in the header after you log in, and opening `/announcements/new` without an account takes you to the login page, then back to the form.
@@ -61,6 +61,7 @@ You need to be logged in: the **Post announcement** link only appears in the hea
 
 ### View an announcement (`/announcements/{id}`)
 - Opened by clicking a card in the list, **View details** on a map pin, or the QR code on a poster.
+- **Back to announcements**, at the top, brings back the list with the filters you had chosen.
 - Shows the photos (click a thumbnail to see another one), the details that were filled in, the date it was lost or found, the area and when it was posted.
 - **Contact:** the name and the phone number, when there is one. On a phone, tap the number to call.
 - **Send a message:** shown to everyone except the owner; see **Sending a message** below.
@@ -69,7 +70,7 @@ You need to be logged in: the **Post announcement** link only appears in the hea
 - **Download poster:** the printable PDF poster.
 - **Share:** only while the announcement is active; see **Sharing an announcement** below.
 - **Edit:** only for the owner; see **Editing an announcement** below.
-- **Boost for 7 days · 9.99 lei:** only for the owner, while the announcement is active; see **Boosting an announcement** below.
+- **Boost for 7 days · 9.99 lei:** only for the owner, while the announcement is active and not boosted already; see **Boosting an announcement** below. While a boost is running, the button is replaced by `Boosted until <date>`.
 - **Mark as resolved:** only for the owner, when the pet is back home. The announcement gets a **Resolved** badge and a grey photo, and leaves the default list. **Mark as active** reverts it.
 - A link to an announcement that does not exist shows `Announcement not found`, with a link back to the list. Any other address that is not a page of the app shows `This page does not exist`, with links to the announcements, the map and the About page.
 
@@ -85,7 +86,7 @@ A lost pet can have a reward, to encourage people to look for it. Found animals 
 A boost shows your announcement **first in the list for 7 days**, for 9.99 lei. Only the owner can boost, and only an active announcement. In this demo no real payment is made: use the test cards below.
 
 1. Open your announcement and click **Boost for 7 days · 9.99 lei**. The page **Boost your announcement** opens, with the photo, `7 days at the top of the list` and `9.99 lei`.
-2. Fill in **Holder name** (any name), **Card number**, **Expiry (MM/YY)** and **CVC** with one of the demo cards.
+2. Fill in **Card number**, **Expiry (MM/YY)** and **CVC** with one of the demo cards. **Holder name** is already filled in with your display name; you can change it to any name.
 3. Optionally fill in **Email (optional, for receiving a confirmation only)**: the confirmation email goes there (see **Confirmation emails (Mailpit)** below).
 4. Click **Pay 9.99 lei**. After `Payment successful` and `Boosted until <date>.`, click **Back to announcement**. The announcement now has the `Boosted` badge.
 
@@ -101,8 +102,8 @@ Demo cards (from `V10`, also listed on the checkout pages):
 - Any other number, a wrong expiry or a wrong CVC shows `Card details are invalid.` Nothing is paid when the payment fails.
 - Boosted announcements come first in the list, whatever the sorting; inside the boosted group and the others, the chosen sorting still applies. After 7 days the announcement goes back to its normal place by itself.
 - A boost counts only while the announcement is active: a resolved announcement is not shown first, even before its 7 days end. If it is marked active again in time, the boost goes on until its end date.
-- Boosting again restarts the 7 days from the new payment.
-- Opening the boost page of an announcement that is not yours shows `You can only boost your own announcements.`; for a resolved one, `Only active announcements can be boosted.`
+- While a boost is running, the announcement cannot be boosted again. A new boost can be bought once the last one has ended, and lasts 7 days from the new payment.
+- Opening the boost page of an announcement that is not yours shows `You can only boost your own announcements.`; for a resolved one, `Only active announcements can be boosted.`; for one whose boost is still running, `This announcement is already boosted.`
 
 ### Sharing an announcement
 **Share** is on the page of every active announcement, also without an account.
@@ -116,7 +117,8 @@ Only the owner can edit an announcement.
 1. Open your announcement and click **Edit**. The page **Edit announcement** opens with the form already filled in.
 2. Change what you need. The fields and their rules are the same as when posting (see **Post an announcement**); the map shows the current location, and clicking it moves the pin.
 3. Optionally choose more photos. They are added to the ones the announcement already has, up to 5 in total (the form says how many it already has); photos cannot be removed here.
-4. Click **Save changes**. After `Your changes were saved.` the announcement opens again with the new details.
+4. Click **Save changes**. The button stays disabled until you change something. After `Your changes were saved.` the announcement opens again with the new details.
+- **Cancel**, next to **Save changes**, goes back to the announcement without saving anything.
 - The status does not change here: use **Mark as resolved** / **Mark as active** on the announcement's page.
 - Opening the edit page of an announcement that is not yours shows `You can only change your own announcements.`, and the form stays locked. Without an account, the page takes you to the login page first.
 - If the changes were saved but the photos failed, the form says so; fix or remove the photos and click **Save changes** again.
@@ -125,7 +127,7 @@ Only the owner can edit an announcement.
 Messages let people talk about an announcement without a public phone number. A conversation is always between the owner of the announcement and one other person.
 
 1. On an announcement that is not yours, click **Send a message**. If you are not logged in, this takes you to the login page, and after logging in the conversation opens.
-2. The conversation page opens (`Conversation about Mitzi`, or the species, `Conversation about Cat`, when the announcement has no name). Type your message (up to 1000 characters; the counter shows how many you used) and click **Send message**. It is sent exactly as you wrote it.
+2. The conversation page opens (`Conversation about Mitzi`, or the species, `Conversation about Cat`, when the announcement has no name). Type your message (up to 1000 characters; the counter shows how many you used) and press **Enter** or click **Send message**. **Shift+Enter** starts a new line (`Enter to send, Shift+Enter for a new line`). It is sent exactly as you wrote it.
 3. Your messages are on one side, the other person's on the other, oldest at the top. The page opens at the newest message and moves to a new one when it arrives, but stays where you are while you read older ones. It checks for new messages every 30 seconds, so an answer can take up to half a minute to appear.
 
 The owner cannot start a conversation: they answer the people who wrote to them, from the **Messages** page.
@@ -170,9 +172,9 @@ You get no notification for your own announcements, or for an announcement witho
 A one-page A4 PDF to print and put up in the area: a large LOST or FOUND label, a question as the title ("Have you seen Luna?", "Is this your cat?"), the photo, the details, the contact and a QR code. Scanning the QR code with a phone opens the announcement in SafePaws, so people always see if it is still active. A resolved announcement's poster says that the pet is back home (or back with its family, for a found animal).
 
 ### Your profile (`/profile`)
-Click **Profile** in the header. The page **My profile** has three parts:
+Click your name in the header, then **Profile**. The page **My profile** has three parts:
 
-- **Your details:** your **Email** (it cannot be changed) and your **Display name**. Change the name (2 to 50 characters) and click **Save changes**; the page says `Name updated.` and the header shows the new name.
+- **Your details:** your **Email** (it cannot be changed: the field is read-only, and the pointer shows a "not allowed" sign over it) and your **Display name**. Change the name (2 to 50 characters) and click **Save changes**; the page says `Name updated.` and the header shows the new name.
 - **Change password:** fill in **Current password**, **New password** (the same rules as when registering, with the same checklist that ticks each rule as you type) and **Confirm new password**, then click **Change password**. The page says `Password changed.` A wrong current password shows `Current password is incorrect.`, and a new password equal to the current one shows `New password must be different from the current password.` You stay logged in; the next login uses the new password.
 - **My announcements:** all the announcements you posted, active and resolved, newest first, with the photo, the area, the type, the status and the date. Click one to open it. **Create announcement** opens the form; without announcements the page says `You have no announcements yet.`
 
@@ -184,9 +186,9 @@ A SafePaws Tag is a collar tag with your pet's name and a QR code. Open it from 
    - **Bone** or **Heart**: +5 lei. **Pink** or **Turquoise**: +4 lei. **Gold**: +8 lei.
    - Shipping is 15 lei per order, added at checkout.
 2. Choose the **Quantity** (1 to 5) and click **Buy one!**. You need to be logged in: without an account you go to the login page first, and then back to the checkout.
-3. On **Checkout**, fill in **Delivery**: **Full name**, optionally **Email (optional, for receiving a confirmation only)**, **Phone** (a mobile number like `0712345678`), **Address**, **City**, **County** and **Postal code** (6 digits). **Change** in the summary goes back to the tag.
+3. On **Checkout**, fill in **Delivery**: **Full name** (already filled in with your display name), optionally **Email (optional, for receiving a confirmation only)**, **Phone** (a mobile number like `0712345678`), **Address**, **City**, **County** and **Postal code** (6 digits). **Change** in the summary goes back to the tag.
 4. Choose the **Payment**:
-   - **Card:** use a demo card from **Boosting an announcement** above (the same 4 cards).
+   - **Card:** use a demo card from **Boosting an announcement** above (the same 4 cards). **Holder name** is already filled in with your display name.
    - **Cash on delivery** (+5 lei): you pay the courier when the tag arrives.
 5. Click **Place order · <total> lei**. The page says `Order SP-2026-0001 placed`, the total, how you pay and `Estimated delivery: 3–5 working days.`, with **Back to announcements**.
 
@@ -201,8 +203,8 @@ A boost and a tag order send a confirmation email when you fill in the optional 
 - If Mailpit is not running, the payment or the order still works; only the email is not sent.
 
 ### About and Support
-- **About** (`/about`, in the header and the footer): what SafePaws is, the numbers (pets reunited, lost pets being searched for, found pets waiting for their owner, sightings reported, neighbours on SafePaws), how it works and the team. **See the announcements** goes back to the list.
-- **Support our platform** (`/support`, in the footer): what the money would be used for (servers, posters, shelters) and the **10 lei**, **25 lei** and **50 lei** buttons. This is a demo: a button only shows `Thank you! This is a demo.`, and no money is taken. The page also links to the SafePaws Tag.
+- **About** (`/about`, in the footer): what SafePaws is, the numbers (pets reunited, lost pets being searched for, found pets waiting for their owner, sightings reported, neighbours on SafePaws), how it works and the team. **See the announcements** goes back to the list.
+- **Support our platform** (`/support`, in the footer): what the money would be used for (servers, posters, shelters) and the **10 lei**, **25 lei** and **50 lei** buttons. Choosing an amount opens a card form under the buttons (**Holder name** is filled in with your display name when you are logged in; any card in the right format works). **Donate <amount> lei** shows `Thank you for your donation of <amount> lei! This is a demo, so no money was taken.` Nothing is sent to the backend and no money is taken. The page also links to the SafePaws Tag.
 - On a wide screen, partner banners are shown on both sides of the page. The partners are fictional.
 
 ---

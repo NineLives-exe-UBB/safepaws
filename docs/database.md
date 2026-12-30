@@ -16,8 +16,9 @@ SafePaws uses **PostgreSQL 17**, containerized via Docker Compose. Schema migrat
 | `V8__require_announcement_owner.sql` | Makes `announcement.owner_id` required. Announcements without an owner (only possible on a local database, from before the backend set it) are given to Ana first. |
 | `V9__notifications_and_optional_phone.sql` | Adds the `notification` table and a notification area on `users` (a point and a radius in km), makes `announcement.contact_phone` optional, and adds demo messages and sightings for Mitzi (announcement 1). |
 | `V10__payments_tags_and_rewards.sql` | Adds `announcement.reward` and `announcement.boosted_until`, the `demo_card`, `tag_order` and `payment` tables, the 4 test cards, a reward on every LOST demo announcement, and marks Rocky (announcement 17) as resolved. |
+| `V11__demo_contacts_match_owners.sql` | Makes every demo account the contact of its own demo announcements: the contact name becomes the owner's display name, and the placeholder phones are replaced by one phone per account. |
 
-Test announcements are matched across migrations by their fictional placeholder phone numbers (`0700000001`–`0700000022`), not by ID. The dates of the V3 announcements are relative to when the migration runs, so they are always recent.
+Until V11, test announcements are matched across migrations by their fictional placeholder phone numbers (`0700000001`–`0700000022`), not by ID. V11 replaces those phones, so a later migration cannot find them by phone any more. The dates of the V3 announcements are relative to when the migration runs, so they are always recent.
 
 On a fresh database: 22 announcements (12 LOST, 10 FOUND; 17 ACTIVE, 5 RESOLVED; 10 without a pet name; all with coordinates), 25 photos and 3 users. Announcements 9, 13 and 21 have 2 photos each. Every demo announcement has a phone; to test one without a phone, create it through the API. No account has a notification area, and there are no notifications, boosts, tag orders or payments.
 
@@ -44,13 +45,13 @@ Every LOST announcement has a reward: Mitzi 200, Rex 300, Kiwi 100, Luna 150, Bo
 ### Demo accounts (V6)
 All three use the password `SafePaws1!`. It is stored only as a BCrypt hash; the password itself is public, for the demo.
 
-| Email | Display name | Owns announcements | Resolved | With 2 photos |
-|---|---|---|---|---|
-| `ana@safepaws.dev` | Ana Pop | 1, 4, 7, 10, 13, 16, 19, 22 | 10 | 13 |
-| `mihai@safepaws.dev` | Mihai Rus | 2, 8, 9, 11, 12, 17, 20 | 12, 17 | 9 |
-| `elena@safepaws.dev` | Elena Moldovan | 3, 5, 6, 14, 15, 18, 21 | 6, 21 | 21 |
+| Email | Display name | Contact phone (V11) | Owns announcements | Resolved | With 2 photos |
+|---|---|---|---|---|---|
+| `ana@safepaws.dev` | Ana Pop | `0700000101` | 1, 4, 7, 10, 13, 16, 19, 22 | 10 | 13 |
+| `mihai@safepaws.dev` | Mihai Rus | `0700000102` | 2, 8, 9, 11, 12, 17, 20 | 12, 17 | 9 |
+| `elena@safepaws.dev` | Elena Moldovan | `0700000103` | 3, 5, 6, 14, 15, 18, 21 | 6, 21 | 21 |
 
-The numbers are the last digits of the placeholder phone, which match the ids on a fresh database. Every account owns LOST and FOUND, active and resolved announcements, so each one can be used to test the owner rules.
+The numbers are the ids on a fresh database (until V11 they were also the last digits of the placeholder phone). Since V11, the contact of every demo announcement is its owner: the display name and the phone in the table, so the details page and My announcements show the logged-in user as the contact. Every account owns LOST and FOUND, active and resolved announcements, so each one can be used to test the owner rules.
 
 ---
 
@@ -269,8 +270,8 @@ Stores binary image data attached to announcements. The backend allows at most 5
 
 ## 4. Architectural & Schema Decisions
 
-- **Users and owners (DEMO 2, ADR 014):** every announcement belongs to the user who posted it (`owner_id`). The contact name and phone still stay on the announcement, so they can differ from the owner's display name. The backend sets `owner_id` from the logged-in user when an announcement is posted, and `V8` makes it required, so an announcement without an owner can't be saved.
-- **Optional phone (DEMO 2):** since `V9`, `contact_phone` can be empty, so the owner is reached only through messages. The demo announcements keep their phones, because migrations find them by phone.
+- **Users and owners (DEMO 2, ADR 014):** every announcement belongs to the user who posted it (`owner_id`). The contact name and phone still stay on the announcement, so they can differ from the owner's display name. In the demo data they match the owner since `V11`. The backend sets `owner_id` from the logged-in user when an announcement is posted, and `V8` makes it required, so an announcement without an owner can't be saved.
+- **Optional phone (DEMO 2):** since `V9`, `contact_phone` can be empty, so the owner is reached only through messages. The demo announcements keep a phone: the placeholder phones until `V10`, because migrations found them by phone, and one phone per account since `V11`.
 - **Notification area on the user:** a user has at most one area, so it is 3 columns on `users`, not a separate table. Finding the users whose area contains a new announcement is done in the backend; at this size no spatial index is needed.
 - **Read state as a time:** `notification.read_at` and `message.read_at` are empty until read, so the API's `read` is `read_at IS NOT NULL`.
 - **Optional phone and the CI guard:** the guard flags any line that alters a table and drops something, even `DROP NOT NULL`, which deletes no data. In `V9` the statement is split over two lines.
@@ -287,7 +288,7 @@ Stores binary image data attached to announcements. The backend allows at most 5
 - **Conventions & Immutability:** 
   - Database schema uses strict `snake_case` (`contact_phone`, `pet_name`), mapping directly to `camelCase` in Java DTOs/Entities (`contactPhone`, `petName`).
   - Fixed domain attributes (`type`, `species`, `status`) use uppercase `VARCHAR` with SQL `CHECK` constraints to map cleanly to Spring Boot Java Enums.
-  - Merged Flyway migrations must never be altered. Any subsequent schema updates must be introduced via a new migration; the next version is `V11`. SQL and Java migrations share version numbers, and the CI migration guard only checks SQL files, so check Java migrations by hand.
+  - Merged Flyway migrations must never be altered. Any subsequent schema updates must be introduced via a new migration; the next version is `V12`. SQL and Java migrations share version numbers, and the CI migration guard only checks SQL files, so check Java migrations by hand.
 
 ---
 

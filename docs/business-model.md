@@ -2,7 +2,7 @@
 
 How SafePaws could pay for itself while helping people find their pets for free. Everything that helps a pet get home stays free; money only comes from optional extras.
 
-**Everything below is a demo.** No real payment is ever made: boosts and card tag orders are paid with the test cards of `V10` (see `usage-guide.md`), donations only say thank you, and the partners are fictional.
+**Everything below is a demo.** No real payment is ever made: boosts and card tag orders are paid with the test cards of `V10` (see `usage-guide.md`), donations only show a card form and say thank you, and the partners are fictional.
 
 | Source | Price | Status on `main` |
 |---|---|---|
@@ -33,7 +33,7 @@ The **reward** a lost pet's owner can offer (1 to 10000 lei) is only shown on th
 The owner of an active announcement can pay **9.99 lei** to show it **first in the list for 7 days** (`BoostService`, `POST /announcements/{id}/boost`).
 
 - Boosted announcements come before the others whatever the sorting; within each group the chosen sorting still applies. The announcement gets a `Boosted` badge.
-- After 7 days it goes back to its normal place by itself. Boosting again starts a new 7 days from the new payment.
+- After 7 days it goes back to its normal place by itself. While a boost is running it cannot be bought again (`400 This announcement is already boosted`); once it has ended, a new boost starts a new 7 days from the new payment.
 - A boost only counts while the announcement is active: a resolved announcement is not shown first and loses the badge, even before its 7 days end. Marked active again in time, it is boosted again until the same end date.
 - Only the owner, and only an `ACTIVE` announcement.
 - Paid by card (demo cards only). The payment is saved with the last 4 digits of the card, never the full number or the CVC.
@@ -70,6 +70,6 @@ Banners of partners (a vet clinic, a pet shop, an animal shelter and a grooming 
 
 ## Donations
 
-The **Support our platform** page (`/support`, in the footer) explains what the money would pay for (servers, posters, shelters) and has **10 lei**, **25 lei** and **50 lei** buttons. It also links to the SafePaws Tag.
+The **Support our platform** page (`/support`, in the footer) explains what the money would pay for (servers, posters, shelters) and has **10 lei**, **25 lei** and **50 lei** buttons. Choosing an amount opens a card form (the holder name filled in with the display name when logged in), and **Donate <amount> lei** thanks the user. It also links to the SafePaws Tag.
 
-**Status:** demo only. A button only shows `Thank you! This is a demo.`; no payment is made and nothing is saved.
+**Status:** demo only, in the frontend only. Any card in the right format is accepted, nothing is sent to the backend, no payment is made and nothing is saved: the page says `Thank you for your donation of <amount> lei! This is a demo, so no money was taken.`

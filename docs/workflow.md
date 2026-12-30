@@ -48,7 +48,7 @@ We follow a feature-branch workflow derived from `main`:
   - **No Build Artifacts in Git:** Never commit build artifacts, compiled binaries, or temporary directories (`target/`, `node_modules/`, `dist/`, `coverage/`, `.class`). Verify with `git status` that only intended source files are staged.
   - **Zero Credentials Policy:** Never hardcode passwords, API tokens, database credentials, or secret keys. Put them in `.env`, which is excluded via `.gitignore`, and read them in `application.properties` with `${NAME:default}`. Every new variable is also added to `.env.example`, with a safe local value (never a real password or your own IP address).
 - **Formatting:** Format all modified files before committing:
-  - **IntelliJ IDEA (Backend):** `Ctrl + Alt + L` (Windows/Linux) or `Cmd + Option + L` (macOS). Use single imports, never `import java.awt.*`. When reformatting a whole folder, choose only `src/main/java` and `src/test/java`: never reformat the SQL migrations (it changes their Flyway checksum and breaks every database that already ran them), `application.properties` or other resources.
+  - **IntelliJ IDEA (Backend):** `Ctrl + Alt + L` (Windows/Linux) or `Cmd + Option + L` (macOS). Use single imports, never `import java.awt.*`. When reformatting a whole folder, choose only `src/main/java` and `src/test/java`: never reformat the SQL migrations (it changes their Flyway checksum and breaks every database that already ran them), `application.properties` or other resources. If **Settings → Tools → Actions on Save → Reformat code** is on, it reformats a migration as soon as you save it, so turn it off (or limit it to Java files) before writing a migration.
   - **VS Code (Frontend):** Prettier, with the settings in `frontend/.prettierrc`. Set Prettier as the default formatter and turn on **Format On Save**, or run `npm run format` before committing (`npm run format:check` only checks).
 
 ---
@@ -56,7 +56,7 @@ We follow a feature-branch workflow derived from `main`:
 ## 5. Project Conventions
 
 ### Database
-- **Migrations are never edited once merged.** A fix goes in a new migration. The next free version is `V11` (kept up to date in `database.md`).
+- **Migrations are never edited once merged.** A fix goes in a new migration. The next free version is `V12` (kept up to date in `database.md`).
 - SQL and Java migrations share version numbers, and the CI guard only checks the SQL ones, so check `backend/src/main/java/db/migration/` too before choosing a number.
 
 ### Backend
