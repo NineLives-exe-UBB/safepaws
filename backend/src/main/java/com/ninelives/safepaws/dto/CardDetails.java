@@ -13,6 +13,7 @@ public record CardDetails(
 ) {
     @Override
     public String toString() {
+        // never log the card
         return "CardDetails[redacted]";
     }
 }

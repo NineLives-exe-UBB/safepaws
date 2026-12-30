@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.dto;
 
+import com.ninelives.safepaws.validation.EmailRules;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -9,10 +10,12 @@ import jakarta.validation.constraints.Size;
  * and an optional email for the confirmation. The card itself is checked by DemoPaymentService.
  */
 public record BoostRequest(
+
         @NotNull(message = "Card details are required")
         CardDetails card,
-        @Email(message = "Email must be a valid email address")
-        @Size(max = 255, message = "Email must be at most 255 characters")
+
+        @Size(max = EmailRules.MAX_LENGTH, message = EmailRules.MAX_LENGTH_MESSAGE)
+        @Email(regexp = EmailRules.PATTERN, message = EmailRules.MESSAGE)
         String email
 ) {
     public BoostRequest {
@@ -20,11 +23,9 @@ public record BoostRequest(
         email = email == null || email.isBlank() ? null : email.strip();
     }
 
-    /**
-     * Never logs the card.
-     */
     @Override
     public String toString() {
+        // never log the card
         return "BoostRequest[redacted]";
     }
 }

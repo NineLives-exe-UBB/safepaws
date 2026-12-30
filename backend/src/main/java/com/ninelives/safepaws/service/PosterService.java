@@ -91,10 +91,9 @@ public class PosterService {
     private final PhotoRepository photoRepository;
     private final QrCodeService qrCodeService;
 
-    public PosterService(
-            AnnouncementRepository announcementRepository,
-            PhotoRepository photoRepository,
-            QrCodeService qrCodeService) {
+    public PosterService(AnnouncementRepository announcementRepository,
+                         PhotoRepository photoRepository,
+                         QrCodeService qrCodeService) {
         this.announcementRepository = announcementRepository;
         this.photoRepository = photoRepository;
         this.qrCodeService = qrCodeService;

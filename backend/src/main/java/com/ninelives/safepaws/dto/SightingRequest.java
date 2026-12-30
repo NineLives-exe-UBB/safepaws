@@ -1,5 +1,6 @@
 package com.ninelives.safepaws.dto;
 
+import com.ninelives.safepaws.validation.CoordinateRules;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -13,14 +14,14 @@ import java.time.LocalDateTime;
  */
 public record SightingRequest(
 
-        @NotNull(message = "Latitude is required")
-        @DecimalMin(value = "-90.0", message = "Latitude must be between -90 and 90")
-        @DecimalMax(value = "90.0", message = "Latitude must be between -90 and 90")
+        @NotNull(message = CoordinateRules.LATITUDE_REQUIRED_MESSAGE)
+        @DecimalMin(value = CoordinateRules.MIN_LATITUDE, message = CoordinateRules.LATITUDE_RANGE_MESSAGE)
+        @DecimalMax(value = CoordinateRules.MAX_LATITUDE, message = CoordinateRules.LATITUDE_RANGE_MESSAGE)
         Double latitude,
 
-        @NotNull(message = "Longitude is required")
-        @DecimalMin(value = "-180.0", message = "Longitude must be between -180 and 180")
-        @DecimalMax(value = "180.0", message = "Longitude must be between -180 and 180")
+        @NotNull(message = CoordinateRules.LONGITUDE_REQUIRED_MESSAGE)
+        @DecimalMin(value = CoordinateRules.MIN_LONGITUDE, message = CoordinateRules.LONGITUDE_RANGE_MESSAGE)
+        @DecimalMax(value = CoordinateRules.MAX_LONGITUDE, message = CoordinateRules.LONGITUDE_RANGE_MESSAGE)
         Double longitude,
 
         @NotNull(message = "Seen at is required")

@@ -3,6 +3,7 @@ package com.ninelives.safepaws.dto;
 import com.ninelives.safepaws.model.PaymentMethod;
 import com.ninelives.safepaws.model.TagColor;
 import com.ninelives.safepaws.model.TagShape;
+import com.ninelives.safepaws.validation.EmailRules;
 import com.ninelives.safepaws.validation.RomanianCounty;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
@@ -37,8 +38,8 @@ public record TagOrderRequest(
         @Size(max = 100, message = "Full name must be at most 100 characters")
         String fullName,
 
-        @Size(max = 255, message = "Email must be at most 255 characters")
-        @Email(regexp = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "Email must be a valid email address")
+        @Size(max = EmailRules.MAX_LENGTH, message = EmailRules.MAX_LENGTH_MESSAGE)
+        @Email(regexp = EmailRules.PATTERN, message = EmailRules.MESSAGE)
         String email,
 
         // empty passes the pattern, so a missing phone only gets "Phone is required"
@@ -85,11 +86,9 @@ public record TagOrderRequest(
         return text == null ? null : text.strip();
     }
 
-    /**
-     * Never logs the card or the buyer's details.
-     */
     @Override
     public String toString() {
+        // never log the card or the buyer's details
         return "TagOrderRequest[redacted]";
     }
 }

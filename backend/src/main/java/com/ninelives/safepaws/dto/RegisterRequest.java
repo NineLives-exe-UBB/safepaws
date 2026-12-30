@@ -1,6 +1,7 @@
 package com.ninelives.safepaws.dto;
 
 import com.ninelives.safepaws.validation.DisplayNameRules;
+import com.ninelives.safepaws.validation.EmailRules;
 import com.ninelives.safepaws.validation.MaxUtf8Bytes;
 import com.ninelives.safepaws.validation.PasswordRules;
 import jakarta.validation.constraints.Email;
@@ -16,10 +17,9 @@ import java.util.Locale;
  */
 public record RegisterRequest(
 
-        @NotBlank(message = "Email is required")
-        @Size(max = 255, message = "Email must be at most 255 characters")
-        // empty passes, so a blank email only gets "Email is required"
-        @Email(regexp = "^$|^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "Email must be a valid email address")
+        @NotBlank(message = EmailRules.REQUIRED_MESSAGE)
+        @Size(max = EmailRules.MAX_LENGTH, message = EmailRules.MAX_LENGTH_MESSAGE)
+        @Email(regexp = EmailRules.PATTERN, message = EmailRules.MESSAGE)
         String email,
 
         @NotBlank(message = "Password is required")
