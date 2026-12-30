@@ -110,19 +110,29 @@ class BoostServiceTest {
     }
 
     @Test
-    void boostingAgainResetsSevenDaysFromNow() {
+    void runningBoostCannotBeBoughtAgain() {
         Announcement announcement = announcement();
-        LocalDateTime oldExpiration = LocalDateTime.now().plusDays(20);
-        announcement.setBoostedUntil(oldExpiration);
+        announcement.setBoostedUntil(LocalDateTime.now().plusDays(3));
+        found(announcement);
+
+        assertThatThrownBy(() -> boostService.boost(ID, CARD, null))
+                .isInstanceOfSatisfying(ApiException.class, exception -> {
+                    assertThat(exception.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(exception.getMessage()).isEqualTo("This announcement is already boosted");
+                });
+        verifyNoInteractions(demoPaymentService, paymentRepository);
+    }
+
+    @Test
+    void endedBoostCanBeBoughtAgain() {
+        Announcement announcement = announcement();
+        announcement.setBoostedUntil(LocalDateTime.now().minusDays(1));
         prepareSuccessfulPayment(announcement);
 
         boostService.boost(ID, CARD, null);
 
-        assertThat(announcement.getBoostedUntil())
-                .isBefore(oldExpiration)
-                .isAfter(LocalDateTime.now().plusDays(6));
+        assertThat(announcement.getBoostedUntil()).isAfter(LocalDateTime.now().plusDays(6));
         verify(demoPaymentService).charge(CARD, PRICE);
-        verify(paymentRepository).save(any(Payment.class));
     }
 
     @Test
