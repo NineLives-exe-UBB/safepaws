@@ -1108,8 +1108,8 @@ Public platform statistics, shown on the About page (`/about`). Public: no token
 ```json
 {
   "reunited": 5,
-  "activeLost": 11,
-  "activeFound": 8,
+  "activeLost": 8,
+  "activeFound": 9,
   "sightings": 4,
   "users": 3
 }
@@ -1123,7 +1123,7 @@ Public platform statistics, shown on the About page (`/about`). Public: no token
 | `sightings` | All sightings. |
 | `users` | All user accounts. |
 
-The values in the example are only an illustration; they change with the data.
+The values in the example are those of a fresh database; they change with the data.
 
 ##### Error Responses
 None specific to this endpoint.

@@ -113,7 +113,6 @@ All design records, specifications, and project management files are organized i
 - [Usage & Setup Guide](./docs/usage-guide.md) — Using the app, local environment setup, and running the tests.
 - [Business Model](./docs/business-model.md) — What stays free, boosts, the SafePaws Tag, partner banners and donations, and what is implemented or planned.
 - [Test Plan](./docs/test-plan.md) — The test plan for rewards, boosts, tags and the public pages.
-- [Meeting Notes](./docs/meetings.md) — Team standups and mentor review records.
 - [Team Decisions](./docs/decisions/) — Each member's decisions and messages for the team.
 
 ---
