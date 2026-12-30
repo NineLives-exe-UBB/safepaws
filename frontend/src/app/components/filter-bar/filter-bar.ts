@@ -28,6 +28,9 @@ export class FilterBar {
   /** Radius and distance sorting are only available once the browser location is known. */
   readonly locationStatus = input<LocationStatus>('pending');
 
+  /** The map shows pins, not an ordered list, so it has no sorting. */
+  readonly showSort = input(true);
+
   readonly filtersChange = output<AnnouncementFilters>();
 
   protected readonly typeOptions = Object.entries(TYPE_LABELS);

@@ -9,6 +9,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 
 import { MapView } from '../../components/map/map';
 import { AnnouncementRequest, Species } from '../../models/announcement.model';
@@ -101,6 +102,25 @@ export class AnnouncementForm implements OnInit {
   private readonly selectedType = toSignal(this.form.controls.type.valueChanges, {
     initialValue: this.form.controls.type.value,
   });
+
+  /** The form as it was loaded on the edit page; null on the create page. */
+  private readonly loadedValue = signal<string | null>(null);
+
+  private readonly currentValue = toSignal(
+    this.form.valueChanges.pipe(map(() => JSON.stringify(this.form.getRawValue()))),
+    { initialValue: '' },
+  );
+
+  /**
+   * On the edit page there is nothing to save until a field differs from what was loaded or a
+   * photo is added; changing a field back counts as no change.
+   */
+  protected readonly hasChanges = computed(
+    () =>
+      this.loadedValue() === null ||
+      this.selectedFiles().length > 0 ||
+      this.currentValue() !== this.loadedValue(),
+  );
 
   protected readonly locationPins = computed<MapPin[]>(() => {
     const location = this.selectedLocation();
@@ -222,7 +242,7 @@ export class AnnouncementForm implements OnInit {
   protected onSubmit(): void {
     this.form.markAllAsTouched();
 
-    if (this.form.invalid || this.form.disabled || this.submitting()) {
+    if (this.form.invalid || this.form.disabled || this.submitting() || !this.hasChanges()) {
       return;
     }
 
@@ -316,6 +336,8 @@ export class AnnouncementForm implements OnInit {
           this.form.controls.latitude.setValue(location.latitude);
           this.form.controls.longitude.setValue(location.longitude);
         }
+
+        this.loadedValue.set(JSON.stringify(this.form.getRawValue()));
       },
       error: (error: unknown) => {
         this.loadingAnnouncement.set(false);

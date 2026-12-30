@@ -29,15 +29,98 @@
         class="amount"
         [class.selected]="chosenAmount() === amount"
         [attr.aria-pressed]="chosenAmount() === amount"
-        (click)="donate(amount)"
+        (click)="chooseAmount(amount)"
       >
         {{ amount }} lei
       </button>
     }
   </div>
 
-  @if (chosenAmount() !== null) {
-    <p class="thanks" role="status">Thank you! This is a demo.</p>
+  @if (chosenAmount(); as amount) {
+    <form class="panel card-form" [formGroup]="form" (ngSubmit)="donate()" novalidate>
+      <p class="demo-note">Demo mode: no money is taken, any card in the right format works.</p>
+
+      <label for="holderName">Holder name</label>
+      <input id="holderName" type="text" formControlName="holderName" autocomplete="off" />
+      @if (showError('holderName')) {
+        <p class="field-error">Enter the name on the card.</p>
+      }
+
+      <label for="cardNumber">Card number</label>
+      <input
+        #cardNumber
+        id="cardNumber"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="0000 0000 0000 0000"
+        formControlName="cardNumber"
+        (input)="formatCardNumber(cardNumber)"
+      />
+      @if (showError('cardNumber')) {
+        <p class="field-error">
+          {{
+            form.controls.cardNumber.hasError('required')
+              ? 'Enter the card number.'
+              : 'The card number must have 16 digits.'
+          }}
+        </p>
+      }
+
+      <div class="row">
+        <div>
+          <label for="expiry">Expiry (MM/YY)</label>
+          <input
+            #expiry
+            id="expiry"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="MM/YY"
+            formControlName="expiry"
+            (input)="formatExpiry(expiry)"
+          />
+          @if (showError('expiry')) {
+            <p class="field-error">
+              {{
+                form.controls.expiry.hasError('required')
+                  ? 'Enter the expiry date.'
+                  : 'Enter a month from 01 to 12 and a year, as MM/YY.'
+              }}
+            </p>
+          }
+        </div>
+
+        <div>
+          <label for="cvc">CVC</label>
+          <input
+            id="cvc"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="3"
+            formControlName="cvc"
+          />
+          @if (showError('cvc')) {
+            <p class="field-error">
+              {{
+                form.controls.cvc.hasError('required')
+                  ? 'Enter the CVC.'
+                  : 'The CVC must have 3 digits.'
+              }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <button type="submit" class="button">Donate {{ amount }} lei</button>
+    </form>
+  }
+
+  @if (donatedAmount(); as amount) {
+    <p class="success-message thanks" role="status">
+      Thank you for your donation of {{ amount }} lei! This is a demo, so no money was taken.
+    </p>
   }
 </section>
 

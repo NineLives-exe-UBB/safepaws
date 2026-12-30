@@ -59,6 +59,12 @@ describe('AnnouncementForm (edit)', () => {
   const input = (id: string) => element.querySelector<HTMLInputElement>(`#${id}`)!;
   const submit = () => element.querySelector<HTMLButtonElement>('.submit-button')!;
 
+  function type(id: string, value: string): void {
+    input(id).value = value;
+    input(id).dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  }
+
   beforeEach(() => {
     vi.useRealTimers();
     currentUser.set({ id: 5, email: 'owner@example.com', displayName: 'Test Owner' });
@@ -79,6 +85,30 @@ describe('AnnouncementForm (edit)', () => {
     expect(submit().textContent?.trim()).toBe('Save changes');
   });
 
+  it('should not save before something is changed', async () => {
+    await render();
+
+    expect(submit().disabled).toBe(true);
+    submit().closest('form')!.dispatchEvent(new Event('submit'));
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('should let the changes be saved, but not once they are undone', async () => {
+    await render();
+
+    type('petName', 'Rexy');
+    expect(submit().disabled).toBe(false);
+
+    type('petName', 'Rex');
+    expect(submit().disabled).toBe(true);
+  });
+
+  it('should offer to cancel, back to the announcement', async () => {
+    await render();
+
+    expect(element.querySelector('.cancel-button')?.getAttribute('href')).toBe('/announcements/9');
+  });
+
   it('should keep the contact name of the announcement, not the display name', async () => {
     await render();
 
@@ -88,8 +118,7 @@ describe('AnnouncementForm (edit)', () => {
   it('should save with PUT on the same announcement, never creates a new one', async () => {
     await render();
 
-    input('petName').value = 'Rexy';
-    input('petName').dispatchEvent(new Event('input'));
+    type('petName', 'Rexy');
     submit().click();
     fixture.detectChanges();
 
@@ -118,6 +147,7 @@ describe('AnnouncementForm (edit)', () => {
     update = vi.fn(() => throwError(() => new HttpErrorResponse({ status: 403 })));
 
     await render();
+    type('petName', 'Rexy');
     submit().click();
     fixture.detectChanges();
 

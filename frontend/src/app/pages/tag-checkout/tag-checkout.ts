@@ -61,8 +61,11 @@ export class TagCheckout {
   /** Where the confirmation went; empty when no email was typed. */
   protected readonly confirmationEmail = signal('');
 
+  /** The name of the logged-in user: the likely buyer and card holder; both can be changed. */
+  private readonly userName = this.authService.user()?.displayName ?? '';
+
   protected readonly form = this.fb.nonNullable.group({
-    fullName: ['', [Validators.required, Validators.pattern(/\S/)]],
+    fullName: [this.userName, [Validators.required, Validators.pattern(/\S/)]],
     email: ['', emailValidator],
     phone: ['', [Validators.required, Validators.pattern(/^07\d{8}$/)]],
     address: ['', [Validators.required, Validators.pattern(/\S/)]],
@@ -70,8 +73,7 @@ export class TagCheckout {
     county: ['', Validators.required],
     postalCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     paymentMethod: ['CARD' as PaymentMethod],
-    // the buyer is usually the one who pays, so their name is the likely one; it can be changed
-    holderName: [this.authService.user()?.displayName ?? ''],
+    holderName: [this.userName],
     cardNumber: [''],
     expiry: [''],
     cvc: [''],

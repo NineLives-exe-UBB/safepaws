@@ -160,9 +160,11 @@ legend {
 .form-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 
-.submit-button {
+.submit-button,
+.cancel-button {
   padding: 12px 22px;
 }
 

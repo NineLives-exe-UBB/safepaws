@@ -119,9 +119,10 @@ describe('TagCheckout', () => {
     expect(TestBed.inject(Router).url).toBe('/tag');
   });
 
-  it('should fill in the name on the card with the name of the user', async () => {
+  it('should fill in the full name and the name on the card with the name of the user', async () => {
     await open();
 
+    expect(element.querySelector<HTMLInputElement>('#fullName')?.value).toBe('Ana Pop');
     expect(element.querySelector<HTMLInputElement>('#holderName')?.value).toBe('Ana Pop');
   });
 

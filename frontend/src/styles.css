@@ -161,6 +161,7 @@ textarea:disabled {
 input[readonly] {
   background-color: var(--color-surface-muted);
   color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 
 /* Under a form field */

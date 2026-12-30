@@ -29,27 +29,32 @@
 
   <text
     class="name"
-    x="100"
-    text-anchor="middle"
+    [attr.x]="layout().textX"
+    [attr.text-anchor]="layout().anchor"
     [attr.y]="layout().nameY"
     [attr.font-size]="fontSize()"
   >
     {{ displayName() }}
   </text>
 
-  @if (layout().qr; as qr) {
-    @for (cell of qrCells; track $index) {
-      <rect
-        class="qr"
-        [attr.x]="qr.x + (cell.col * qr.size) / 7"
-        [attr.y]="qr.y + (cell.row * qr.size) / 7"
-        [attr.width]="qr.size / 7"
-        [attr.height]="qr.size / 7"
-      />
-    }
+  @let qr = layout().qr;
+  @for (cell of qrCells; track $index) {
+    <rect
+      class="qr"
+      [attr.x]="qr.x + (cell.col * qr.size) / 7"
+      [attr.y]="qr.y + (cell.row * qr.size) / 7"
+      [attr.width]="qr.size / 7"
+      [attr.height]="qr.size / 7"
+    />
   }
 
-  @if (layout().brandY; as brandY) {
-    <text class="brand" x="100" text-anchor="middle" [attr.y]="brandY">safepaws</text>
-  }
+  <text
+    class="brand"
+    [class.small]="layout().compact"
+    [attr.x]="layout().textX"
+    [attr.text-anchor]="layout().anchor"
+    [attr.y]="layout().brandY"
+  >
+    safepaws
+  </text>
 </svg>

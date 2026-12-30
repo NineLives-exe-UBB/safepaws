@@ -189,6 +189,33 @@ describe('ConversationPage', () => {
       expect(sendMessage).toHaveBeenCalledWith(9, { body: 'Where did you see her?' });
     });
 
+    async function pressEnter(shiftKey = false): Promise<void> {
+      const textarea = element.querySelector<HTMLTextAreaElement>('textarea')!;
+      textarea.value = 'Is she still missing?';
+      textarea.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      textarea.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', shiftKey, bubbles: true, cancelable: true }),
+      );
+      await settle();
+    }
+
+    it('should send with Enter', async () => {
+      await render();
+
+      await pressEnter();
+
+      expect(sendMessage).toHaveBeenCalledWith(9, { body: 'Is she still missing?' });
+    });
+
+    it('should start a new line with Shift+Enter instead of sending', async () => {
+      await render();
+
+      await pressEnter(true);
+
+      expect(sendMessage).not.toHaveBeenCalled();
+    });
+
     it('should not add a full stop to the message of the user', async () => {
       await render();
 

@@ -160,6 +160,19 @@ export class ConversationPage {
     this.draft.set(textarea.value);
   }
 
+  /**
+   * Enter sends, like in any chat. Shift+Enter is not caught here, so it still starts a new line,
+   * and an Enter that only confirms a letter typed with an accent keyboard sends nothing.
+   */
+  protected sendOnEnter(event: Event): void {
+    if ((event as KeyboardEvent).isComposing) {
+      return;
+    }
+
+    event.preventDefault();
+    this.sendMessage();
+  }
+
   protected sendMessage(): void {
     const body = this.draft().trim();
 
